@@ -13,7 +13,7 @@
   <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.4.0-teal.svg" alt="Version 3.4.0" /></a>
 </p>
 
-A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, and Gemini CLI** that tackles four recurring AI-writing problems at once: **high AI-tone / synthetic prose**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **standalone web-chatbot prompts** for ChatGPT, Gemini, and Claude Web.
+A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI, and Gemini App (Mac / Web)** that tackles four recurring AI-writing problems at once: **high AI-tone / synthetic prose**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **standalone web-chatbot prompts** for ChatGPT and Claude Web.
 
 ---
 
@@ -91,11 +91,10 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ---
 
-## 🌐 Using on Web Chatbots (ChatGPT / Gemini / Claude Web)
+## 🌐 Using on Gemini App (Mac / Web) & Web Chatbots (ChatGPT / Claude Web)
 
-Web chat apps cannot scan local skill directories automatically, but you can set up the same rules in 30 seconds via a **Custom GPT, ChatGPT Project, Gemini Gem, or Claude Project**:
-
-👉 Follow [`web-prompts/README.md`](./web-prompts/README.md) and paste [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md).
+- **Gemini App (Mac & Web — Native `SKILL.md` Import):** Gemini has upgraded legacy Gems to open-standard **Skills**. Download the ready-to-upload single-skill ZIPs from [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) ([`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) and [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)), then open **Gemini → `Customize` → `Skills` → Upload** (each ZIP puts `SKILL.md` directly at the archive root). Once imported, invoke them with `/` or `@`, or let Gemini auto-activate them. *(If you switch to the built-in Antigravity mode in the Mac Gemini app, just use Option 1 above.)*
+- **ChatGPT Web / Claude Web (or prompt-paste fallback):** Set up a **Custom GPT, ChatGPT Project, or Claude Project** in 30 seconds—follow [`web-prompts/README.md`](./web-prompts/README.md) and paste [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md).
 
 ---
 
@@ -125,7 +124,7 @@ de-ai-writing-craft/
 │           └── citation-integrity.md               # Citation audit, Turnitin & CNKI/VIP false-positive guide
 ├── tests/
 │   └── test_stylometry_audit.py                    # Zero-dependency unittest regression & spec suite
-└── web-prompts/                                    # Standalone prompts for ChatGPT / Gemini / Claude Web
+└── web-prompts/                                    # Gemini Skills guide & ChatGPT / Claude Web prompts
     ├── README.md
     └── writing-craft-web-prompt.md
 ```

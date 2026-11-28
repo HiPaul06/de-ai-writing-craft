@@ -13,7 +13,7 @@
   <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.4.0-teal.svg" alt="Version 3.4.0" /></a>
 </p>
 
-一套面向 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）的中英双语自然写作、**反防御性写作（去叠甲）**、中文学术去 AI 腔、Style DNA 风格抽取与学术原创性插件套件，附带 **100% 离线双语 Python 审计脚本（含改前后对比与单元测试）** 与 **ChatGPT / Gemini / Claude 网页版提示词**。
+一套面向 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）与 **Gemini App（Mac / 网页版 Skills）** 的中英双语自然写作、**反防御性写作（去叠甲）**、中文学术去 AI 腔、Style DNA 风格抽取与学术原创性插件套件，附带 **100% 离线双语 Python 审计脚本（含改前后对比与单元测试）** 与 **ChatGPT / Claude 网页版通用提示词**。
 
 ---
 
@@ -89,11 +89,10 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ---
 
-## 🌐 网页版（ChatGPT Web / Gemini Web / Claude Web）能用吗？
+## 🌐 Gemini App（Mac / 网页版）与 ChatGPT / Claude 网页版怎么用？
 
-网页版无法自动扫描本地 Skill 目录，但你可以在 30 秒内通过 **Custom GPT / Project / Gem** 复用整套核心规则：
-
-👉 直接查看 [`web-prompts/README.md`](./web-prompts/README.md) 并复制 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md)。
+- **Gemini App（Mac / 网页版，原生支持 `SKILL.md` 导入）**：Gemini 已将旧版 Gem 升级为开放标准 **Skills**。直接前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下载两个现成的单技能包（[`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 和 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)），在 Gemini 菜单打开 **`Customize > Skills`** 上传即可（每个压缩包根目录直接是 `SKILL.md`），之后在对话中用 `/` 或 `@` 唤起，或让 Gemini 按描述自动触发。*（在 Mac 版 Gemini App 里切到内置 Antigravity 模式的话，直接按上方“方式 1”一句话安装即可。）*
+- **ChatGPT Web / Claude Web（或兜底纯提示词复用）**：30 秒内通过 **Custom GPT / ChatGPT Project / Claude Project** 复用整套核心规则，详见 [`web-prompts/README.md`](./web-prompts/README.md) 并复制 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md)。
 
 ---
 
@@ -123,7 +122,7 @@ de-ai-writing-craft/
 │           └── citation-integrity.md               # 引用核查、Turnitin/知网/维普报告解读与防误判
 ├── tests/
 │   └── test_stylometry_audit.py                    # 零依赖 Python unittest 回归与规范校验套件
-└── web-prompts/                                    # ChatGPT / Gemini / Claude 网页版专用
+└── web-prompts/                                    # Gemini Skills 指引与 ChatGPT / Claude 网页版提示词
     ├── README.md
     └── writing-craft-web-prompt.md
 ```

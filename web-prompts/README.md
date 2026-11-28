@@ -1,10 +1,24 @@
-# Web Chatbot Setup (ChatGPT Web / Gemini Web / Claude Web)
+# Gemini App (Mac / Web) & Web Chatbot Setup (ChatGPT / Claude Web)
 
-Web chat interfaces cannot automatically install local Agent skills or execute local Python scripts directly, **but you can get ~90% of the same writing workflow in 30 seconds** by loading the standalone prompt and reference files into a Custom GPT, Gem, or Project.
+If you are using **Gemini App (Mac or Web)**, you can import the native `SKILL.md` packages directly via **`Customize > Skills`** without pasting prompts manually. For **ChatGPT Web** and **Claude Web** (which cannot scan local Agent skill directories), you can get ~90% of the same workflow in 30 seconds via a Custom GPT or Project.
 
 ---
 
-## Option A: ChatGPT Web (Custom GPT or Project)
+## Option A: Gemini App (Mac / Web — Native `SKILL.md` Skills, Recommended)
+
+Gemini has upgraded legacy Gems to open-standard **Skills** (`SKILL.md` + `references/` + `scripts/`):
+
+1. Download the pre-packaged single-skill ZIP files from [GitHub Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest):
+   - [`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip)
+   - [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)
+   *(Or zip `skills/humanize-prose/` and `skills/academic-originality/` yourself so `SKILL.md` sits directly at the ZIP root.)*
+2. Open **Gemini** (Web or Mac app) → menu → **`Customize` → `Skills`** → **Create / Upload** and upload each `.zip` archive (or folder).
+3. In any chat, invoke a skill manually with `/` or `@`, or let Gemini auto-activate it based on your request.
+4. *(Mac Gemini App + Antigravity mode)*: If you switch to the built-in Antigravity mode, install the full repository in one sentence using the main README instead.
+
+> **Fallback (legacy Gems UI or manual prompt):** If your workspace account still displays the older **Gems** manager, create a new Gem, paste [`writing-craft-web-prompt.md`](./writing-craft-web-prompt.md) into **Instructions**, and attach the reference `.md` files listed under Option B.
+
+## Option B: ChatGPT Web (Custom GPT or Project)
 
 1. Open **ChatGPT** → create a new **Project** (or **My GPTs → Create a GPT**).
 2. Paste the full contents of [`writing-craft-web-prompt.md`](./writing-craft-web-prompt.md) into **Instructions**.
@@ -17,13 +31,6 @@ Web chat interfaces cannot automatically install local Agent skills or execute l
    - `skills/academic-originality/references/paraphrase-synthesis.md`
    - `skills/academic-originality/references/citation-integrity.md`
 4. *(Bonus)* If your plan includes **Code Interpreter / Python**, you can also upload `skills/humanize-prose/scripts/stylometry_audit.py` and ask ChatGPT to run it (`--out before.json` / `--compare before.json`) on your draft!
-
-## Option B: Gemini Web (Gem)
-
-1. Open **Gemini** → **Gem manager** → **New Gem**.
-2. Paste [`writing-craft-web-prompt.md`](./writing-craft-web-prompt.md) into **Instructions**.
-3. Attach the reference `.md` files above under **Knowledge** (if available in your tier).
-4. Start any new chat inside that Gem whenever you need prose polishing, Chinese/English academic de-AI & anti-defensive rewriting, Style DNA extraction, or similarity/citation review.
 
 ## Option C: Claude Web (Claude Project)
 
