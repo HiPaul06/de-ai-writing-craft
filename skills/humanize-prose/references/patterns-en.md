@@ -1,0 +1,109 @@
+# English AI Writing Patterns & Fixes
+
+Synthesized from community writing guides (including Wikipedia's *Signs of AI writing*) and academic stylistics. Patterns are ordered strongest-first. Treat them as diagnostic signals, not mechanical blacklists.
+
+## Tier 1: Staging Instead of Stating (Act on One Sighting)
+
+### 1. Not X, but Y (False Contrasts)
+- **Watch for:** `not X, but Y`; `not just/only/merely X, but (also) Y`; `it's not X, it's Y`; split across sentences (`This does not mean X. It means Y.`); clipped negative tails (`..., no guessing`).
+- **Problem:** Invents a strawman negative half so the positive half sounds bigger without adding information.
+- **Fix:** State the claim directly. Keep a contrast only when the negative half corrects a real misconception or both halves carry distinct facts.
+- *Before:* `This isn't just a UI update; it's a paradigm shift in how users interact with data.`
+- *After:* `The update replaces multi-step exports with one-click filtering.`
+
+### 2. One-Line Closers & Dramatic Fragments
+- **Watch for:** Standalone one-sentence paragraphs restating the previous point (`That is the real win.`, `Let that sink in.`, `That distinction matters.`); trailing verdicts (`This highlights the importance of...`, `Overall, ...`, `Ultimately, ...`); stacked fragments (`No shortcuts. No compromises. No noise.`).
+- **Fix:** Cut restatements; merge empty fragments into one concrete sentence; end on the last real fact or consequence.
+
+### 3. Pseudo-Profound Aphorisms
+- **Watch for:** `At its core`, `what really matters is`, `the real question is`, `fundamentally`, `the deeper issue`, `X is the currency/language/architecture/mirror of Y`, `X becomes a trap`.
+- **Fix:** Strip the aphorism and state the actual mechanism or causal relation.
+
+### 4. Staged Run-Ups
+- **Watch for:** `Let's dive in`, `Let's explore`, `Here's what you need to know`, `Without further ado`, `Here's the thing`, `Honestly?`, `The hard part is...`, `It is important/worth noting that...`, `Needless to say`.
+- **Fix:** Delete the frame and begin directly with the claim.
+
+### 5. Arguing With No One
+- **Watch for:** `I'm not saying X, but...`, `To be clear, this isn't about...`, `A tempting approach would be...`, `Some might argue...` (when nobody in the text made that argument).
+- **Fix:** Remove phantom objections. Keep counterarguments only when genuinely held by cited sources or weighed by the reader.
+
+### 6. Chatbot & Draft Residue
+- **Watch for:** `Certainly!`, `Great question!`, `I hope this helps`, `As of my knowledge cutoff`, `While specific details are limited, it appears...`, opening a section by repeating its heading (`## Latency\n\nSpeed matters.`), or narrating how the text was edited (`This section was revised to...`).
+- **Fix:** Delete outright. If evidence is missing, state plainly what is unknown rather than filling gaps with plausible guesses.
+
+## Tier 2: Formulaic Rhythm, Framing & Academic Slop
+
+### 7. Forced Triads
+- **Problem:** Grouping ideas into threes by habit (`innovation, inspiration, and insights`; three parallel examples that say the same thing).
+- **Fix:** Keep three items only when three distinct things exist; otherwise use two, merge duplicates, or develop the strongest example.
+
+### 8. Monotone Syntactic Architecture, Adjacent Isomorphism & Performative Staccato
+- **Problem:** Two opposite failure modes both scream AI:
+  - **(a) Adjacent sentence isomorphism & monotone SVO chains:** consecutive sentences sharing the exact same grammatical skeleton (`<System A> reached 92% accuracy. <System B> dropped to 81% accuracy.`), source-by-source bullet summaries (`Author A found X. Author B found Y.`), or formulaic ordinal chains (`First, ... Second, ... Third, ... Fourth, ... Fifth, ...`).
+  - **(b) Performative staccato over-correction:** artificially chopping smooth ideas into clipped 4–7 word punchlines (`"X is out. Y is out too."`, `"It cannot run offline."`) just to inflate sentence-length variance.
+- **Fix:** Do NOT manufacture fake burstiness ("不制造参差") and do NOT merely mask a 1-2-3 study list via "syntactic shuffling" (opening three consecutive paper summaries with `On X...`, `When Author...`, and `Y also..., as Author documented...` without real synthesis). Instead, group sources by shared mechanism or trade-off, vary **syntactic architecture** naturally (subordinate/concessive clauses, embedded caveats, active and natural passive), and repeat plain core nouns (`the cache`, `latency`, `the parser`) rather than cycling synonyms (`engine / framework / pipeline / runtime`). When splitting a long cited sentence, keep citation attribution unambiguous on every borrowed clause so no claim becomes uncited.
+
+### 8b. Stat-Cannon / Telegraphic Fact-Dump Compression
+- **Problem:** Packing 12+ raw numbers or bracketed tuples into a single 100-word paragraph turns academic prose into a compressed changelog (`Config A (4 cores, 2.4 GB RAM) averaged 18.4 ms (P95 24 ms, P99 31 ms, 99.2% SLA)...`).
+- **Fix:** Put full parameter matrices in tables or appendices. In prose, keep only the decision-driving figures and weave them into real analytical reasoning explaining *why* a trade-off or contradiction matters.
+
+### 8c. Paragraph-End Moralizing Wrap-Ups, Zero-Jump Over-Cohesion & "Journal Editor" Over-Polish
+- **Problem:** Even with zero buzzwords, experienced reviewers spot three "too-clean" tells:
+  1. **Fronted `-ing` gerund/participial opener chains** (`Maintaining...`, `Applying...`, `Converting...`, `Reviewing...`, `Auditing...`, `Automatically flagging...`) repeating across consecutive paragraphs.
+  2. **Detached textbook thesis openers on 3+ consecutive paragraphs** (`Prior surveys report mixed results...`, `Field evaluations highlight similar bottlenecks...`, `Vendor documentation reveals further limits...`) followed by identical 3–5 sentence evidence blocks.
+  3. **Zero breathing room & tidy wrap-up closers** (`These findings justify...`, `That gap supports...`) where every sentence runs at maximum abstract compression without natural plain-English explanatory pivots.
+- **Fix:** Limit fronted `-ing` sentence openers to ≤3 across a 3,000-word report and never stack them in consecutive paragraphs; open most sentences with plain concrete subjects or natural `When...` / `If...` / `In practice, ...` frames. Enter some survey paragraphs directly through the concrete study, edge case, or practical constraint instead of announcing an abstract thesis sentence every time. Allow grounded explanatory clauses (`The catch is that...`, `One unexpected result came from...`, `In practice, that means...`) while preserving full technical accuracy—never inject fake typos or broken grammar.
+
+### 9. Dash Overuse (`—`, `–`, ` -- `)
+- **Problem:** Using em dashes as an all-purpose connector avoids deciding the logical relationship between clauses.
+- **Fix:** Replace em/en dashes with periods, commas, colons, or parentheses unless the author's writing sample uses them (then match that rate). Never touch hyphens/dashes inside code, commands, paths, URLs, or numeric ranges.
+
+### 10. Formulaic Sentence-Start Signposts
+- **Watch for:** Heavy chains of `Moreover,`, `Furthermore,`, `Additionally,`, `In addition,`, `Consequently,`, `Notably,`, `Importantly,`, `Crucially,`.
+- **Fix:** Order sentences so logic carries the transition. Keep a transition word only when it signals a genuine contrast, concession, or causal pivot.
+
+### 11. Stacked Hedges, Defensive Writing ("Preemptive Disclaimers") & Claim Retraction
+- **Watch for:**
+  - *Stacked hedges:* `may potentially suggest`, `could possibly indicate`, `it seems reasonable to tentatively infer`, `to some extent`, `in some sense`, `under certain conditions`.
+  - *Concession-first self-undermining:* Opening an abstract, introduction, or contribution with an apology (`While our evaluation is limited to a single benchmark, we tentatively explore...`, `Although preliminary and constrained by sample size...`, `Unfortunately, our method only...`).
+  - *Negative scope disclaimers:* `This work does not claim to solve X, nor does it intend to replace Y; rather, it merely investigates...`.
+  - *Limitation bleed:* Repeating `further research is needed` / `despite these limitations` across Abstracts, Results, and Conclusions instead of consolidating honest limits inside a dedicated `Limitations / Threats to Validity` section.
+  - *Silent claim retraction:* Downgrading an evidence-backed finding (`reduces latency by 18%`) into timid prose (`may potentially contribute to modest reductions`) when asked to "make it more rigorous."
+- **Fix (Anti-Defensive Pillars — without overclaiming):**
+  1. Lead with the evidenced finding (**claim-forward**), stating concrete scope positively (`On dataset X (n = 120), the pipeline reduces latency by 18%`).
+  2. Keep **one** calibrated hedge only where genuine uncertainty exists; never stack hedges or retract solid data.
+  3. Move real methodological caveats cleanly into a dedicated `Limitations` / `Threats to Validity` section.
+- *Before:* `While preliminary and constrained to a single hardware tier, this study does not claim to replace cloud inference; rather, it tentatively suggests that caching may potentially improve responsiveness to some extent.`
+- *After:* `On single-GPU edge hardware, local caching cuts median response latency by 28% across our four benchmark workloads.` *(Move multi-hardware generalizability cleanly to `## Limitations`.)*
+
+### 12. Weak-Verb / Nominalization Padding & Predicative Hyphens
+- **Watch for:** `serves as` / `stands as` / `functions as` (use `is`), `boasts` / `features` / `offers` (use `has`), `perform an analysis of` (use `analyse`), `due to the fact that` (use `because`), `in order to` (use `to`).
+- **Hyphens:** Keep compound hyphens before nouns (`a high-quality dataset`), drop them after nouns (`the dataset is high quality`) unless permanently hyphenated in standard usage.
+
+## Tier 3: Inflation, Vague Claims & Stock Vocabulary
+
+### 13. Inflated Significance & Stock Outlooks
+- **Watch for:** `plays a pivotal/crucial role`, `stands as a testament to`, `marks a milestone`, `evolving landscape`, `paves the way for`, `indelible mark`, `Despite these challenges, ... continues to thrive`, `Challenges and Future Outlook`, `exciting times ahead`.
+- **Fix:** Name the actual mechanism, scope, or consequence (`accounts for 40% of variance`, `reduced error from 12% to 4%`), or end on the last concrete point.
+
+### 14. Shallow `-ing` Participial Tails
+- **Watch for:** Sentences ending with `, highlighting...`, `, underscoring...`, `, fostering...`, `, reflecting...`, `, showcasing...`, `, ensuring...` that bolt generic significance onto a plain fact.
+- **Fix:** Cut the tail, or keep it only if it states a concrete, supported effect.
+
+### 15. Promotional Hype & Stock AI Vocabulary Clusters
+- **Watch for clusters of:** `delve`, `tapestry`, `interplay`, `intricate`/`intricacies`, `realm`, `landscape` (abstract), `meticulous(ly)`, `pivotal`, `paramount`, `multifaceted`, `holistic`, `seamless(ly)`, `robust` (figurative; keep technical uses like `robust regression`), `leverage`, `harness`, `empower`, `unlock`, `showcase`, `underscore`, `myriad`, `plethora`, `groundbreaking`, `game-changing`, `unprecedented`, `breathtaking`, `nestled`, `vibrant`, `rich` (figurative).
+- **Rule:** One formal word is rarely an issue; clusters or vague replacements for concrete verbs/nouns are.
+
+### 16. Borrowed Authority & Fake Scope
+- **Watch for:** `experts argue`, `research shows`, `many studies suggest`, `a wide range of`, `comprehensive analysis`, `significant improvement` (without statistical support or numbers).
+- **Fix:** Name the source, count, range, or test if present in the draft. If missing, keep the claim modest and flag the gap for the author rather than inventing citations or metrics.
+
+### 17. Decorative Formatting
+- **Watch for:** Bold labels on every bullet (`- **Speed:** Speed improved...`), Title Case on casual headings, decorative emojis (`🚀`, `💡`), horizontal rules between every section.
+- **Fix:** Convert redundant labeled bullets into clean prose or direct bullets; reserve bold for genuine scannable anchors.
+
+## Protection Rules (Do Not Overcorrect)
+
+- **Plain / ESL-friendly register (`plain`, default):** Prefer everyday B1–B2 verbs and nouns over obscure C2/GRE words (`marginally`, `solely`, `wholly`, `equate`, `diverge`, `erode`, `scrutiny`, `contenders`). Use plain `but` naturally instead of overusing `while`/`whereas`/`yet`, keep sentences comfortable (avoid 38+ word walls), and skip mid-paragraph bolding inside academic prose. Switch to `formal` register when the user requests journal-level C1–C2 prose.
+- **Domain terms:** Never replace genuine technical terms (`robust estimator`, `gating mechanism`, `real-time pipeline`, `significant at p < 0.01`).
+- **Human signals to keep:** Concrete specifics, honest caveats, uneven detail distribution, natural short-and-long sentence variation, and deliberate voice in personal or analytical writing.

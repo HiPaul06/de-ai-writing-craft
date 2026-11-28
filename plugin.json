@@ -1,0 +1,18 @@
+{
+  "name": "writing-craft",
+  "displayName": "Writing Craft (Humanize, Anti-Defensive, Style DNA & Originality)",
+  "version": "3.4.0",
+  "author": {
+    "name": "HiPaul",
+    "url": "https://github.com/HiPaul06"
+  },
+  "description": "Bilingual (English & Chinese) natural writing (humanize-prose), anti-defensive writing, Style DNA extraction, Chinese/English academic de-AI rules, and academic originality / safe paraphrasing (academic-originality). Loads on demand without polluting coding sessions.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/HiPaul06/de-ai-writing-craft",
+  "repository": "https://github.com/HiPaul06/de-ai-writing-craft",
+  "suggestedPrompts": [
+    "Polish this report so it reads naturally like human writing while keeping every fact and number intact",
+    "帮我审计并优化这段中文论文高危段落，去掉学术套壳、叠甲和因果滑梯，保持严谨学术语体",
+    "Extract a reusable Style DNA profile from these 3 articles I wrote, or audit this literature review for patchwriting"
+  ]
+}

@@ -1,0 +1,1666 @@
+#!/usr/bin/env python3
+"""
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.4).
+Python standard library only. Zero network calls. Zero external uploads.
+
+Usage:
+  python stylometry_audit.py <path-to-markdown> [--lang auto|en|zh]
+                             [--profile auto|plain|formal|general|academic]
+                             [--start "## Abstract"] [--end "## References"]
+                             [--out before.json] [--compare before.json]
+                             [--json] [--fail-on none|fail|borderline] [--version]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import statistics
+import sys
+import unicodedata
+from collections import Counter
+from typing import Any
+
+VERSION = "3.4.0"
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+# ---------------------------------------------------------------------------
+# English patterns
+# ---------------------------------------------------------------------------
+
+# High-confidence AI hype / weak-verb clichés (all profiles)
+GLOSSY_PATTERNS = [
+    r"\bdelve\b", r"\btapestry\b", r"\bpivotal\b", r"\bcrucial(ly)?\b",
+    r"\bserves? as\b", r"\bstands? as\b", r"\bfunctions? as\b",
+    r"\baligning with\b", r"\blines? up with\b",
+    r"\btogether,\s+these\b", r"\btakes? the opposite\b",
+    r"\bpaints? a\b", r"\bconfirm(s|ing)? room for\b",
+    r"\bseamless(ly)?\b", r"\bholistic\b", r"\bmultifaceted\b",
+    r"\bleverag(e|es|ed|ing)\b", r"\bharness(es|ed|ing)?\b",
+    r"\bunderscor(e|es|ed|ing)\b", r"\bshowcas(e|es|ed|ing)\b",
+    r"\bat its core\b", r"\bin today's\b", r"\bevolving landscape\b",
+    r"\bpaves? the way\b",
+]
+
+# Formal transition signposts: penalized per hit in 'plain', only when clustered in 'formal'
+EN_FORMAL_SIGNPOST_PATTERNS = [
+    r"\bmoreover\b", r"\bfurthermore\b", r"\bnotably\b",
+    r"\bconsequently\b", r"\badditionally\b", r"\bimportantly\b",
+]
+
+# General show-off / stiff C2 / GRE vocabulary flagged only in 'plain' (ESL-friendly) mode
+PLAIN_C2_WORDS = [
+    r"\bmarginally\b", r"\bimpractical\b", r"\bdiverg(e|es|ed|ing)\b",
+    r"\bequat(e|es|ed|ing)\b", r"\berod(e|es|ed|ing)\b", r"\btempers?\b",
+    r"\bunderperforms?\b", r"\bscrutiny\b", r"\bscrutiniz(e|es|ed|ing)\b",
+    r"\boverstatement\b", r"\bapprais(e|es|ed|ing)\b", r"\bcontenders?\b",
+    r"\bsolely\b", r"\bwholly\b", r"\balongside\b", r"\bdefensible\b",
+    r"\bhurdle\b", r"\bsteeply\b", r"\bdisrupt(s|ed|ing)?\b",
+    r"\bobtain(s|ed|ing)?\b", r"\boperates? as\b", r"\bgated behind\b",
+    r"\bpleonastic\b", r"\bthereby\b", r"\bhence\b",
+    r"\bcorroborat(e|ed|es|ing)\b", r"\bentails?\b", r"\bdiminish(es|ed|ing)?\b",
+    r"\bspecifically,", r"\bmeanwhile,", r"\bby contrast,",
+]
+
+EN_FALSE_CONTRAST_RE = re.compile(
+    r"\bnot\s+(?:just|only|merely)\b[^.?!]{1,120}\bbut\s+(?:also\s+)?\b|"
+    r"\b(?:is\s+not|isn't)\s+(?:just|only|merely)\b[^.?!]{1,80}[;,]\s*(?:it's|it\s+is)\b|"
+    r"\bit's\s+not\s+[^.,?!]{1,40},\s+it's\s+|"
+    r"\bis\s+not\s+(?:just|only|merely)\s+[^.,?!]{1,40},\s+but\s+",
+    re.I,
+)
+
+EN_CUE_COLON_RE = re.compile(
+    r"\b(?:the\s+(?:key|core|main|real)\s+(?:point|takeaway|issue|problem|lesson|reason)\s+is|"
+    r"in\s+short|put\s+simply|the\s+answer\s+is)\s*:",
+    re.I,
+)
+
+# Section-aware Limitations heading detector
+LIMITATIONS_HEADING_RE = re.compile(r"limitation|threat|future\s+work|caveat|局限|不足|展望|效度", re.I)
+
+EN_DEFENSIVE_ALWAYS_RE = re.compile(
+    r"\b(?:while\s+preliminary|although\s+preliminary|unfortunately\s+limited|"
+    r"unfortunately,\s+(?:our|this|the|these|it)|does\s+not\s+claim\s+to|do\s+not\s+claim\s+to|"
+    r"does\s+not\s+intend\s+to|do\s+not\s+intend\s+to|not\s+intended\s+to\s+replace|"
+    r"we\s+merely|merely\s+explores?|tentatively|to\s+some\s+extent|in\s+some\s+sense|"
+    r"under\s+certain\s+conditions|may\s+potentially|could\s+possibly|"
+    r"it\s+must\s+be\s+acknowledged|it\s+should\s+be\s+noted\s+that)\b",
+    re.I,
+)
+
+EN_LIMITATION_BLEED_RE = re.compile(
+    r"\b(?:further\s+(?:research|study|investigation|work)\s+is\s+(?:needed|required)|"
+    r"remains?\s+to\s+be\s+seen|despite\s+these\s+limitations)\b",
+    re.I,
+)
+
+STRICT_ING_TAIL_RE = re.compile(
+    r",\s+(reaching|finding|showing|confirming|supporting|reflecting|matching|edging|trailing|scoring|"
+    r"averaging|holding|sustaining|narrowing|conflicting|limiting|leaving|creating|triggering|resulting|"
+    r"causing|forcing|enabling|allowing|providing|offering|placing|locking|pairing|combining|separating|"
+    r"distinguishing|citing|noting|warning|suggesting|indicating|demonstrating|highlighting|underscoring|"
+    r"ensuring|maintaining|achieving|yielding|producing|generating|improving|reducing|increasing|raising|"
+    r"lowering|pushing|dragging|dropping|taking|giving|making|adding|turning)\b"
+)
+
+WRAPUP_CLOSER_RE = re.compile(
+    r"^(?:(?:Overall|Ultimately|Together|In\s+summary|Taken\s+together),?\s+)?"
+    r"(?:This|These|That|Those)\s+"
+    r"(?:findings?|results?|gap|evidence|studies?|limits?|trade-offs?|numbers?)\s+"
+    r"(?:support|supports|justify|justifies|confirm|confirms|highlight|highlights|show|shows|"
+    r"demonstrate|demonstrates|suggest|suggests|underscore|underscores|point|points|indicate|indicates)\b",
+    re.I,
+)
+
+ORDINAL_OPENER_RE = re.compile(r"^(?:First|Second|Third|Fourth|Fifth|Sixth),?\s+", re.I)
+
+FRONTED_ING_RE = re.compile(
+    r"^(?:(?:Automatically|Directly|Carefully|Specifically|Simply)\s+)?([A-Z][a-z]{3,}ing)\b"
+)
+
+FRONTED_ING_EXCLUDE = {
+    "Nothing", "Everything", "Something", "Anything", "During", "Using", "Being",
+    "Having", "Standing", "Training", "Testing", "Learning", "Building", "Morning",
+    "Warning", "Meaning", "Caching", "Routing", "Logging", "Sampling", "Timing",
+    "Scaling", "Funding", "Finding", "Setting", "Feeling", "Lighting", "Writing",
+    "Reading", "Coding", "Mapping", "Working", "Running", "Testing",
+}
+
+# Inflection-aware synonym cycling groups
+EN_SYN_GROUPS: list[tuple[tuple[str, re.Pattern[str]], ...]] = [
+    (
+        ("engine", re.compile(r"\bengines?\b")),
+        ("framework", re.compile(r"\bframeworks?\b")),
+        ("pipeline", re.compile(r"\bpipelines?\b")),
+        ("runtime", re.compile(r"\bruntimes?\b")),
+        ("architecture", re.compile(r"\barchitectures?\b")),
+        ("platform", re.compile(r"\bplatforms?\b")),
+    ),
+    (
+        ("show", re.compile(r"\bshow(?:s|ed|n|ing)?\b")),
+        ("demonstrate", re.compile(r"\bdemonstrat(?:e|es|ed|ing)\b")),
+        ("reveal", re.compile(r"\breveal(?:s|ed|ing)?\b")),
+        ("indicate", re.compile(r"\bindicat(?:e|es|ed|ing)\b")),
+        ("highlight", re.compile(r"\bhighlight(?:s|ed|ing)?\b")),
+        ("establish", re.compile(r"\bestablish(?:es|ed|ing)?\b")),
+    ),
+    (
+        ("improve", re.compile(r"\bimprov(?:e|es|ed|ing)\b")),
+        ("enhance", re.compile(r"\benhanc(?:e|es|ed|ing)\b")),
+        ("boost", re.compile(r"\bboost(?:s|ed|ing)?\b")),
+        ("elevate", re.compile(r"\belevat(?:e|es|ed|ing)\b")),
+        ("optimize", re.compile(r"\boptimi[sz](?:e|es|ed|ing)\b")),
+    ),
+    (
+        ("limitation", re.compile(r"\blimitations?\b")),
+        ("constraint", re.compile(r"\bconstraints?\b")),
+        ("drawback", re.compile(r"\bdrawbacks?\b")),
+        ("weakness", re.compile(r"\bweakness(?:es)?\b")),
+        ("shortcoming", re.compile(r"\bshortcomings?\b")),
+        ("bottleneck", re.compile(r"\bbottlenecks?\b")),
+    ),
+    (
+        ("method", re.compile(r"\bmethods?\b")),
+        ("approach", re.compile(r"\bapproach(?:es)?\b")),
+        ("technique", re.compile(r"\btechniques?\b")),
+        ("strategy", re.compile(r"\bstrateg(?:y|ies)\b")),
+        ("mechanism", re.compile(r"\bmechanisms?\b")),
+        ("procedure", re.compile(r"\bprocedures?\b")),
+    ),
+    (
+        ("evaluate", re.compile(r"\bevaluat(?:e|es|ed|ing)\b")),
+        ("assess", re.compile(r"\bassess(?:es|ed|ing)?\b")),
+        ("audit", re.compile(r"\baudit(?:s|ed|ing)?\b")),
+        ("examine", re.compile(r"\bexamin(?:e|es|ed|ing)\b")),
+        ("appraise", re.compile(r"\bapprais(?:e|es|ed|ing)\b")),
+        ("scrutinize", re.compile(r"\bscrutiniz(?:e|es|ed|ing)\b")),
+        ("inspect", re.compile(r"\binspect(?:s|ed|ing)?\b")),
+    ),
+]
+
+# ---------------------------------------------------------------------------
+# Chinese patterns (Simplified & Traditional, General + Academic)
+# ---------------------------------------------------------------------------
+
+ZH_FALSE_CONTRAST_RE = re.compile(
+    r"(?:不是|并非|並非|不在于|不在於|与其说|與其說|不仅|不僅|表面上?|看似)"
+    r"[^，。！？；\n]{1,24}[，,]?\s*(?:而是|而在于|而在於|不如说|不如說|更是|实际上?|實際上?|实则|實則)"
+)
+
+# Excludes normal list lead-ins such as '原因如下：' per docs
+ZH_CUE_COLON_RE = re.compile(
+    r"(?:一句话(?:总结|说)|一句話(?:總結|說)|核心(?:是|在于|在於)|关键(?:是|在于|在於)|"
+    r"關鍵(?:是|在於)|残酷的现实是|殘酷的現實是|本质(?:是|上)|本質(?:是|上)|结论是|結論是)[：:]"
+)
+
+ZH_GRAND_OPEN_CLOSE_RE = re.compile(
+    r"随着[^，。！？\n]{1,22}(?:不断发展|快速发[展达]|持续演进|浪潮)|"
+    r"隨著[^，。！？\n]{1,22}(?:不斷發展|快速發[展達]|持續演進|浪潮)|"
+    r"在当今[^，。！？\n]{1,20}时代背景下|在當今[^，。！？\n]{1,20}時代背景下|"
+    r"围绕[^，。！？\n]{1,22}[，,]国内外学者开展了大量(?:探索|研究)|"
+    r"圍繞[^，。！？\n]{1,22}[，,]國內外學者開展了大量(?:探索|研究)|"
+    r"在信息爆炸的今天|在資訊爆炸的今天|不可或缺的一部分|"
+    r"综上所述|綜上所述|未来可期|未來可期|让我们拭目以待|讓我們拭目以待|"
+    r"既是机遇[，,]也是挑战|既是機遇[，,]也是挑戰|任重道远|任重道遠|"
+    r"必将迎来更加美好的明天|必將迎來更加美好的明天"
+)
+
+# Require intensifier or stock hype so ordinary causal '，说明……' is NOT penalized
+ZH_ELEVATION_TAIL_RE = re.compile(
+    r"[，,]\s*(?:(?:进一步|進一步|充分|深刻|有力)(?:彰显了|彰顯了|体现了|體現了|说明了|說明了|凸显了|凸顯了)|"
+    r"(?:为[^，。！？\n]{0,14})?(?:注入了新的活力|奠定了坚实基础|奠定了堅實基礎|开启了新篇章|開啟了新篇章))"
+)
+
+# 3-step causal slides (Chinese academic)
+ZH_CAUSAL_SLIDE_RE = re.compile(
+    r"(?:通过|透過|借助|依托|依託)[^。！？\n]{2,36}[，,]\s*(?:从而|從而|进而|進而|有效)[^。！？\n]{2,36}[，,]\s*(?:进而|進而|从而|從而|实现|實現|提升|推动|推動|促进|促進)|"
+    r"(?:不仅|不僅)[^。！？\n]{2,28}[，,]\s*(?:而且|并且|並且|还|還)[^。！？\n]{2,28}[，,]\s*(?:从而|從而|进而|進而)|"
+    r"在[^，。！？\n]{2,22}(?:的基础上|的基礎上)[，,]\s*(?:结合|結合|通过|透過)[^，。！？\n]{2,28}[，,]\s*(?:有效|显著|顯著|进一步|進一步)"
+)
+
+# Chinese academic boilerplate shells (matches conjoined items independently)
+ZH_ACADEMIC_SHELL_RE = re.compile(
+    r"呈现出[^，。！？\n]{1,18}(?:趋势|态势|格局|特征)|呈現出[^，。！？\n]{1,18}(?:趨勢|態勢|格局|特徵)|"
+    r"具有(?:极其|極其|十分|非常)?深远的意义|具有(?:極其|十分|非常)?深遠的意義|"
+    r"发挥着不可替代的作用|發揮著不可替代的作用|"
+    r"有机统一|有機統一|深度融合|协同发展|協同發展|"
+    r"提供了有力支撑|提供了有力支撐|提供了理论依据|提供了理論依據|提供了实践路径|提供了實踐路徑|"
+    r"亟待(?:进一步|進一步)?完善|面临着严峻的挑战|面臨著嚴峻的挑戰|"
+    r"在很大程度上(?:促进了|促進了|提升了|制约了|制約了)|"
+    r"(?:显著|顯著)提升了[^，。！？\n]{0,14}(?:的)?(?:效能|效率|性能)"
+)
+
+# Literature review roll-call: supports both Author (2022) and GB/T 7714 Author[1]
+ZH_LIT_ROLLCALL_RE = re.compile(
+    r"(?:[\u4e00-\u9fff]{2,4}(?:等)?|[A-Z][a-z]+(?:\s+et\s+al\.)?)\s*"
+    r"(?:[（(](?:19|20)\d{2}[）)]|\[\d+(?:[,\-–]\d+)*\])\s*"
+    r"(?:研究|指出|认为|認為|探讨|探討|分析|提出|发现|發現|考察|验证|驗證)(?:了)?"
+)
+
+ZH_ORDINAL_OPENER_RE = re.compile(r"^(?:首先|其次|再次|最后|最後|第一|第二|第三|第四)[，,、\s]")
+
+ZH_SUBJECT_LOCK_RE = re.compile(
+    r"^(?:本文|本研究|该模型|該模型|该方法|該方法|该系统|該系統|该算法|該演算法|实验结果|實驗結果|研究结果|研究結果)"
+)
+
+ZH_BUZZWORDS = [
+    "赋能", "賦能", "抓手", "闭环", "閉環", "底层逻辑", "底層邏輯",
+    "全链路", "全鏈路", "颗粒度", "顆粒度", "全方位", "多维度", "多維度",
+    "至关重要", "至關重要", "举足轻重", "舉足輕重", "深入剖析",
+    "深入探讨", "深入探討", "一站式", "重塑", "助力",
+]
+
+ZH_SIGNPOSTS = [
+    "值得注意的是", "值得一提的是", "需要指出的是",
+    "与此同时", "與此同時", "不仅如此", "不僅如此",
+    "由此可见", "由此可見", "不难发现", "不難發現",
+    "不可否认", "不可否認", "毋庸置疑",
+]
+
+ZH_BUZZWORD_RE = re.compile("|".join(re.escape(w) for w in ZH_BUZZWORDS))
+ZH_SIGNPOST_RE = re.compile("|".join(re.escape(w) for w in ZH_SIGNPOSTS))
+ZH_HALFWIDTH_PUNCT_RE = re.compile(r"[\u4e00-\u9fff][,;?!](?=[\u4e00-\u9fffA-Za-z0-9\s]|$)")
+
+ZH_DEFENSIVE_ALWAYS_RE = re.compile(
+    r"本文并非试图|本文並非試圖|无意取代|無意取代|并不声称|並不聲稱|"
+    r"(?:尽管|雖然|虽然)(?:本|该|該)(?:研究|文|实验|實驗)存在|"
+    r"存在[^，。！？\n]{0,20}诸多不足|存在[^，。！？\n]{0,20}諸多不足|"
+    r"遗憾的是|遺憾的是|仅在一定程度上|僅在一定程度上|在某种程度上|在某種程度上|"
+    r"尚不能完全排除|仅供参考|僅供參考|视实际情况而定|視實際情況而定|"
+    r"粗略观察|粗略觀察|一定范围内可能|一定範圍內可能|"
+    r"或许可能|或許可能|也许可能|也許可能|似乎在一定程度"
+)
+
+ZH_LIMITATION_BLEED_RE = re.compile(
+    r"有待进一步验证|有待進一步驗證|仍有待后续|仍有待後續|存在一定的?局限性"
+)
+
+# ---------------------------------------------------------------------------
+# Shared IO, formatting & Markdown parsing helpers
+# ---------------------------------------------------------------------------
+
+
+def read_text_auto(path: str) -> str:
+    """Read UTF-8, UTF-8-BOM, or UTF-16 (Windows PowerShell redirection) files safely."""
+    try:
+        raw_bytes = open(path, "rb").read()
+    except OSError as exc:
+        raise ValueError(f"Cannot read file '{path}': {exc}") from exc
+
+    if raw_bytes.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw_bytes.decode("utf-16")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"Failed to decode UTF-16 file '{path}': {exc}") from exc
+    if raw_bytes.startswith(b"\xef\xbb\xbf"):
+        try:
+            return raw_bytes.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"Failed to decode UTF-8 BOM file '{path}': {exc}") from exc
+    try:
+        return raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(
+            f"File '{path}' is not valid UTF-8/UTF-16 (convert GBK/ANSI files to UTF-8 first): {exc}"
+        ) from exc
+
+
+def display_width(text: str) -> int:
+    return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in text)
+
+
+def pad_display(text: str, width: int) -> str:
+    return text + " " * max(0, width - display_width(text))
+
+
+def safe_mean(vals: list[float | int]) -> float:
+    return statistics.mean(vals) if vals else 0.0
+
+
+def safe_stdev(vals: list[float | int]) -> float:
+    return statistics.stdev(vals) if len(vals) >= 2 else 0.0
+
+
+def safe_cv(vals: list[float | int]) -> float:
+    m = safe_mean(vals)
+    return (safe_stdev(vals) / m) if (len(vals) >= 2 and m > 0) else 0.0
+
+
+def safe_pct(part: int, total: int) -> float:
+    return (part * 100.0 / total) if total > 0 else 0.0
+
+
+def shannon_entropy(items: list[str]) -> float:
+    if not items:
+        return 0.0
+    counts = Counter(items)
+    n = len(items)
+    return -sum((c / n) * math.log2(c / n) for c in counts.values())
+
+
+def normalized_entropy(items: list[str]) -> float:
+    if len(items) <= 1:
+        return 1.0 if items else 0.0
+    max_h = math.log2(len(items))
+    return round(shannon_entropy(items) / max_h, 3) if max_h > 0 else 0.0
+
+
+def strip_yaml_frontmatter(raw: str) -> tuple[str, int]:
+    """Strip leading YAML frontmatter so its closing '---' is not flagged as a setext heading."""
+    lines = raw.splitlines()
+    if len(lines) >= 3 and lines[0].strip() == "---":
+        for i in range(1, len(lines)):
+            if lines[i].strip() in ("---", "..."):
+                return "\n".join(lines[i + 1 :]), i + 1
+    return raw, 0
+
+
+def _match_fence_open(stripped: str) -> tuple[str, int] | None:
+    m = re.match(r"^(`{3,}|~{3,})", stripped)
+    return (m.group(1)[0], len(m.group(1))) if m else None
+
+
+def _is_fence_close(stripped: str, ch: str, length: int) -> bool:
+    return bool(re.match(rf"^{re.escape(ch)}{{{length},}}\s*$", stripped))
+
+
+def find_setext_traps(body: str, line_offset: int) -> list[tuple[int, str]]:
+    """Detect '---' directly following a text line without a blank line (ignoring code & math)."""
+    traps: list[tuple[int, str]] = []
+    lines = body.splitlines()
+    fence: tuple[str, int] | None = None
+    in_math = False
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if fence is not None:
+            if _is_fence_close(s, fence[0], fence[1]):
+                fence = None
+            continue
+        opened = _match_fence_open(s)
+        if opened is not None:
+            fence = opened
+            continue
+        if s.startswith("$$"):
+            if s == "$$" or s.count("$$") == 1:
+                in_math = not in_math
+            continue
+        if in_math or i == 0:
+            continue
+        prev = lines[i - 1].strip()
+        if s == "---" and prev and not prev.startswith(("|", "#", ">", "---", "```", "~~~", "$$")):
+            traps.append((i + 1 + line_offset, prev[:80]))
+    return traps
+
+
+def strip_inline_code_and_math(text: str) -> str:
+    """Strip multi-backtick inline code spans and inline LaTeX math (preserving currency like $100)."""
+    # Multi-backtick first, then single-backtick
+    text = re.sub(r"(`{2,})(.+?)\1", " ", text)
+    text = re.sub(r"`[^`\n]+`", " ", text)
+    text = re.sub(r"(?<!\$)\$(?!\s)(?!\d+(?:[.,]\d+)?(?:\s*[kKmMbB]|\b))[^$\n]+?(?<!\s)\$(?!\$)", " ", text)
+    return text
+
+
+def clean_markdown_inline(text: str) -> str:
+    """Strip images and replace Markdown links [label](url) (with 1-level balanced parens) by label."""
+    text = re.sub(r"!\[[^\]]*\]\((?:[^()\s]+|\([^()\s]*\))*\)", "", text)
+    text = re.sub(r"\[([^\]]+)\]\((?:[^()\s]+|\([^()\s]*\))*\)", r"\1", text)
+    return text
+
+
+CAPTION_LINE_RE = re.compile(r"^\*\*(?:Table|Figure|Fig\.?|表|图|圖)\s*\d+", re.I)
+HEADING_LINE_RE = re.compile(r"^(#{1,6})\s+(.*)$")
+BULLET_LINE_RE = re.compile(r"^(?:[-*+]|\d+\.)\s+(.*)$")
+FOOTNOTE_DEF_RE = re.compile(r"^\[\^[^\]]+\]:")
+
+
+def extract_paragraphs(section: str) -> list[tuple[str, str, bool, bool]]:
+    """
+    Line-based Markdown parser returning (heading, text, is_bullet, in_limitations).
+    Preserves tight headings, wrapped bullet lines, and nested Limitations heading hierarchy,
+    while skipping code fences, HTML comments, display math, tables, captions, blockquotes, and footnotes.
+    """
+    section = re.sub(r"<!--.*?-->", "", section, flags=re.S)
+    paragraphs: list[tuple[str, str, bool, bool]] = []
+
+    heading_stack: list[tuple[int, str]] = []
+    cur_heading = "(Start)"
+    in_limitations = False
+
+    fence: tuple[str, int] | None = None
+    in_math = False
+    in_footnote = False
+
+    buf_lines: list[str] = []
+    buf_is_bullet = False
+
+    def flush() -> None:
+        nonlocal buf_lines, buf_is_bullet
+        if buf_lines:
+            joined = clean_markdown_inline(re.sub(r"\s+", " ", " ".join(buf_lines)).strip())
+            if joined:
+                paragraphs.append((cur_heading, joined, buf_is_bullet, in_limitations))
+        buf_lines = []
+        buf_is_bullet = False
+
+    for raw_line in section.splitlines():
+        s = raw_line.strip()
+
+        if fence is not None:
+            if _is_fence_close(s, fence[0], fence[1]):
+                fence = None
+            continue
+        opened = _match_fence_open(s)
+        if opened is not None:
+            flush()
+            in_footnote = False
+            fence = opened
+            continue
+
+        if s.startswith("$$"):
+            flush()
+            in_footnote = False
+            if s == "$$" or s.count("$$") == 1:
+                in_math = not in_math
+            continue
+        if in_math:
+            continue
+
+        if not s:
+            flush()
+            in_footnote = False
+            continue
+
+        if in_footnote:
+            if raw_line.startswith(("  ", "\t")):
+                continue
+            in_footnote = False
+
+        if FOOTNOTE_DEF_RE.match(s):
+            flush()
+            in_footnote = True
+            continue
+
+        if s.startswith(">") or s.startswith("|") or s in ("---", "***", "___") or CAPTION_LINE_RE.match(s):
+            flush()
+            continue
+
+        hm = HEADING_LINE_RE.match(s)
+        if hm:
+            flush()
+            lvl = len(hm.group(1))
+            title = hm.group(2).strip()
+            while heading_stack and heading_stack[-1][0] >= lvl:
+                heading_stack.pop()
+            heading_stack.append((lvl, title))
+            cur_heading = title
+            in_limitations = any(LIMITATIONS_HEADING_RE.search(t) for _, t in heading_stack)
+            continue
+
+        bm = BULLET_LINE_RE.match(s)
+        if bm:
+            flush()
+            buf_is_bullet = True
+            buf_lines = [bm.group(1).strip()]
+            continue
+
+        # Wrapped continuation line of active bullet or prose paragraph
+        if buf_is_bullet:
+            buf_lines.append(s)
+        else:
+            buf_lines.append(s)
+
+    flush()
+    return paragraphs
+
+
+def detect_language(text: str) -> str:
+    cjk_count = len(re.findall(r"[\u4e00-\u9fff]", text))
+    latin_count = len(re.findall(r"[A-Za-z]", text))
+    total = cjk_count + latin_count
+    if total == 0:
+        return "en"
+    return "zh" if (cjk_count / total >= 0.25 or (cjk_count >= 40 and cjk_count > latin_count * 0.35)) else "en"
+
+
+def resolve_profile(lang: str, requested: str) -> str:
+    if lang == "en":
+        return "formal" if requested == "formal" else "plain"
+    return "general" if requested == "general" else "academic"
+
+
+def compute_mtld(tokens: list[str], threshold: float = 0.72, min_len: int = 10) -> float | None:
+    if len(tokens) < min_len * 4:
+        return None
+
+    def _factors(seq: list[str]) -> float:
+        factors, types, count = 0.0, set(), 0
+        for tok in seq:
+            count += 1
+            types.add(tok)
+            if count >= min_len and len(types) / count <= threshold:
+                factors += 1.0
+                types, count = set(), 0
+        if count > 0:
+            factors += (1.0 - len(types) / count) / (1.0 - threshold)
+        return max(factors, 1e-9)
+
+    return round(len(tokens) / 2.0 * (1.0 / _factors(tokens) + 1.0 / _factors(tokens[::-1])), 1)
+
+
+# ---------------------------------------------------------------------------
+# English Audit
+# ---------------------------------------------------------------------------
+
+
+def split_sentences_en(text: str) -> list[str]:
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    if not cleaned:
+        return []
+    protected = re.sub(
+        r"\b(et al|e\.g|i\.e|vs|pp|Fig|Tab|Sec|Eq|Dr|Mr|Ms|Prof|No|Inc|Ltd|U\.S|U\.K)\.",
+        r"\1<DOT>",
+        cleaned,
+    )
+    protected = re.sub(r"\b([A-Z])\.\s+(?=[A-Z][a-z])", r"\1<DOT> ", protected)
+    parts = re.split(r"(?<=[.!?])[\"'”’\)\]]*\s+(?=[\"'“‘(\*`]?[A-Z0-9])", protected)
+    return [p.replace("<DOT>", ".").strip() for p in parts if p.strip()]
+
+
+def sent_skeleton_en(sent: str) -> tuple[Any, ...]:
+    clean = re.sub(r"\([^)]*\)", "", sent)
+    words = re.findall(r"[A-Za-z0-9%°.-]+", clean)
+    n_words = len(words)
+    commas = clean.count(",")
+    has_cite = bool(re.search(r"\([^)]*(?:19|20)\d{2}[^)]*\)", sent))
+    nums = len(re.findall(r"\b\d+(?:\.\d+)?(?:%|°|ms|FPS|MB|GB|cm|m|s|kg)?\b", clean))
+    first = words[0].lower() if words else ""
+    if first in ("if", "when", "while", "although", "though", "because", "since", "once", "whereas", "unless"):
+        opener_cat = "SUBORD"
+    elif first in ("however", "yet", "still", "instead", "first", "second", "third", "fourth", "fifth"):
+        opener_cat = "DISCOURSE"
+    elif first in ("the", "a", "an", "this", "these", "that", "those", "its", "their"):
+        opener_cat = "DET_NP"
+    elif words and words[0][0].isupper():
+        opener_cat = "PROPER_OR_TERM"
+    else:
+        opener_cat = "OTHER"
+    return (opener_cat, min(commas, 3), min(nums, 3), has_cite, n_words // 8)
+
+
+def audit_english(
+    path: str,
+    paragraphs: list[tuple[str, str, bool, bool]],
+    setext_traps: list[tuple[int, str]],
+    profile: str,
+) -> dict[str, Any]:
+    all_sents: list[str] = []
+    all_word_tokens: list[str] = []
+    para_lengths: list[int] = []
+    flags: list[str] = []
+
+    glossy_hits: list[tuple[int, str, str, str]] = []
+    formal_signpost_hits: list[tuple[int, str, str, str]] = []
+    plain_c2_hits: list[tuple[int, str, str]] = []
+    false_contrast_hits: list[tuple[int, str, str, str]] = []
+    cue_colon_hits: list[tuple[int, str, str, str]] = []
+    defensive_hits: list[tuple[int, str, str, str]] = []
+    ing_tail_hits: list[tuple[int, str, str, str]] = []
+    wrapup_hits: list[tuple[int, str, str]] = []
+    ordinal_chain_hits: list[tuple[int, str, str]] = []
+    iso3_hits: list[tuple[int, str, str]] = []
+    iso2_count = 0
+    syn_cycle_hits: list[tuple[int, str, str]] = []
+    staccato_hits: list[tuple[int, str, str]] = []
+    stat_cannon_hits: list[tuple[int, str, int, int, float]] = []
+    fronted_ing_hits: list[tuple[int, str, str]] = []
+    fronted_ing_chains: list[tuple[int, str, str]] = []
+    thesis_opener_run = 0
+    thesis_chain_hits: list[tuple[int, str, str]] = []
+    mid_prose_bolds: list[tuple[int, str, str]] = []
+    wall_sents: list[tuple[int, str, int, str]] = []
+    non_cite_parens_all: list[str] = []
+    semi_outside = 0
+    em_dashes = 0
+
+    ordinal_run = 0
+    prev_heading: str | None = None
+    joined_plain: list[str] = []
+    para_signpost_clusters = 0
+
+    for idx, (heading, p, is_bullet, in_limitations) in enumerate(paragraphs, 1):
+        if heading != prev_heading:
+            thesis_opener_run = 0
+            ordinal_run = 0
+            prev_heading = heading
+
+        p_no_code = strip_inline_code_and_math(p)
+        clean_p = re.sub(r"[*_]", "", p_no_code)
+        joined_plain.append(clean_p)
+        words = clean_p.split()
+        toks = re.findall(r"[a-z]{2,}", clean_p.lower())
+        all_word_tokens.extend(toks)
+
+        if not is_bullet:
+            para_lengths.append(len(words))
+            if profile == "plain":
+                for bm in re.findall(r"\*\*[^*]+\*\*", p_no_code):
+                    mid_prose_bolds.append((idx, heading, bm))
+
+        sents = split_sentences_en(p_no_code)
+        all_sents.extend(sents)
+
+        if not is_bullet and len(sents) >= 3:
+            first_s = sents[0]
+            has_cite_or_num = bool(re.search(r"\b(?:19|20)\d{2}\b|no date|Appendix [A-Z]|Section \d|\b\d+", first_s))
+            if not has_cite_or_num and len(first_s.split()) <= 20:
+                thesis_opener_run += 1
+                if thesis_opener_run == 3:
+                    thesis_chain_hits.append((idx, heading, first_s[:95]))
+            else:
+                thesis_opener_run = 0
+        elif is_bullet:
+            thesis_opener_run = 0
+
+        p_no_parens = re.sub(r"\([^)]*\)", "", p_no_code)
+        semi_outside += p_no_parens.count(";")
+        em_dashes += p_no_code.count("—")
+
+        parens = re.findall(r"\([^)]*\)", p_no_code)
+        non_cite = [
+            x for x in parens
+            if not re.search(
+                r"\b(19|20)\d{2}\b|no date|Appendix [A-Z]|Table\s*\d|Fig(?:ure)?\.?\s*\d|Section\s*\d|Eq\.?\s*\d|"
+                r"^\([A-Z0-9-]{2,8}\)$|^\(\*?[pnrN]\*?\s*[=≤<>]|^\((?:SD|SE|CI|IQR|df)\s*[=:]",
+                x,
+                re.I,
+            )
+        ]
+        non_cite_parens_all.extend(non_cite)
+        if len(non_cite) >= 3:
+            flags.append(f"[P{idx} | {heading}] {len(non_cite)} non-citation parentheticals: {non_cite}")
+
+        if not is_bullet and len(words) >= 60:
+            p_no_years = re.sub(r"\([^)]*(?:19|20)\d{2}[^)]*\)", "", clean_p)
+            num_toks = re.findall(r"\b\d+(?:\.\d+)?(?:%|°|ms|FPS|MB|GB|cm|m|s|kg)?\b", p_no_years)
+            num_rate = len(num_toks) * 100.0 / len(words)
+            if num_rate > 12.0 and len(num_toks) >= 12:
+                stat_cannon_hits.append((idx, heading, len(num_toks), len(words), round(num_rate, 1)))
+
+        clean_p_lower = clean_p.lower()
+        for grp in EN_SYN_GROUPS:
+            matched = [label for label, pat in grp if pat.search(clean_p_lower)]
+            if len(matched) >= 3:
+                syn_cycle_hits.append((idx, heading, "/".join(matched)))
+
+        skels = [sent_skeleton_en(s) for s in sents]
+        short_stub_run = 0
+        ing_consec_run = 0
+        para_signposts = 0
+
+        for s_i, s in enumerate(sents):
+            sw = len(re.sub(r"[*_]", "", s).split())
+            if sw >= 38 and not is_bullet:
+                wall_sents.append((idx, heading, sw, s[:95]))
+            if sw <= 7 and not is_bullet:
+                short_stub_run += 1
+                if short_stub_run >= 2:
+                    staccato_hits.append((idx, heading, f"{sents[s_i - 1]} // {s}"))
+            else:
+                short_stub_run = 0
+
+            for pat in GLOSSY_PATTERNS:
+                m = re.search(pat, s, re.I)
+                if m:
+                    glossy_hits.append((idx, heading, m.group(0), s[:95]))
+
+            for pat in EN_FORMAL_SIGNPOST_PATTERNS:
+                m = re.search(pat, s, re.I)
+                if m:
+                    formal_signpost_hits.append((idx, heading, m.group(0), s[:95]))
+                    para_signposts += 1
+
+            if profile == "plain":
+                for pat in PLAIN_C2_WORDS:
+                    m = re.search(pat, s, re.I)
+                    if m:
+                        plain_c2_hits.append((idx, heading, m.group(0)))
+
+            m_fc = EN_FALSE_CONTRAST_RE.search(s)
+            if m_fc:
+                false_contrast_hits.append((idx, heading, m_fc.group(0)[:60], s[:95]))
+
+            m_cc = EN_CUE_COLON_RE.search(s)
+            if m_cc:
+                cue_colon_hits.append((idx, heading, m_cc.group(0), s[:95]))
+
+            for m_df in EN_DEFENSIVE_ALWAYS_RE.finditer(s):
+                defensive_hits.append((idx, heading, m_df.group(0), s[:95]))
+            if not in_limitations:
+                for m_lb in EN_LIMITATION_BLEED_RE.finditer(s):
+                    defensive_hits.append((idx, heading, f"{m_lb.group(0)} [outside Limitations]", s[:95]))
+
+            m_tail = STRICT_ING_TAIL_RE.search(s)
+            if m_tail:
+                ing_tail_hits.append((idx, heading, m_tail.group(0), s[:95]))
+
+            m_fi = FRONTED_ING_RE.match(s)
+            if m_fi and m_fi.group(1) not in FRONTED_ING_EXCLUDE:
+                fronted_ing_hits.append((idx, heading, s[:95]))
+                ing_consec_run += 1
+                if ing_consec_run == 2:
+                    fronted_ing_chains.append((idx, heading, f"{sents[s_i - 1][:45]} // {s[:45]}"))
+            else:
+                ing_consec_run = 0
+
+            if ORDINAL_OPENER_RE.match(s):
+                ordinal_run += 1
+                if ordinal_run == 3:
+                    ordinal_chain_hits.append((idx, heading, s[:85]))
+            elif sw > 6:
+                ordinal_run = max(0, ordinal_run - 1) if ordinal_run < 3 else 0
+
+        if para_signposts >= 2:
+            para_signpost_clusters += 1
+
+        if sents and not any(ORDINAL_OPENER_RE.match(s) for s in sents):
+            ordinal_run = 0
+
+        if not is_bullet and len(sents) >= 3 and WRAPUP_CLOSER_RE.match(sents[-1]):
+            wrapup_hits.append((idx, heading, sents[-1][:105]))
+
+        if len(sents) >= 2:
+            for k in range(len(skels) - 1):
+                if skels[k] == skels[k + 1] and skels[k][4] >= 1:
+                    iso2_count += 1
+        if len(sents) >= 3:
+            for k in range(len(skels) - 2):
+                if skels[k] == skels[k + 1] == skels[k + 2] and skels[k][4] >= 1:
+                    iso3_hits.append((idx, heading, " / ".join(x[:55] for x in sents[k : k + 3])))
+
+    full_plain = " ".join(joined_plain)
+    total_words = len(full_plain.split())
+    n_while = len(re.findall(r"\bwhile\b", full_plain, re.I))
+    n_whereas = len(re.findall(r"\bwhereas\b", full_plain, re.I))
+    n_yet = len(re.findall(r"\byet\b", full_plain, re.I))
+    n_but = len(re.findall(r"\bbut\b", full_plain, re.I))
+    formal_contrast_warn = (n_while + n_whereas + n_yet) >= 12 and n_but < (n_while + n_whereas + n_yet) / 2
+
+    slens = [len(re.sub(r"[*_]", "", s).split()) for s in all_sents]
+    short_n = sum(1 for x in slens if x <= 12)
+    med_n = sum(1 for x in slens if 13 <= x <= 25)
+    long_n = sum(1 for x in slens if x >= 26)
+    over30_n = sum(1 for x in slens if x >= 30)
+    consec_deltas = [abs(slens[i] - slens[i - 1]) for i in range(1, len(slens))]
+    mtld_val = compute_mtld(all_word_tokens)
+
+    openers: list[str] = []
+    for s in all_sents:
+        cleaned_s = re.sub(r"^[^A-Za-z0-9]+", "", s)
+        parts = cleaned_s.split()
+        if parts:
+            openers.append(parts[0].lower())
+    opener_ent = round(shannon_entropy(openers), 2)
+    opener_ent_norm = normalized_entropy(openers)
+    top_openers = Counter(openers).most_common(6)
+
+    # Length-scaled caps for long papers
+    c2_cap = max(3, round(total_words / 1000))
+    ing_cap = max(3, round(total_words / 1000))
+    paren_cap = max(12, round(total_words / 250))
+
+    if profile == "plain":
+        signpost_penalty = len(formal_signpost_hits) * 2
+    else:
+        signpost_penalty = (max(0, len(formal_signpost_hits) - 3) + para_signpost_clusters) * 2
+
+    score_issues = (
+        len(false_contrast_hits) * 3
+        + len(cue_colon_hits) * 3
+        + len(defensive_hits) * 2
+        + len(glossy_hits) * 2
+        + signpost_penalty
+        + len(ing_tail_hits) * 2
+        + (max(0, len(plain_c2_hits) - c2_cap) if profile == "plain" else 0)
+        + (4 if formal_contrast_warn else 0)
+        + len(wall_sents) * 2
+        + (len(mid_prose_bolds) * 2 if profile == "plain" else 0)
+        + len(setext_traps) * 2
+        + len(iso3_hits) * 3
+        + len(syn_cycle_hits) * 2
+        + len(wrapup_hits) * 2
+        + len(ordinal_chain_hits) * 3
+        + len(staccato_hits) * 3
+        + len(stat_cannon_hits) * 2
+        + max(0, len(fronted_ing_hits) - ing_cap) * 2
+        + len(fronted_ing_chains) * 2
+        + len(thesis_chain_hits) * 3
+        + max(0, len(non_cite_parens_all) - paren_cap)
+    )
+    verdict = (
+        "PASS (Clean natural academic prose)"
+        if score_issues <= 6
+        else ("BORDERLINE (Fix flagged items)" if score_issues <= 16 else "FAIL (High density of synthetic patterns)")
+    )
+
+    return {
+        "version": VERSION,
+        "file": path,
+        "lang": "en",
+        "profile": profile,
+        "total_words": total_words,
+        "paragraphs": len(para_lengths),
+        "para_mean_w": round(safe_mean(para_lengths), 1),
+        "para_sd_w": round(safe_stdev(para_lengths), 1),
+        "para_cv": round(safe_cv(para_lengths), 2),
+        "sentences": len(slens),
+        "sent_mean_w": round(safe_mean(slens), 1),
+        "sent_sd_w": round(safe_stdev(slens), 1),
+        "sent_cv": round(safe_cv(slens), 2),
+        "mean_adj_jump_w": round(safe_mean(consec_deltas), 1),
+        "spread": {
+            "le12": short_n,
+            "le12_pct": round(safe_pct(short_n, len(slens))),
+            "13_25": med_n,
+            "13_25_pct": round(safe_pct(med_n, len(slens))),
+            "ge26": long_n,
+            "ge26_pct": round(safe_pct(long_n, len(slens))),
+            "ge30": over30_n,
+            "ge30_pct": round(safe_pct(over30_n, len(slens))),
+        },
+        "opener_entropy_bits": opener_ent,
+        "opener_entropy_norm": opener_ent_norm,
+        "top_openers": top_openers,
+        "mtld": mtld_val,
+        "contrast_balance": {
+            "while": n_while,
+            "whereas": n_whereas,
+            "yet": n_yet,
+            "but": n_but,
+            "over_formal": formal_contrast_warn,
+        },
+        "plain_c2_hits": plain_c2_hits,
+        "formal_signpost_hits": formal_signpost_hits,
+        "wall_sents": wall_sents,
+        "mid_prose_bolds": mid_prose_bolds,
+        "setext_traps": setext_traps,
+        "prose_semicolons": semi_outside,
+        "em_dashes": em_dashes,
+        "non_cite_parens": len(non_cite_parens_all),
+        "false_contrast_hits": false_contrast_hits,
+        "cue_colon_hits": cue_colon_hits,
+        "defensive_hits": defensive_hits,
+        "glossy_hits": glossy_hits,
+        "ing_tail_hits": ing_tail_hits,
+        "iso2_count": iso2_count,
+        "iso3_hits": iso3_hits,
+        "syn_cycle_hits": syn_cycle_hits,
+        "wrapup_hits": wrapup_hits,
+        "ordinal_chain_hits": ordinal_chain_hits,
+        "staccato_hits": staccato_hits,
+        "stat_cannon_hits": stat_cannon_hits,
+        "fronted_ing_hits": fronted_ing_hits,
+        "fronted_ing_chains": fronted_ing_chains,
+        "thesis_chain_hits": thesis_chain_hits,
+        "flags": flags,
+        "score": score_issues,
+        "verdict": verdict,
+    }
+
+
+def print_english_report(r: dict[str, Any]) -> None:
+    sp = r["spread"]
+    cb = r["contrast_balance"]
+    print(f"=== STYLOMETRY, REGISTER & AI-PATTERN AUDIT (v{VERSION} · EN · profile={r['profile']}) ===")
+    print(f"File: {r['file']} | Words: {r['total_words']}")
+    print(f"Paragraphs (non-bullet): {r['paragraphs']} | mean={r['para_mean_w']}w, sd={r['para_sd_w']}w, CV={r['para_cv']}")
+    print(
+        f"Sentences: {r['sentences']} | mean={r['sent_mean_w']}w, sd={r['sent_sd_w']}w, "
+        f"CV={r['sent_cv']} | mean adj jump={r['mean_adj_jump_w']}w"
+    )
+    print(
+        f"Length spread: <=12w: {sp['le12']} ({sp['le12_pct']}%) | 13-25w: {sp['13_25']} ({sp['13_25_pct']}%) "
+        f"| >=26w: {sp['ge26']} ({sp['ge26_pct']}%) | >=30w: {sp['ge30']} ({sp['ge30_pct']}%)"
+    )
+    print(
+        f"Sentence-opener diversity: {round(r['opener_entropy_norm'] * 100, 1)}% "
+        f"({r['opener_entropy_bits']} bits) | top openers: {r['top_openers']}"
+    )
+    print(f"Lexical diversity (MTLD): {r['mtld']}")
+    print(
+        f"[Register] Contrast balance: while={cb['while']}, whereas={cb['whereas']}, "
+        f"yet={cb['yet']} vs plain but={cb['but']}"
+        + ("  <-- OVER-FORMAL!" if cb["over_formal"] else " (balanced)")
+    )
+    if r["profile"] == "plain":
+        print(f"[Register] Obscure/C2 show-off words: {len(r['plain_c2_hits'])}")
+        if r["plain_c2_hits"]:
+            print(f"  -> {[f'P{i}:{w}' for i, _, w in r['plain_c2_hits'][:20]]}")
+    else:
+        print("[Register] Obscure/C2 vocabulary check: skipped (formal profile)")
+    print(f"[Register] Wall sentences (>=38w, non-bullet): {len(r['wall_sents'])}")
+    for idx, h, sw, sn in r["wall_sents"]:
+        print(f"  - [P{idx} | {h}] ({sw}w) {sn}...")
+    print(
+        f"[Formatting] Mid-prose bold spans: {len(r['mid_prose_bolds'])} "
+        f"| Markdown setext '---' traps: {len(r['setext_traps'])}"
+    )
+    for idx, h, bm in r["mid_prose_bolds"]:
+        print(f"  - [P{idx} | {h}] {bm}")
+    for ln_no, prev_txt in r["setext_traps"]:
+        print(f"  - [Line {ln_no}] Missing blank line before '---' after: {prev_txt}...")
+    print(f"[Punctuation] Prose semicolons: {r['prose_semicolons']} | Em dashes (—): {r['em_dashes']}")
+    print(f"[Structure] Non-citation parentheticals: {r['non_cite_parens']}")
+    print(
+        f"[Priority 1] False contrasts: {len(r['false_contrast_hits'])} | Cue colons: {len(r['cue_colon_hits'])} "
+        f"| Defensive hedging/bleed: {len(r['defensive_hits'])} | Glossy AI phrases: {len(r['glossy_hits'])} "
+        f"| Formal signposts: {len(r['formal_signpost_hits'])} | Trailing ', -ing': {len(r['ing_tail_hits'])}"
+    )
+    for idx, h, kw, sn in r["false_contrast_hits"][:10]:
+        print(f"  - false-contrast [P{idx} | {h}] '{kw}' in: {sn}...")
+    for idx, h, kw, sn in r["cue_colon_hits"][:10]:
+        print(f"  - cue-colon [P{idx} | {h}] '{kw}' in: {sn}...")
+    for idx, h, kw, sn in r["defensive_hits"][:12]:
+        print(f"  - defensive [P{idx} | {h}] '{kw}' in: {sn}...")
+    for idx, h, kw, sn in r["glossy_hits"][:10]:
+        print(f"  - glossy [P{idx} | {h}] '{kw}' in: {sn}...")
+    for idx, h, kw, sn in r["formal_signpost_hits"][:10]:
+        print(f"  - signpost [P{idx} | {h}] '{kw}' in: {sn}...")
+    for idx, h, kw, sn in r["ing_tail_hits"][:10]:
+        print(f"  - ing-tail [P{idx} | {h}] '{kw}' in: {sn}...")
+
+    print(
+        f"[Structure] Iso 2-sent: {r['iso2_count']} | Iso 3-sent: {len(r['iso3_hits'])} "
+        f"| Syn cycling: {len(r['syn_cycle_hits'])} | Wrap-ups: {len(r['wrapup_hits'])} "
+        f"| Ordinals: {len(r['ordinal_chain_hits'])} | Staccato stubs: {len(r['staccato_hits'])}"
+    )
+    print(
+        f"[Structure] Stat-cannon paras (>12 nums/100w): {len(r['stat_cannon_hits'])} "
+        f"| Fronted '-ing' openers: {len(r['fronted_ing_hits'])} (chains: {len(r['fronted_ing_chains'])}) "
+        f"| Uncited thesis chains: {len(r['thesis_chain_hits'])}"
+    )
+    for idx, h, sn in r["iso3_hits"][:6]:
+        print(f"  - iso3 [P{idx} | {h}] {sn}...")
+    for idx, h, sy in r["syn_cycle_hits"][:6]:
+        print(f"  - syn-cycling [P{idx} | {h}] {sy}")
+    for idx, h, sn in r["wrapup_hits"][:6]:
+        print(f"  - wrap-up [P{idx} | {h}] {sn}...")
+    for idx, h, sn in r["ordinal_chain_hits"][:6]:
+        print(f"  - ordinal-chain [P{idx} | {h}] {sn}...")
+    for idx, h, sn in r["staccato_hits"][:6]:
+        print(f"  - staccato [P{idx} | {h}] {sn}")
+    for idx, h, n_num, n_w, rate in r["stat_cannon_hits"][:6]:
+        print(f"  - stat-cannon [P{idx} | {h}] {n_num} nums / {n_w}w ({rate}/100w)")
+    for idx, h, sn in r["fronted_ing_chains"][:6]:
+        print(f"  - fronted-ing-chain [P{idx} | {h}] {sn}...")
+    for idx, h, sn in r["thesis_chain_hits"][:6]:
+        print(f"  - thesis-chain [P{idx} | {h}] {sn}...")
+
+    if r["flags"]:
+        print(f"\nAdditional paragraph warnings ({len(r['flags'])}):")
+        for fl in r["flags"]:
+            print("  !", fl)
+    print(f"\nComposite Risk Score (v{VERSION}): {r['score']} -> {r['verdict']}")
+    print("(Note: Structural & register audit; NOT a neural Turnitin/GPTZero predictor.)")
+
+
+# ---------------------------------------------------------------------------
+# Chinese Audit (Simplified & Traditional, General + Academic)
+# ---------------------------------------------------------------------------
+
+
+def split_sentences_zh(text: str) -> list[str]:
+    cleaned = re.sub(r"\s+", " ", text).strip()
+    if not cleaned:
+        return []
+    parts = re.split(
+        r"(?<=[。！？!?])(?=(?:[”’」』》）\)]|\[\d+(?:[,\-–]\d+)*\])*(?:\s*[^。！？!?\s”’」』》）\)\[]))",
+        cleaned,
+    )
+    sents: list[str] = []
+    for p in parts:
+        m = re.match(r"^((?:[”’」』》）\)]|\[\d+(?:[,\-–]\d+)*\])+)(.*)$", p.strip())
+        if m and sents:
+            sents[-1] += m.group(1)
+            rem = m.group(2).strip()
+            if rem:
+                sents.append(rem)
+        else:
+            st = p.strip()
+            if st:
+                sents.append(st)
+    return sents
+
+
+def zh_char_len(text: str) -> int:
+    return len(re.sub(r"\s+", "", text))
+
+
+def zh_opener_key(sent: str) -> str:
+    compact = re.sub(r"\s+", "", sent)
+    stripped = re.sub(r"^[^A-Za-z0-9\u4e00-\u9fff]+", "", compact)
+    if not stripped:
+        return ""
+    m = re.match(r"^([\u4e00-\u9fff]{2,3}|[A-Za-z0-9]+)", stripped)
+    return m.group(1)[:2] if m else stripped[:2]
+
+
+def sent_skeleton_zh(sent: str) -> tuple[Any, ...]:
+    n_chars = zh_char_len(sent)
+    commas = sent.count("，") + sent.count("、")
+    end_p = sent[-1] if sent else ""
+    opener = sent[:2]
+    if opener in ("首先", "其次", "再次", "最后", "最後", "此外", "然而", "因此", "总之", "總之"):
+        op_cat = "DISCOURSE"
+    elif opener in ("如果", "虽然", "雖然", "尽管", "儘管", "因为", "因為", "由于", "由於") or opener[:1] in ("当", "當"):
+        op_cat = "SUBORD"
+    elif opener[:1] in ("这", "這", "该", "該", "其"):
+        op_cat = "DEMO"
+    else:
+        op_cat = "OTHER"
+    return (op_cat, min(commas, 4), end_p, n_chars // 12)
+
+
+def audit_chinese(
+    path: str,
+    paragraphs: list[tuple[str, str, bool, bool]],
+    setext_traps: list[tuple[int, str]],
+    profile: str,
+) -> dict[str, Any]:
+    all_sents: list[str] = []
+    para_lengths: list[int] = []
+    total_chars = 0
+
+    false_contrast_hits: list[tuple[int, str, str]] = []
+    cue_colon_hits: list[tuple[int, str, str]] = []
+    defensive_hits: list[tuple[int, str, str]] = []
+    grand_hits: list[tuple[int, str, str]] = []
+    elevation_hits: list[tuple[int, str, str]] = []
+    causal_slide_hits: list[tuple[int, str, str]] = []
+    academic_shell_hits: list[tuple[int, str, str]] = []
+    lit_rollcall_hits: list[tuple[int, str, str]] = []
+    subject_lock_hits: list[tuple[int, str, str]] = []
+    ordinal_chain_hits: list[tuple[int, str, str]] = []
+    low_entropy_paras: list[tuple[int, str, int, int]] = []
+    buzzword_hits: list[tuple[int, str, str]] = []
+    signpost_hits: list[tuple[int, str, str]] = []
+    de_stack_hits: list[tuple[int, str, str]] = []
+    dunhao_dense_hits: list[tuple[int, str, str]] = []
+    halfwidth_hits: list[tuple[int, str, str]] = []
+    wall_sents: list[tuple[int, str, int, str]] = []
+    staccato_hits: list[tuple[int, str, str]] = []
+    iso2_count = 0
+    iso3_hits: list[tuple[int, str, str]] = []
+
+    curly_quotes = 0
+    corner_quotes = 0
+    em_dashes = 0
+    semicolons = 0
+    ordinal_run = 0
+    prev_heading: str | None = None
+
+    for idx, (heading, p, is_bullet, in_limitations) in enumerate(paragraphs, 1):
+        if heading != prev_heading:
+            ordinal_run = 0
+            prev_heading = heading
+
+        p_no_code = strip_inline_code_and_math(p)
+        clean_p = re.sub(r"[*_]", "", p_no_code)
+        plen = zh_char_len(clean_p)
+        total_chars += plen
+        if not is_bullet and plen > 0:
+            para_lengths.append(plen)
+
+        curly_quotes += len(re.findall(r"[“”]", clean_p))
+        corner_quotes += len(re.findall(r"[「」『』]", clean_p))
+        em_dashes += clean_p.count("——")
+        semicolons += clean_p.count("；")
+
+        sents = split_sentences_zh(clean_p)
+        all_sents.extend(sents)
+        skels = [sent_skeleton_zh(s) for s in sents]
+
+        para_rollcalls = 0
+        para_subject_lock = 0
+        para_shell_or_buzz = 0
+
+        short_run = 0
+        for s_i, s in enumerate(sents):
+            sl = zh_char_len(s)
+            if sl >= 95 and not is_bullet:
+                wall_sents.append((idx, heading, sl, s[:65]))
+            if sl <= 12 and not is_bullet:
+                short_run += 1
+                if short_run >= 2:
+                    staccato_hits.append((idx, heading, f"{sents[s_i - 1]} // {s}"))
+            else:
+                short_run = 0
+
+            fc_spans: list[tuple[int, int]] = []
+            for m in ZH_FALSE_CONTRAST_RE.finditer(s):
+                false_contrast_hits.append((idx, heading, m.group(0)[:50]))
+                fc_spans.append(m.span())
+
+            for m in ZH_CUE_COLON_RE.finditer(s):
+                cue_colon_hits.append((idx, heading, m.group(0)))
+
+            for m in ZH_DEFENSIVE_ALWAYS_RE.finditer(s):
+                # Avoid double-scoring identical clause already flagged by false contrast
+                if any(a <= m.start() and m.end() <= b for a, b in fc_spans):
+                    continue
+                defensive_hits.append((idx, heading, m.group(0)))
+
+            if not in_limitations:
+                for m in ZH_LIMITATION_BLEED_RE.finditer(s):
+                    defensive_hits.append((idx, heading, f"{m.group(0)} [非局限性章节]"))
+
+            for m in ZH_GRAND_OPEN_CLOSE_RE.finditer(s):
+                grand_hits.append((idx, heading, m.group(0)[:50]))
+                para_shell_or_buzz += 1
+
+            for m in ZH_ELEVATION_TAIL_RE.finditer(s):
+                elevation_hits.append((idx, heading, m.group(0)))
+
+            for m in ZH_BUZZWORD_RE.finditer(s):
+                buzzword_hits.append((idx, heading, m.group(0)))
+                para_shell_or_buzz += 1
+
+            for m in ZH_SIGNPOST_RE.finditer(s):
+                signpost_hits.append((idx, heading, m.group(0)))
+
+            for m in ZH_HALFWIDTH_PUNCT_RE.finditer(s):
+                halfwidth_hits.append((idx, heading, m.group(0)))
+
+            if profile == "academic":
+                for m in ZH_CAUSAL_SLIDE_RE.finditer(s):
+                    causal_slide_hits.append((idx, heading, m.group(0)[:60]))
+                for m in ZH_ACADEMIC_SHELL_RE.finditer(s):
+                    academic_shell_hits.append((idx, heading, m.group(0)[:50]))
+                    para_shell_or_buzz += 1
+                para_rollcalls += len(list(ZH_LIT_ROLLCALL_RE.finditer(s)))
+                if ZH_SUBJECT_LOCK_RE.match(s):
+                    para_subject_lock += 1
+
+            if ZH_ORDINAL_OPENER_RE.match(s):
+                ordinal_run += 1
+                if ordinal_run == 3:
+                    ordinal_chain_hits.append((idx, heading, s[:50]))
+            elif sl > 12:
+                ordinal_run = max(0, ordinal_run - 1) if ordinal_run < 3 else 0
+
+            for clause in re.split(r"[，。！？；：\n]", s):
+                c = clause.strip()
+                if not c:
+                    continue
+                if len(c) <= 36 and c.count("的") >= 3:
+                    de_stack_hits.append((idx, heading, c[:40]))
+                if not is_bullet and c.count("、") >= 3:
+                    dunhao_dense_hits.append((idx, heading, c[:45]))
+
+        if sents and not any(ZH_ORDINAL_OPENER_RE.match(s) for s in sents):
+            ordinal_run = 0
+
+        if profile == "academic" and not is_bullet:
+            if para_rollcalls >= 2:
+                lit_rollcall_hits.append((idx, heading, f"{para_rollcalls}x 文献点名句 ({clean_p[:50]}...)"))
+            if para_subject_lock >= 3:
+                subject_lock_hits.append((idx, heading, f"{para_subject_lock}句以「本文/该模型」类固定主语开头"))
+            has_concrete_anchor = bool(
+                re.search(r"\d+(?:\.\d+)?%?|表\s*\d+|图\s*\d+|圖\s*\d+|公式\s*\d+|[（(](?:19|20)\d{2}[）)]|\[\d+\]", clean_p)
+            )
+            if plen >= 110 and not has_concrete_anchor and para_shell_or_buzz >= 2:
+                low_entropy_paras.append((idx, heading, plen, para_shell_or_buzz))
+
+        if len(sents) >= 2:
+            for k in range(len(skels) - 1):
+                if skels[k] == skels[k + 1] and zh_char_len(sents[k]) >= 18:
+                    iso2_count += 1
+        if len(sents) >= 3:
+            for k in range(len(skels) - 2):
+                if skels[k] == skels[k + 1] == skels[k + 2] and zh_char_len(sents[k]) >= 18:
+                    iso3_hits.append((idx, heading, " / ".join(x[:32] for x in sents[k : k + 3])))
+
+    slens = [zh_char_len(s) for s in all_sents]
+    short_n = sum(1 for x in slens if x <= 20)
+    med_n = sum(1 for x in slens if 21 <= x <= 55)
+    long_n = sum(1 for x in slens if x >= 56)
+    consec_deltas = [abs(slens[i] - slens[i - 1]) for i in range(1, len(slens))]
+
+    openers = [k for k in (zh_opener_key(s) for s in all_sents) if k]
+    opener_ent = round(shannon_entropy(openers), 2)
+    opener_ent_norm = normalized_entropy(openers)
+    top_openers = Counter(openers).most_common(6)
+    low_opener_ent_warn = profile == "academic" and len(openers) >= 10 and opener_ent_norm < 0.72
+
+    k_chars = max(total_chars / 1000.0, 0.25)
+    signpost_per_k = round(len(signpost_hits) / k_chars, 2)
+    em_dash_per_k = round(em_dashes / k_chars, 2)
+    mixed_quotes = curly_quotes > 0 and corner_quotes > 0
+
+    # Strictly monotonic signpost penalty
+    signpost_penalty = max(0, len(signpost_hits) - 2) + (2 if signpost_per_k > 3.5 and len(signpost_hits) >= 4 else 0)
+    buzz_cap = max(2, round(total_chars / 1500))
+
+    score_issues = (
+        len(false_contrast_hits) * 3
+        + len(cue_colon_hits) * 3
+        + len(defensive_hits) * 2
+        + len(grand_hits) * 3
+        + len(elevation_hits) * 3
+        + len(causal_slide_hits) * 3
+        + len(academic_shell_hits) * 2
+        + len(lit_rollcall_hits) * 3
+        + len(subject_lock_hits) * 2
+        + len(ordinal_chain_hits) * 3
+        + len(low_entropy_paras) * 2
+        + (3 if low_opener_ent_warn else 0)
+        + max(0, len(buzzword_hits) - buzz_cap) * 2
+        + signpost_penalty
+        + len(de_stack_hits) * 2
+        + len(dunhao_dense_hits) * 2
+        + (3 if mixed_quotes else 0)
+        + len(halfwidth_hits) * 2
+        + (2 if em_dash_per_k > 2.5 and em_dashes >= 3 else 0)
+        + len(wall_sents) * 2
+        + len(staccato_hits) * 3
+        + len(iso3_hits) * 3
+        + len(setext_traps) * 2
+    )
+    verdict = (
+        "PASS (中文表达自然)"
+        if score_issues <= 6
+        else ("BORDERLINE (建议修复标出项)" if score_issues <= 16 else "FAIL (AI 腔与结构模板特征较密集)")
+    )
+
+    return {
+        "version": VERSION,
+        "file": path,
+        "lang": "zh",
+        "profile": profile,
+        "total_chars": total_chars,
+        "paragraphs": len(para_lengths),
+        "para_mean_c": round(safe_mean(para_lengths), 1),
+        "para_sd_c": round(safe_stdev(para_lengths), 1),
+        "para_cv": round(safe_cv(para_lengths), 2),
+        "sentences": len(slens),
+        "sent_mean_c": round(safe_mean(slens), 1),
+        "sent_sd_c": round(safe_stdev(slens), 1),
+        "sent_cv": round(safe_cv(slens), 2),
+        "mean_adj_jump_c": round(safe_mean(consec_deltas), 1),
+        "opener_entropy_bits": opener_ent,
+        "opener_entropy_norm": opener_ent_norm,
+        "top_openers": top_openers,
+        "low_opener_ent_warn": low_opener_ent_warn,
+        "spread": {
+            "le20": short_n,
+            "le20_pct": round(safe_pct(short_n, len(slens))),
+            "21_55": med_n,
+            "21_55_pct": round(safe_pct(med_n, len(slens))),
+            "ge56": long_n,
+            "ge56_pct": round(safe_pct(long_n, len(slens))),
+        },
+        "false_contrast_hits": false_contrast_hits,
+        "cue_colon_hits": cue_colon_hits,
+        "defensive_hits": defensive_hits,
+        "grand_hits": grand_hits,
+        "elevation_hits": elevation_hits,
+        "causal_slide_hits": causal_slide_hits,
+        "academic_shell_hits": academic_shell_hits,
+        "lit_rollcall_hits": lit_rollcall_hits,
+        "subject_lock_hits": subject_lock_hits,
+        "ordinal_chain_hits": ordinal_chain_hits,
+        "low_entropy_paras": low_entropy_paras,
+        "buzzword_hits": buzzword_hits,
+        "signpost_hits": signpost_hits,
+        "signpost_per_k": signpost_per_k,
+        "de_stack_hits": de_stack_hits,
+        "dunhao_dense_hits": dunhao_dense_hits,
+        "mixed_quotes": mixed_quotes,
+        "curly_quotes": curly_quotes,
+        "corner_quotes": corner_quotes,
+        "halfwidth_hits": halfwidth_hits,
+        "em_dashes": em_dashes,
+        "em_dash_per_k": em_dash_per_k,
+        "semicolons": semicolons,
+        "wall_sents": wall_sents,
+        "staccato_hits": staccato_hits,
+        "iso2_count": iso2_count,
+        "iso3_hits": iso3_hits,
+        "setext_traps": setext_traps,
+        "score": score_issues,
+        "verdict": verdict,
+    }
+
+
+def print_chinese_report(r: dict[str, Any]) -> None:
+    sp = r["spread"]
+    print(f"=== STYLOMETRY & AI-PATTERN AUDIT (v{VERSION} · ZH 中文离线审计 · profile={r['profile']}) ===")
+    print(f"File: {r['file']} | Non-space chars: {r['total_chars']}")
+    print(f"Paragraphs (non-bullet): {r['paragraphs']} | mean={r['para_mean_c']}字, sd={r['para_sd_c']}字, CV={r['para_cv']}")
+    print(
+        f"Sentences: {r['sentences']} | mean={r['sent_mean_c']}字, sd={r['sent_sd_c']}字, "
+        f"CV={r['sent_cv']} | mean adj jump={r['mean_adj_jump_c']}字"
+    )
+    print(
+        f"Length spread: <=20字: {sp['le20']} ({sp['le20_pct']}%) | 21-55字: {sp['21_55']} ({sp['21_55_pct']}%) "
+        f"| >=56字: {sp['ge56']} ({sp['ge56_pct']}%)"
+    )
+    print(
+        f"Sentence-opener diversity (2-char): {round(r['opener_entropy_norm'] * 100, 1)}% "
+        f"({r['opener_entropy_bits']} bits)"
+        + ("  <-- LOW DIVERSITY!" if r["low_opener_ent_warn"] else "")
+        + f" | top openers: {r['top_openers']}"
+    )
+    print(
+        f"[Priority 1] 翻案腔假对比: {len(r['false_contrast_hits'])} | 提示语冒号: {len(r['cue_colon_hits'])} "
+        f"| 防御性叠甲/渗漏: {len(r['defensive_hits'])} | 宏大开场/万能收尾: {len(r['grand_hits'])} "
+        f"| 句尾升华小句: {len(r['elevation_hits'])}"
+    )
+    if r["profile"] == "academic":
+        print(
+            f"[ZH Academic] 三段式因果滑梯: {len(r['causal_slide_hits'])} | 学术万能套壳: {len(r['academic_shell_hits'])} "
+            f"| 综述点名流水账: {len(r['lit_rollcall_hits'])} | 固定主语链: {len(r['subject_lock_hits'])} "
+            f"| 低信息熵空话段: {len(r['low_entropy_paras'])}"
+        )
+    for idx, h, kw in r["causal_slide_hits"][:8]:
+        print(f"  - 因果滑梯 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["academic_shell_hits"][:8]:
+        print(f"  - 学术套壳 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["lit_rollcall_hits"][:5]:
+        print(f"  - 综述点名 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["subject_lock_hits"][:5]:
+        print(f"  - 主语固化 [P{idx} | {h}] {kw}")
+    for idx, h, plen, cnt in r["low_entropy_paras"][:5]:
+        print(f"  - 低信息熵空话段 [P{idx} | {h}] ({plen}字, 无数据/引文/图表锚点, 命中{cnt}处套话)")
+    for idx, h, kw in r["false_contrast_hits"][:8]:
+        print(f"  - 假对比 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["cue_colon_hits"][:8]:
+        print(f"  - 提示冒号 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["defensive_hits"][:8]:
+        print(f"  - 防御叠甲 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["grand_hits"][:8]:
+        print(f"  - 套话首尾 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["elevation_hits"][:8]:
+        print(f"  - 句尾升华 [P{idx} | {h}] {kw}")
+
+    print(
+        f"[Priority 2] AI热词/黑话: {len(r['buzzword_hits'])} "
+        f"| 路标词: {len(r['signpost_hits'])} ({r['signpost_per_k']}/千字) "
+        f"| 序数连环: {len(r['ordinal_chain_hits'])} | 层叠「的」: {len(r['de_stack_hits'])} "
+        f"| 顿号过密: {len(r['dunhao_dense_hits'])}"
+    )
+    if r["buzzword_hits"]:
+        print(f"  -> 热词命中: {[f'P{i}:{w}' for i, _, w in r['buzzword_hits'][:20]]}")
+    if r["signpost_hits"]:
+        print(f"  -> 路标命中: {[f'P{i}:{w}' for i, _, w in r['signpost_hits'][:15]]}")
+    for idx, h, kw in r["ordinal_chain_hits"][:5]:
+        print(f"  - 序数连环 [P{idx} | {h}] {kw}...")
+    for idx, h, kw in r["de_stack_hits"][:6]:
+        print(f"  - 层叠「的」 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["dunhao_dense_hits"][:6]:
+        print(f"  - 顿号过密 [P{idx} | {h}] {kw}")
+
+    quote_status = "MIXED! (同时混用 “” 与 「」)" if r["mixed_quotes"] else "consistent"
+    print(
+        f"[Punctuation] 引号一致性: {quote_status} (弯引号={r['curly_quotes']}, 直角引号={r['corner_quotes']}) "
+        f"| 中文夹半角标点: {len(r['halfwidth_hits'])}"
+    )
+    for idx, h, kw in r["halfwidth_hits"][:6]:
+        print(f"  - 半角标点 [P{idx} | {h}] {kw}")
+    print(
+        f"[Punctuation] 破折号(——): {r['em_dashes']} ({r['em_dash_per_k']}/千字) "
+        f"| 分号(；): {r['semicolons']} | Setext '---' 陷阱: {len(r['setext_traps'])}"
+    )
+    print(
+        f"[Structure] 超长壁垒句(>=95字): {len(r['wall_sents'])} | 伪参差短句连发(<=12字): {len(r['staccato_hits'])} "
+        f"| 相邻2句同构: {r['iso2_count']} | 相邻3句同构: {len(r['iso3_hits'])}"
+    )
+    for idx, h, sl, sn in r["wall_sents"][:5]:
+        print(f"  - 超长壁垒句 [P{idx} | {h}] ({sl}字) {sn}...")
+    for idx, h, sn in r["staccato_hits"][:5]:
+        print(f"  - 伪参差短句 [P{idx} | {h}] {sn}")
+    for idx, h, sn in r["iso3_hits"][:5]:
+        print(f"  - 三连同构 [P{idx} | {h}] {sn}...")
+    for ln_no, prev_txt in r["setext_traps"]:
+        print(f"  - [Line {ln_no}] '---' 前缺少空行: {prev_txt}...")
+
+    print(f"\nComposite Risk Score (v{VERSION}): {r['score']} -> {r['verdict']}")
+    print("(注：离线结构与语体审计，不代表商业 AI 检测器的神经网络预测分。)")
+
+
+# ---------------------------------------------------------------------------
+# Before/After Comparison Helper
+# ---------------------------------------------------------------------------
+
+
+def build_compare_summary(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
+    def _cnt(d: dict[str, Any], key: str) -> int:
+        v = d.get(key, 0)
+        if isinstance(v, bool):
+            return int(v)
+        if isinstance(v, list):
+            return len(v)
+        return int(v or 0)
+
+    mismatch_warnings: list[str] = []
+    if before.get("lang") and before.get("lang") != after.get("lang"):
+        mismatch_warnings.append(f"Language mismatch: before={before.get('lang')} vs after={after.get('lang')}")
+    if before.get("profile") and before.get("profile") != after.get("profile"):
+        mismatch_warnings.append(f"Profile mismatch: before={before.get('profile')} vs after={after.get('profile')}")
+
+    metrics = [
+        ("Composite Risk Score", _cnt(before, "score"), _cnt(after, "score")),
+        ("False Contrasts", _cnt(before, "false_contrast_hits"), _cnt(after, "false_contrast_hits")),
+        ("Cue Colons", _cnt(before, "cue_colon_hits"), _cnt(after, "cue_colon_hits")),
+        ("Defensive Writing", _cnt(before, "defensive_hits"), _cnt(after, "defensive_hits")),
+        ("Ordinal Chains", _cnt(before, "ordinal_chain_hits"), _cnt(after, "ordinal_chain_hits")),
+        ("Iso 3-sent Chains", _cnt(before, "iso3_hits"), _cnt(after, "iso3_hits")),
+        ("Wall Sentences", _cnt(before, "wall_sents"), _cnt(after, "wall_sents")),
+        ("Staccato Stubs", _cnt(before, "staccato_hits"), _cnt(after, "staccato_hits")),
+        ("Setext '---' Traps", _cnt(before, "setext_traps"), _cnt(after, "setext_traps")),
+    ]
+    if after.get("lang") == "zh":
+        metrics.extend([
+            ("Causal Slides (因果滑梯)", _cnt(before, "causal_slide_hits"), _cnt(after, "causal_slide_hits")),
+            ("Academic Shells (学术套壳)", _cnt(before, "academic_shell_hits"), _cnt(after, "academic_shell_hits")),
+            ("Lit Roll-Call (综述点名)", _cnt(before, "lit_rollcall_hits"), _cnt(after, "lit_rollcall_hits")),
+            ("Subject Lock (主语固化)", _cnt(before, "subject_lock_hits"), _cnt(after, "subject_lock_hits")),
+            ("Low-Entropy Paras", _cnt(before, "low_entropy_paras"), _cnt(after, "low_entropy_paras")),
+            ("Grand Open/Close", _cnt(before, "grand_hits"), _cnt(after, "grand_hits")),
+            ("Elevation Tails (句尾升华)", _cnt(before, "elevation_hits"), _cnt(after, "elevation_hits")),
+            ("Buzzwords (AI热词)", _cnt(before, "buzzword_hits"), _cnt(after, "buzzword_hits")),
+            ("Signposts (路标词)", _cnt(before, "signpost_hits"), _cnt(after, "signpost_hits")),
+            ("Stacked '的'", _cnt(before, "de_stack_hits"), _cnt(after, "de_stack_hits")),
+            ("Dense '、' Lists", _cnt(before, "dunhao_dense_hits"), _cnt(after, "dunhao_dense_hits")),
+            ("Mixed Quotes", _cnt(before, "mixed_quotes"), _cnt(after, "mixed_quotes")),
+            ("Half-width Punct", _cnt(before, "halfwidth_hits"), _cnt(after, "halfwidth_hits")),
+        ])
+    else:
+        metrics.extend([
+            ("Glossy AI Phrases", _cnt(before, "glossy_hits"), _cnt(after, "glossy_hits")),
+            ("Formal Signposts", _cnt(before, "formal_signpost_hits"), _cnt(after, "formal_signpost_hits")),
+            ("Trailing ', -ing'", _cnt(before, "ing_tail_hits"), _cnt(after, "ing_tail_hits")),
+            ("Plain C2 Words", _cnt(before, "plain_c2_hits"), _cnt(after, "plain_c2_hits")),
+            ("Mid-prose Bolds", _cnt(before, "mid_prose_bolds"), _cnt(after, "mid_prose_bolds")),
+            ("Synonym Cycling", _cnt(before, "syn_cycle_hits"), _cnt(after, "syn_cycle_hits")),
+            ("Wrap-up Closers", _cnt(before, "wrapup_hits"), _cnt(after, "wrapup_hits")),
+            ("Fronted '-ing' Openers", _cnt(before, "fronted_ing_hits"), _cnt(after, "fronted_ing_hits")),
+            ("Fronted '-ing' Chains", _cnt(before, "fronted_ing_chains"), _cnt(after, "fronted_ing_chains")),
+            ("Stat-Cannon Paras", _cnt(before, "stat_cannon_hits"), _cnt(after, "stat_cannon_hits")),
+            ("Thesis-Opener Chains", _cnt(before, "thesis_chain_hits"), _cnt(after, "thesis_chain_hits")),
+            ("Non-Cite Parens", _cnt(before, "non_cite_parens"), _cnt(after, "non_cite_parens")),
+        ])
+
+    cv_before = float(before.get("sent_cv", 0.0) or 0.0)
+    cv_after = float(after.get("sent_cv", 0.0) or 0.0)
+    cv_delta = round(cv_after - cv_before, 2)
+
+    ent_before = float(before.get("opener_entropy_norm", 0.0) or 0.0)
+    ent_after = float(after.get("opener_entropy_norm", 0.0) or 0.0)
+    artificial_burst_warn = cv_delta > 0.25 and _cnt(after, "staccato_hits") > _cnt(before, "staccato_hits")
+
+    return {
+        "before_file": before.get("file", ""),
+        "after_file": after.get("file", ""),
+        "before_verdict": before.get("verdict", ""),
+        "after_verdict": after.get("verdict", ""),
+        "mismatch_warnings": mismatch_warnings,
+        "sent_cv": {"before": cv_before, "after": cv_after, "delta": cv_delta},
+        "opener_diversity_pct": {
+            "before": round(ent_before * 100, 1),
+            "after": round(ent_after * 100, 1),
+            "delta": round((ent_after - ent_before) * 100, 1),
+        },
+        "artificial_burst_warn": artificial_burst_warn,
+        "deltas": [{"metric": name, "before": b, "after": a, "delta": a - b} for name, b, a in metrics],
+    }
+
+
+def print_compare_summary(cmp: dict[str, Any]) -> None:
+    print("\n=== BEFORE vs AFTER COMPARISON ===")
+    for warn in cmp["mismatch_warnings"]:
+        print(f"  ! WARNING: {warn}")
+    print(f"Verdict: {cmp['before_verdict']}  -->  {cmp['after_verdict']}")
+    od = cmp["opener_diversity_pct"]
+    print(
+        f"Sentence CV: {cmp['sent_cv']['before']} -> {cmp['sent_cv']['after']} ({cmp['sent_cv']['delta']:+.2f}) | "
+        f"Opener Diversity: {od['before']}% -> {od['after']}% ({od['delta']:+.1f}%)"
+    )
+    if cmp["artificial_burst_warn"]:
+        print("  ! WARNING: Sentence CV jumped sharply alongside new staccato stubs — check for fake burstiness!")
+    for row in cmp["deltas"]:
+        if row["before"] != 0 or row["after"] != 0 or row["metric"] == "Composite Risk Score":
+            label = pad_display(row["metric"], 28)
+            print(f"  - {label}: {row['before']:>3} -> {row['after']:>3} ({row['delta']:+d})")
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+
+def audit_markdown(
+    path: str,
+    start_marker: str | None,
+    end_marker: str | None,
+    lang: str,
+    profile: str,
+    as_json: bool,
+    out_path: str | None,
+    compare_path: str | None,
+    fail_on: str,
+) -> int:
+    try:
+        raw = read_text_auto(path)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+    body, line_offset = strip_yaml_frontmatter(raw)
+    setext_traps = find_setext_traps(body, line_offset)
+
+    section = body
+    if start_marker:
+        pos = section.find(start_marker)
+        if pos != -1:
+            section = section[pos:]  # Preserve start heading so section-aware rules stay accurate
+        else:
+            print(f"Warning: --start marker '{start_marker}' not found; auditing from start of file.", file=sys.stderr)
+    if end_marker:
+        pos = section.find(end_marker)
+        if pos != -1:
+            section = section[:pos]
+        else:
+            print(f"Warning: --end marker '{end_marker}' not found; auditing through end of file.", file=sys.stderr)
+
+    paragraphs = extract_paragraphs(section)
+    joined_sample = "\n".join(p for _, p, _, _ in paragraphs)
+    resolved_lang = detect_language(joined_sample) if lang == "auto" else lang
+    resolved_profile = resolve_profile(resolved_lang, profile)
+
+    if resolved_lang == "zh":
+        result = audit_chinese(path, paragraphs, setext_traps, resolved_profile)
+    else:
+        result = audit_english(path, paragraphs, setext_traps, resolved_profile)
+
+    cmp_summary: dict[str, Any] | None = None
+    if compare_path:
+        try:
+            before_data = json.loads(read_text_auto(compare_path))
+        except (ValueError, json.JSONDecodeError) as exc:
+            print(f"Error: Cannot load --compare JSON '{compare_path}': {exc}", file=sys.stderr)
+            return 2
+        cmp_summary = build_compare_summary(before_data, result)
+        result["comparison"] = cmp_summary
+
+    if out_path:
+        try:
+            with open(out_path, "w", encoding="utf-8", newline="\n") as out_f:
+                json.dump(result, out_f, ensure_ascii=False, indent=2)
+                out_f.write("\n")
+        except OSError as exc:
+            print(f"Error: Cannot write --out file '{out_path}': {exc}", file=sys.stderr)
+            return 2
+
+    if as_json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        if resolved_lang == "zh":
+            print_chinese_report(result)
+        else:
+            print_english_report(result)
+        if cmp_summary:
+            print_compare_summary(cmp_summary)
+
+    if fail_on == "fail" and result["score"] > 16:
+        return 1
+    if fail_on == "borderline" and result["score"] > 6:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(
+        description=f"Offline bilingual (EN/ZH) stylometry, anti-defensive & AI-pattern auditor (v{VERSION})."
+    )
+    ap.add_argument("path", help="Path to Markdown or plain-text file.")
+    ap.add_argument("--lang", choices=["auto", "en", "zh"], default="auto", help="Language mode (default: auto).")
+    ap.add_argument(
+        "--profile",
+        choices=["auto", "plain", "formal", "general", "academic"],
+        default="auto",
+        help="Register profile: EN uses 'plain' (default ESL-friendly) or 'formal'; ZH uses 'academic' (default) or 'general'.",
+    )
+    ap.add_argument("--start", default=None, help="Optional start marker heading (e.g. '## Abstract').")
+    ap.add_argument("--end", default=None, help="Optional end marker heading (e.g. '## References').")
+    ap.add_argument("--out", default=None, help="Write structured UTF-8 JSON snapshot to this file (safe on Windows PowerShell).")
+    ap.add_argument("--json", action="store_true", help="Print structured JSON report to stdout.")
+    ap.add_argument("--compare", default=None, help="Path to a previous JSON baseline for before/after diff.")
+    ap.add_argument(
+        "--fail-on",
+        choices=["none", "fail", "borderline"],
+        default="none",
+        help="Return exit code 1 if verdict reaches threshold (useful for CI; default: none).",
+    )
+    ap.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    args = ap.parse_args()
+    sys.exit(
+        audit_markdown(
+            args.path,
+            args.start,
+            args.end,
+            args.lang,
+            args.profile,
+            args.json,
+            args.out,
+            args.compare,
+            args.fail_on,
+        )
+    )
