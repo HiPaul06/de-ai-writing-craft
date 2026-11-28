@@ -1,71 +1,79 @@
-# 解决高 AI 率 · 去 AI 味 · 反防御性写作（去叠甲）· 中英学术合规改写套件
+<p align="center">
+  <img src="./assets/logo.svg" alt="Writing Craft Logo" width="84" height="84" />
+</p>
 
-### De-AI Writing, Anti-Defensive Writing & Academic Originality Agent Skills (`writing-craft`)
+<h1 align="center">Fix High AI-Detection Feel · De-AI Writing · Anti-Defensive Writing · Academic Originality</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.4.0-teal.svg)](./plugin.json)
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-一套面向 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）的中英双语自然写作、**反防御性写作（去叠甲）**、中文学术去 AI 腔、Style DNA 风格抽取与学术原创性插件套件，附带 **100% 离线双语 Python 审计脚本（含改前后对比与单元测试）** 与 **ChatGPT / Gemini / Claude 网页版提示词**。
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.4.0-teal.svg" alt="Version 3.4.0" /></a>
+</p>
 
-Bilingual (English & Chinese) Agent Skills bundle combining empirically grounded natural prose editing (`humanize-prose`), anti-defensive writing (stripping preemptive AI disclaimers and ungrounded claim retraction), Chinese & English academic de-AI rules, reusable 8-dimension Style DNA extraction, and legitimate academic originality / safe paraphrasing (`academic-originality`), bundled with a zero-dependency offline Markdown stylometry auditor and standalone web-chatbot prompts.
-
----
-
-## 为什么做这个套件？ / Why Writing Craft?
-
-市面上大多数“降 AI 味 / 降重”工具走入了三个误区：**机械词表洗稿**（把术语洗成机翻腔）、**伪参差改写**（把顺畅句子硬砍成 4–7 词短句装人味）、或**盲目口语化 / 全段重生成**（把严肃学术论文改成口水话，或用另一个模型整段重写导致 AI 率反弹）。
-
-**Writing Craft v3.4** 同时打通四条实证路线：
-1. **结构级去 AI 味 + 中文学术论文专项**：
-   - 英文直击假对比（`not X, but Y`）、同段同义词轮换（支持词形变化）、相邻句同构、段尾说教总结、长难句壁垒、前置 `-ing` 链与生僻 C2/GRE 炫技词（默认 `plain` 非母语友好学术档，保留正常高频学术动词，可选 `formal` 期刊档）。
-   - 中文覆盖通用去味 + **知网 / 维普 / 万方高危学术腔专项**（三段式因果滑梯 `通过…从而…进而…`、学术万能套壳词簇、专业术语死钉句首与安全主位转换、综述去“点名流水账”含 GB/T 7714 数字引用、低信息熵空话段锚点自检、局部拆解防二次重写反弹），且自动跟随简体/繁体（含港台用词与直角引号校对）。
-2. **中英双语反防御性写作（Anti-Defensive Writing / 去叠甲）**：
-   - 针对新版大模型润色时系统性“未审先怯、疯狂叠甲、悄悄回撤强结论”的对齐偏差，落实四大支柱：**论断前置（同时守住摘要“问题 → 本文方法 → 实测结果”自然弧线与成果归属）**、**正向界定范围**、**局限性归位专节（篇章解耦）**与**双向信息守恒**；离线脚本支持按嵌套章节智能识别局限性渗漏（`## Limitations` / `## 局限性` 及其子标题内 0 误报）。
-3. **正向 Style DNA 风格基因抽取（绝不做低级名人戏仿）**：
-   - 支持喂入 2–5 篇你自写的文章或目标期刊范文，抽取 8 维度可复用 Style DNA 卡片（放到单项目 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`，不污染全局）。
-   - 为随笔/观点/报告提供 4 档去人名化经典文风预设（白描淡雅 / 智性直白 / 冷峻极简 / 极客推演），**并硬性禁止把文学预设套用到学术论文**。
-4. **信息守恒、引文作用域保护 & 100% 离线审计对比**：
-   - 绝不编造数据、DOI、URL 或文献；拆句/合句严保引文归属不串位；绝不提供隐形字符、错别字或伪造编辑记录等作弊手段。
-   - 内置 `stylometry_audit.py` 仅用 Python 标准库，自动忽略 YAML frontmatter、嵌套代码块、LaTeX 公式、直接引语块、脚注与图表标题，支持中英自动识别、Windows 安全的 `--out` 快照与 `--compare` 改前后对比，零网络请求、绝不上传未发表稿件。
+A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, and Gemini CLI** that tackles four recurring AI-writing problems at once: **high AI-tone / synthetic prose**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **standalone web-chatbot prompts** for ChatGPT, Gemini, and Claude Web.
 
 ---
 
-## ✨ 实际改写与离线对比示例 / Before & After Demo
+## Why Writing Craft?
 
-**中文学术摘要示例（信息 100% 守恒，无口语降智）：**
-- **Before（典型 AI 叠甲 + 因果滑梯 + 宏大开头）：**
-  > 随着人工智能技术的不断发展，端侧语音识别已经成为不可或缺的一部分。尽管本研究存在数据集规模有限等诸多不足，但本文并非试图彻底解决跨设备泛化难题……本研究提出动态音频分片方法，通过引入信噪比自适应门控机制，从而降低了无效静音帧的重复计算，进而显著提升了终端推理效率。在 4 GB 内存测试设备上中位延迟从 620 ms 降至 445 ms（降幅 28.2%），WER 维持在 6.4%，充分说明了其至关重要性，为后续研究提供了有力支撑。不过，相关结论仍有待进一步验证。
-- **After（直入问题、保留 `本文提出`、局限归位专节）：**
-  > 针对低资源终端上端侧语音转写的计算调度问题，本文提出一种轻量化的动态音频分片方法。该方法通过信噪比自适应门控机制减少无效静音帧的重复计算，以提升终端推理效率。实验表明，在 4 GB 内存测试设备上，该方法将端到端中位延迟从 620 ms 降至 445 ms（降幅 28.2%），同时将词错率（WER）维持在 6.4%。（跨设备泛化边界集中归入 `## 局限性` 专节。）
+Most "humanizer" or "de-AI" prompts rely on broken shortcuts: mechanical synonym swapping (which wrecks technical terms and leaves sentence skeletons intact), fake burstiness (chopping smooth prose into robotic 5-word stubs), or full-paragraph LLM rewrites (which simply swap one synthetic token distribution for another).
 
-**离线脚本 `--compare` 终端输出示意：**
+**Writing Craft v3.4** takes an empirically grounded, four-pillar approach:
+
+1. **Structural De-AI Editing (EN & ZH) + Chinese Academic Parity:**
+   - **English:** Targets false contrasts (`not just X, but Y`), inflection-aware synonym cycling, adjacent sentence isomorphism, paragraph-end wrap-ups, trailing `, -ing` glues, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English** (keeping crisp scholarly verbs and exact domain nouns), with an optional `--profile formal` journal register.
+   - **Chinese:** Covers general de-AI plus **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)**—3-step causal slides (`通过…从而…进而…`), academic boilerplate shells, subject-locked sentence chains, GB/T 7714 literature roll-calls, low-entropy textbook paragraphs, and localized surgery to prevent full-rewrite rebound. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology) script.
+2. **Anti-Defensive Writing (Strip Preemptive AI Disclaimers):**
+   - Newer LLMs systematically inject apologies, negative disclaimers, and ungrounded claim retraction when asked to polish papers for peer review. Writing Craft enforces four pillars: **claim-forward writing** (preserving natural *Problem → Our Method → Results* Abstract flow), **positive scope delimitation**, **structural separation of limitations** (keeping honest limits inside `## Limitations`, with zero false positives from the offline script), and **bidirectional epistemic fidelity** (no overclaiming, and no silent weakening of verified results).
+3. **Reusable 8-Dimension Style DNA (No Celebrity Cosplay):**
+   - Feed 2–5 human-written samples (your own past essays or target-journal papers) to extract a portable **Style DNA** card for project-local instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`).
+   - Includes 4 de-caricatured voice presets strictly for non-academic essays and memos (`literary` / `report`)—never applied to academic papers.
+4. **Strict Fidelity, Citation-Scope Protection & 100% Offline Auditing:**
+   - Zero fabricated data, DOIs, URLs, or citations; explicit protection against breaking citation scope when splitting or merging sentences; zero evasion tricks (no hidden characters, fake typos, or spoofed metadata).
+   - Ships with `stylometry_audit.py` (Python standard library only, zero uploads), ignoring YAML frontmatter, nested code blocks, LaTeX math, blockquotes, footnotes, and figure/table captions, with `--out` snapshots and `--compare` before/after diffs.
+
+---
+
+## ✨ Before & After Example
+
+**English Academic Abstract (100% numeric & citation fidelity, no C2 bloat, no defensive bleed):**
+
+- **Before (AI clichés + heavy defensive hedging + limitation bleed):**
+  > In today's rapidly evolving landscape of mobile computing, on-device caching plays a pivotal role in reducing network overhead. While preliminary and limited to three Android devices, this study does not claim to solve general mobile caching; rather, it tentatively explores whether adaptive eviction may potentially improve responsiveness to some extent. Specifically, our **AdaptiveLRU** engine reduces P95 query latency by 23.4% (from 48.2 ms to 36.9 ms) across 12,000 synthetic queries while keeping RAM overhead below 64 MB, highlighting the crucial importance of lightweight memory management. Further research is needed across broader device tiers.
+- **After (Natural Problem → Our Method → Results arc; honest limits consolidated in `## Limitations`):**
+  > On-device caching reduces network overhead in mobile computing, but tight memory limits degrade query responsiveness. We evaluate our lightweight adaptive eviction engine, AdaptiveLRU, across 12,000 synthetic queries on three Android devices. AdaptiveLRU reduces P95 query latency by 23.4% (from 48.2 ms to 36.9 ms) while keeping RAM overhead below 64 MB.
+
+**Offline `--compare` terminal output:**
 ```text
 === BEFORE vs AFTER COMPARISON ===
-Verdict: FAIL (AI 腔与结构模板特征较密集)  -->  PASS (中文表达自然)
-Sentence CV: 0.44 -> 0.33 (-0.11) | Opener Diversity: 86.6% -> 100.0% (+13.4%)
-  - Composite Risk Score        :  56 ->   0 (-56)
-  - Defensive Writing           :   4 ->   0 (-4)
-  - Causal Slides (因果滑梯)    :   1 ->   0 (-1)
-  - Academic Shells (学术套壳)  :   4 ->   0 (-4)
-  - Lit Roll-Call (综述点名)    :   1 ->   0 (-1)
+Verdict: FAIL (High density of synthetic patterns)  -->  PASS (Clean natural academic prose)
+Sentence CV: 0.46 -> 0.29 (-0.17) | Opener Diversity: 97.4% -> 100.0% (+2.6%)
+  - Composite Risk Score        :  52 ->   0 (-52)
+  - Defensive Writing           :   8 ->   0 (-8)
+  - Glossy AI Phrases           :   7 ->   0 (-7)
+  - Plain C2 Words              :  11 ->   0 (-11)
+  - Trailing ', -ing'           :   2 ->   0 (-2)
 ```
 
 ---
 
-## 🚀 一句话安装（给 AI Agent 发一句话即可）
+## 🚀 One-Sentence Install (Just Paste to Your AI Agent)
 
-### 方式 1：直接发给你的 AI Agent（最省事）
+### Option 1: Ask Your AI Agent Directly (Easiest)
 
-把下面这句话复制发给 **Antigravity / Claude Code / Cursor / Codex / Gemini CLI**，Agent 会自动完成下载安装，之后**随便开一个新对话，只要提到去 AI 味、降 AI 率、去叠甲、润色、提取 Style DNA、查重改写就会自动按需调用**（日常写代码不占上下文）：
+Copy and send this message to **Antigravity, Claude Code, Cursor, Codex, or Gemini CLI**. Once installed, both skills activate automatically on demand in any future chat whenever you ask to polish prose, remove AI tone, fix defensive hedging, extract Style DNA, or audit originality—without loading during normal coding tasks:
 
-> 请帮我把 `https://github.com/HiPaul06/de-ai-writing-craft` 安装到我当前工具的全局 plugins/skills 目录：
-> - 如果你是 **Antigravity**：直接 `git clone` 到 `~/.gemini/config/plugins/writing-craft`；
-> - 如果你是 **Claude Code / Cursor / Codex / Gemini CLI**：把仓库内 `skills/` 下的 `humanize-prose` 和 `academic-originality` 安装到对应的全局 skills 目录（如 `~/.agents/skills/`、`~/.claude/skills/`、`~/.codex/skills/`、`~/.cursor/skills/`、`~/.gemini/skills/`）。
-> 安装完成后请确认已成功识别这两个 skill。
+> Please install `https://github.com/HiPaul06/de-ai-writing-craft` into my global plugins/skills directory:
+> - If you are **Antigravity**: run `git clone` into `~/.gemini/config/plugins/writing-craft`.
+> - If you are **Claude Code / Cursor / Codex / Gemini CLI**: install `skills/humanize-prose` and `skills/academic-originality` from this repo into my global skills folder (e.g., `~/.agents/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, `~/.cursor/skills/`, or `~/.gemini/skills/`).
+> Confirm both skills are discovered after installation.
 
-### 方式 2：一行命令行安装
+### Option 2: One-Line CLI Install
 
-**Antigravity（作为完整 Plugin 安装，推荐）：**
+**Antigravity (full plugin bundle, recommended):**
 
 ```bash
 # macOS / Linux
@@ -75,7 +83,7 @@ git clone https://github.com/HiPaul06/de-ai-writing-craft.git ~/.gemini/config/p
 git clone https://github.com/HiPaul06/de-ai-writing-craft.git "$HOME\.gemini\config\plugins\writing-craft"
 ```
 
-**跨 Agent 工具（Claude Code / Codex / Cursor / Gemini CLI 等支持 Agent Skills 标准的工具）：**
+**Cross-Agent CLI (Claude Code / Codex / Cursor / Gemini CLI):**
 
 ```bash
 npx skills add HiPaul06/de-ai-writing-craft
@@ -83,76 +91,77 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ---
 
-## 🌐 网页版（ChatGPT Web / Gemini Web / Claude Web）能用吗？
+## 🌐 Using on Web Chatbots (ChatGPT / Gemini / Claude Web)
 
-网页版无法自动扫描本地 Skill 目录，但你可以在 30 秒内通过 **Custom GPT / Project / Gem** 复用整套核心规则：
+Web chat apps cannot scan local skill directories automatically, but you can set up the same rules in 30 seconds via a **Custom GPT, ChatGPT Project, Gemini Gem, or Claude Project**:
 
-👉 直接查看 [`web-prompts/README.md`](./web-prompts/README.md) 并复制 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md)。
+👉 Follow [`web-prompts/README.md`](./web-prompts/README.md) and paste [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md).
 
 ---
 
-## 📦 包含组件 / What's Inside
+## 📦 What's Inside
 
 ```text
-writing-craft/
-├── plugin.json                                     # Antigravity 插件清单 (v3.4.0)
-├── CHANGELOG.md                                    # 版本更新日志
-├── assets/logo.svg                                 # 插件图标
+de-ai-writing-craft/
+├── plugin.json                                     # Antigravity plugin manifest (v3.4.0)
+├── CHANGELOG.md                                    # Release history
+├── README.md / README.zh-CN.md                     # English & Simplified Chinese docs
+├── assets/logo.svg                                 # Plugin icon
 ├── skills/
-│   ├── humanize-prose/                             # 中英双语去 AI 味、反防御性写作与 Style DNA
-│   │   ├── SKILL.md                                # 核心原则、四层分流、防反弹与引文保护护栏
+│   ├── humanize-prose/                             # Bilingual de-AI, anti-defensive & Style DNA skill
+│   │   ├── SKILL.md                                # Core principles, 4-tier triage & long-doc pipeline
 │   │   ├── references/
-│   │   │   ├── author-voice-profile.md             # 可切换英文语域（plain 默认 / formal 期刊）
-│   │   │   ├── genre-playbooks.md                  # 中英学术论文 / 商业技术报告 / 文学随笔
-│   │   │   ├── patterns-en.md                      # 英文 AI 写作模式与反防御性修复指南
-│   │   │   ├── patterns-zh.md                      # 中文通用 + 中文学术论文（知网/维普）专项指南
-│   │   │   └── style-dna.md                        # 8 维风格基因抽取器 + 4 档非学术文风预设
+│   │   │   ├── author-voice-profile.md             # Selectable English registers (plain default / formal)
+│   │   │   ├── genre-playbooks.md                  # Academic (EN/ZH), technical/business report & literary
+│   │   │   ├── patterns-en.md                      # English AI & anti-defensive writing guide
+│   │   │   ├── patterns-zh.md                      # Chinese general & CNKI/VIP academic guide
+│   │   │   └── style-dna.md                        # 8-dimension Style DNA extractor & 4 non-academic presets
 │   │   └── scripts/
-│   │       └── stylometry_audit.py                 # 100% 离线中英文体审计与改前后对比脚本
-│   └── academic-originality/                       # 学术查重自检、合规改写与引用审计
-│       ├── SKILL.md                                # 四层原创性审计与“合书重构法”
+│   │       └── stylometry_audit.py                 # 100% offline EN/ZH auditor with --out & --compare
+│   └── academic-originality/                       # Safe paraphrasing, synthesis & citation hygiene skill
+│       ├── SKILL.md                                # 4-layer originality audit & Close-the-Source method
 │       └── references/
-│           ├── paraphrase-synthesis.md             # 照搬 → 拼凑 → 合规改写 → 多源综合对照
-│           └── citation-integrity.md               # 引用核查、Turnitin/知网/维普报告解读与防误判
+│           ├── paraphrase-synthesis.md             # Copy -> patchwriting -> paraphrase -> synthesis examples
+│           └── citation-integrity.md               # Citation audit, Turnitin & CNKI/VIP false-positive guide
 ├── tests/
-│   └── test_stylometry_audit.py                    # 零依赖 Python unittest 回归与规范校验套件
-└── web-prompts/                                    # ChatGPT / Gemini / Claude 网页版专用
+│   └── test_stylometry_audit.py                    # Zero-dependency unittest regression & spec suite
+└── web-prompts/                                    # Standalone prompts for ChatGPT / Gemini / Claude Web
     ├── README.md
     └── writing-craft-web-prompt.md
 ```
 
 ---
 
-## 🔍 离线文体审计脚本用法 / Offline Auditor CLI
+## 🔍 Offline Stylometry Auditor CLI
 
-`stylometry_audit.py` 零第三方依赖（Python 3.8+；macOS/Linux 使用 `python3`，Windows 使用 `python`），自动忽略 YAML frontmatter、代码块、LaTeX 公式、直接引语块、脚注与图表标题：
+`stylometry_audit.py` requires only Python 3.8+ standard library (use `python3` on macOS/Linux, `python` on Windows). It automatically skips YAML frontmatter, code blocks, LaTeX math, blockquotes, footnotes, tables, and figure captions:
 
 ```bash
-# 1. 自动识别中英文（英文默认 plain 平实学术档，中文默认 academic 学术专项档）
+# 1. Auto-detect EN/ZH (EN defaults to 'plain' ESL-friendly academic; ZH defaults to 'academic')
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. 中文通用文章模式 / 英文正式期刊模式
-python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
+# 2. Switch register profiles
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
 
-# 3. 仅审计 Abstract 到 References 之间的正文
+# 3. Audit only the body between two headings
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --start "## Abstract" --end "## References"
 
-# 4. 改前存档 + 改后前后对比（使用 --out 避免 Windows PowerShell 重定向编码问题）
+# 4. Save a UTF-8 baseline snapshot and compare after editing (safe on Windows PowerShell)
 python3 skills/humanize-prose/scripts/stylometry_audit.py draft_v1.md --out before.json
 python3 skills/humanize-prose/scripts/stylometry_audit.py draft_v2.md --compare before.json
 
-# 5. 运行仓库自带单元测试与规范校验
+# 5. Run the built-in unit tests and spec validator
 python3 -m unittest discover -s tests -v
 ```
 
-> **Word (`.docx`) / LaTeX (`.tex`) 论文用法**：先用 Pandoc 转为 Markdown 再运行离线审计（如 `pandoc thesis.docx -t markdown -o thesis.md`）；脚本会自动过滤 Markdown 内的 `$...$` / `$$...$$` 数学公式，但不直接解析原始 `.tex` 宏指令。
+> **Word (`.docx`) & LaTeX (`.tex`) manuscripts:** Convert `.docx` to Markdown first with Pandoc (`pandoc thesis.docx -t markdown -o thesis.md`). Markdown `$...$` / `$$...$$` math is stripped automatically; raw `.tex` macros are not natively parsed.
 
 ---
 
-## 🧩 最佳实践：如何为单个项目加专属要求而不污染全局？
+## 🧩 Best Practice: Per-Project Overrides Without Polluting Global Skills
 
-不要把具体课程、学校引用格式或个人专案词汇写进全局插件。遇到特定项目要求（或用 `style-dna.md` 提取了个人/目标期刊的 Style DNA）时，在**该项目根目录**新建项目级指令文件（如 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 或 `.cursor/rules/`）：
+Keep global rules clean and domain-neutral. Put course-specific referencing styles, regional spelling rules, custom glossaries, or extracted **Style DNA** cards inside **that project's root instruction file** (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.cursor/rules/`):
 
 ```markdown
 # Project Writing Overrides
@@ -161,21 +170,19 @@ python3 -m unittest discover -s tests -v
 - Preferred domain terms: Define acronyms on first use and keep product/API names consistent.
 ```
 
-这样既能 100% 贴合当前项目要求，又绝不会影响你的其他专案。
+---
+
+## ⚖️ Honest Boundaries
+
+- **Natural prose ≠ guaranteed 0% AI detector score:** Text drafted wholly by an LLM still carries statistical model signatures. This repository never promises "0% on Turnitin/GPTZero/CNKI/VIP" and rejects detector-evasion tricks.
+- **Offline review ≠ closed-database check:** AI audits catch verbatim overlap, patchwriting, and citation mismatches, but cannot query closed repositories (Turnitin, CNKI, Wanfang, VIP). Use official institutional channels and never upload unpublished manuscripts to untrusted free checkers.
 
 ---
 
-## ⚖️ 诚实边界 / Honest Boundaries
+## 🙏 Acknowledgements
 
-- **自然可读 ≠ 保证通过商业 AI 检测器**：纯 LLM 从零生成的文本仍带有模型词元概率分布，本套件不承诺“0% Turnitin/GPTZero/知网/维普”，也绝不提供绕过检测的作弊手法。
-- **离线查重 ≠ 闭源数据库比对**：AI 审校可以发现逐字照搬、拼凑改写与引用缺漏，但无法访问 Turnitin / 知网 / 万方 / 维普闭源库，请通过学校官方渠道预检，切勿将未发表论文上传至来历不明的免费查重网站。
+The diagnostic dimensions and workflows in this repository are independently authored and inspired by community guides and empirical computational linguistics research, including:
+- Wikipedia's *Signs of AI writing* and open-source writing tools (`blader/humanizer`, `op7418/Humanizer-zh`, `jiji262/humanizer-chinese`, `unslop-academic-writing`, and community Style DNA explorations);
+- Empirical studies on LLM stylistics and defensive writing (including CCL / ACL / EMNLP stylometry research and *Defensive Writing in GPT Models*, arXiv:2610.11355).
 
----
-
-## 🙏 致谢 / Acknowledgements
-
-本项目的诊断维度与设计理念独立编写，并受到开源写作社区与计算语言学界公开研究的启发，包括：
-- Wikipedia *Signs of AI writing* 及开源社区中文/英文写作项目（如 `blader/humanizer`、`op7418/Humanizer-zh`、`jiji262/humanizer-chinese`、`unslop-academic-writing` 及社区 Style DNA / 学术润色探索）；
-- 中文与英文 AIGC 语体特征实证研究（包括 CCL / ACL / EMNLP 相关文体计量研究，以及 *Defensive Writing in GPT Models*, arXiv:2610.11355 等反防御性写作研究与开源实践）。
-
-本仓库全部文档与脚本均为独立重写的开源实现，采用 [MIT License](./LICENSE) 发布。
+All files and scripts in this repository are original implementations released under the [MIT License](./LICENSE).
