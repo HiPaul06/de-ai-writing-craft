@@ -5,7 +5,7 @@
 <h1 align="center">解决高 AI 率 · 去 AI 味 · 反防御性写作（去叠甲）· 中英学术合规改写套件</h1>
 
 <p align="center">
-  <a href="./README.md">English</a> | <strong>简体中文</strong>
+  <a href="./README.md">English</a> | <strong>简体中文</strong> | <a href="./README.zh-TW.md">繁體中文</a>
 </p>
 
 <p align="center">
@@ -103,7 +103,7 @@ npx skills add HiPaul06/de-ai-writing-craft
 de-ai-writing-craft/
 ├── plugin.json                                     # Antigravity 插件清单 (v3.4.0)
 ├── CHANGELOG.md                                    # 版本更新日志
-├── README.md / README.zh-CN.md                     # 英文主页与简体中文说明
+├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／简体中文／繁体中文说明
 ├── assets/logo.svg                                 # 插件图标
 ├── skills/
 │   ├── humanize-prose/                             # 中英双语去 AI 味、反防御性写作与 Style DNA

@@ -1,0 +1,188 @@
+<p align="center">
+  <img src="./assets/logo.svg" alt="Writing Craft Logo" width="84" height="84" />
+</p>
+
+<h1 align="center">解決高 AI 率 · 去 AI 味 · 反防禦性寫作（去疊甲）· 中英學術合規改寫套件</h1>
+
+<p align="center">
+  <a href="./README.md">English</a> | <a href="./README.zh-CN.md">简体中文</a> | <strong>繁體中文</strong>
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.4.0-teal.svg" alt="Version 3.4.0" /></a>
+</p>
+
+一套專為 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）打造的中英雙語自然寫作、**反防禦性寫作（去疊甲）**、中文學術去 AI 腔、Style DNA 風格抽取與學術原創性技能套件，隨附 **100% 離線雙語 Python 審計腳本（含改寫前後對比與單元測試）** 與 **ChatGPT / Gemini / Claude 網頁版提示詞**。
+
+---
+
+## 為什麼需要這個套件？
+
+市面上多數「降 AI 味 / 降重」工具常掉入三個陷阱：**機械同義詞替換**（把專業術語改得支離破碎）、**偽參差改寫**（把順暢的句子硬拆成 4–7 字短句裝自然），或**盲目口語化 / 整段重寫**（讓嚴謹論文變口水帳，或交給另一個模型整段重生成反而引發 AI 率反彈）。
+
+**Writing Craft v3.4** 同時整合四條實證路線：
+1. **結構級去 AI 味 + 中文學術論文專項**：
+   - **英文**：直擊假對比（`not X, but Y`）、支援詞形變化的同段同義詞輪換、相鄰句骨架同構、段尾說教式總結、長難句壁壘、前置 `-ing` 連環與生僻 C2/GRE 炫技詞（預設 `plain` 非母語友善學術檔，保留自然高頻學術動詞，可選 `formal` 期刊檔）。
+   - **中文**：涵蓋通用去 AI 味與**中文碩博論文／期刊高風險模板**（三段式因果滑梯 `透過…從而…進而…`、學術套殼詞簇、專業術語鎖死句首與安全主位轉換、文獻回顧去「點名流水帳」支援作者年份與 `[1]` 編號引用、低資訊熵空話段錨點自檢、局部拆解防二次重寫反彈），且自動跟隨簡體／繁體（含港台用詞一致性與 `「」`/`『』` 直角引號校對）。
+2. **中英雙語反防禦性寫作（Anti-Defensive Writing / 去疊甲）**：
+   - 針對新版大型語言模型潤飾時容易出現的「未審先怯、反覆疊甲、悄悄回撤實證結論」偏差，落實四大支柱：**論斷前置（同時守住摘要「問題 → 本文方法 → 實測結果」自然結構與成果歸屬）**、**正向界定範圍**、**研究限制歸位專節（篇章解耦）**與**雙向資訊守恆**；離線腳本可辨識巢狀標題（`## Limitations` / `## 局限性` 與其子標題內 0 誤報）。
+3. **正向 Style DNA 風格基因抽取（拒絕低階名人戲仿）**：
+   - 支援匯入 2–5 篇你親筆撰寫的文章或目標期刊範文，抽取 8 維度可重複使用的 Style DNA 卡片（存放於單一專案的 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`，絕不污染全域規則）。
+   - 為散文、評論與技術備忘錄提供 4 檔去人名化經典文風預設（白描淡雅／智性直白／冷峻極簡／極客推演），**並嚴格禁止將文學預設套用於學術論文**。
+4. **嚴格事實守恆、引用範圍保護與 100% 離線審計**：
+   - 絕不捏造數據、DOI、網址或文獻；拆句／合句時嚴保引用歸屬不跑位；絕不提供隱藏字元、刻意錯字或偽造編輯紀錄等規避作弊手法。
+   - 內建 `stylometry_audit.py` 僅使用 Python 標準函式庫，自動略過 YAML frontmatter、巢狀程式碼區塊、LaTeX 數學公式、直接引語區塊、註腳與圖表標題，支援中英自動辨識、Windows 安全的 `--out` 快照與 `--compare` 前後對比，零網路連線、絕不上傳未發表稿件。
+
+---
+
+## ✨ 改寫前後與離線對比範例
+
+**中文學術摘要範例（資訊 100% 守恆，不口語降智）：**
+- **改寫前（典型 AI 疊甲 + 因果滑梯 + 宏大開頭）：**
+  > 隨著人工智慧技術的不斷發展，端側語音辨識已經成為不可或缺的一部分。儘管本研究存在資料集規模有限等諸多不足，但本文並非試圖徹底解決跨裝置泛化難題……本研究提出動態音訊分片方法，透過引入信噪比自適應門控機制，從而降低了無效靜音幀的重複計算，進而顯著提升了終端推理效率。在 4 GB 記憶體測試裝置上中位延遲從 620 ms 降至 445 ms（降幅 28.2%），WER 維持在 6.4%，充分說明了其至關重要性，為後續研究提供了有力支撐。不過，相關結論仍有待進一步驗證。
+- **改寫後（直入問題、保留 `本文提出`、限制歸位專節）：**
+  > 針對低資源終端上端側語音轉寫的計算排程問題，本文提出一種輕量化的動態音訊分片方法。該方法透過信噪比自適應門控機制減少無效靜音幀的重複計算，以提升終端推理效率。實驗顯示，在 4 GB 記憶體測試裝置上，該方法將端到端中位延遲由 620 ms 降至 445 ms（降幅 28.2%），同時將詞錯率（WER）維持在 6.4%。（跨裝置泛化邊界集中歸入 `## 局限性` 專節說明。）
+
+**離線腳本 `--compare` 終端輸出示意：**
+```text
+=== BEFORE vs AFTER COMPARISON ===
+Verdict: FAIL (AI 腔与结构模板特征较密集)  -->  PASS (中文表达自然)
+Sentence CV: 0.44 -> 0.33 (-0.11) | Opener Diversity: 86.6% -> 100.0% (+13.4%)
+  - Composite Risk Score        :  56 ->   0 (-56)
+  - Defensive Writing           :   4 ->   0 (-4)
+  - Causal Slides (因果滑梯)    :   1 ->   0 (-1)
+  - Academic Shells (学术套壳)  :   4 ->   0 (-4)
+  - Lit Roll-Call (综述点名)    :   1 ->   0 (-1)
+```
+
+---
+
+## 🚀 一句話安裝（直接傳給你的 AI Agent 即可）
+
+### 方式 1：直接交給你的 AI Agent（最省事）
+
+把下面這段話複製傳給 **Antigravity / Claude Code / Cursor / Codex / Gemini CLI**，Agent 會自動下載並安裝完成。之後**隨意開啟任何新對話，只要提到去 AI 味、降 AI 率、去疊甲、潤飾、提取 Style DNA 或查重改寫，系統就會自動按需載入**（日常寫程式不佔用上下文）：
+
+> 請幫我把 `https://github.com/HiPaul06/de-ai-writing-craft` 安裝到目前工具的全域 plugins/skills 目錄：
+> - 若為 **Antigravity**：直接 `git clone` 到 `~/.gemini/config/plugins/writing-craft`；
+> - 若為 **Claude Code / Cursor / Codex / Gemini CLI**：將專案內 `skills/` 底下的 `humanize-prose` 與 `academic-originality` 安裝至對應的全域 skills 目錄（如 `~/.agents/skills/`、`~/.claude/skills/`、`~/.codex/skills/`、`~/.cursor/skills/`、`~/.gemini/skills/`）。
+> 安裝完成後請確認系統已正確辨識這兩個 skill。
+
+### 方式 2：一行指令安裝
+
+**Antigravity（以完整 Plugin 安裝，推薦）：**
+
+```bash
+# macOS / Linux
+git clone https://github.com/HiPaul06/de-ai-writing-craft.git ~/.gemini/config/plugins/writing-craft
+
+# Windows (PowerShell)
+git clone https://github.com/HiPaul06/de-ai-writing-craft.git "$HOME\.gemini\config\plugins\writing-craft"
+```
+
+**跨 Agent 工具（支援 Agent Skills 標準的 Claude Code / Codex / Cursor / Gemini CLI）：**
+
+```bash
+npx skills add HiPaul06/de-ai-writing-craft
+```
+
+---
+
+## 🌐 網頁版（ChatGPT Web / Gemini Web / Claude Web）能用嗎？
+
+網頁版介面無法自動掃描本機 Skill 目錄，但你可以在 30 秒內透過 **Custom GPT / Project / Gem** 完整套用核心規則：
+
+👉 請參考 [`web-prompts/README.md`](./web-prompts/README.md) 並複製 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md)。
+
+---
+
+## 📦 專案結構
+
+```text
+de-ai-writing-craft/
+├── plugin.json                                     # Antigravity 套件清單 (v3.4.0)
+├── CHANGELOG.md                                    # 版本更新紀錄
+├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／簡體中文／繁體中文說明文件
+├── assets/logo.svg                                 # 套件圖示
+├── skills/
+│   ├── humanize-prose/                             # 中英雙語去 AI 味、反防禦性寫作與 Style DNA
+│   │   ├── SKILL.md                                # 核心原則、四層分流、防反彈與引用保護規則
+│   │   ├── references/
+│   │   │   ├── author-voice-profile.md             # 可切換英文語域（plain 預設 / formal 期刊）
+│   │   │   ├── genre-playbooks.md                  # 中英學術論文 / 商業技術報告 / 文學隨筆
+│   │   │   ├── patterns-en.md                      # 英文 AI 寫作模式與反防禦性修復指南
+│   │   │   ├── patterns-zh.md                      # 中文通用 + 中文學術論文專項指南（含繁中校對）
+│   │   │   └── style-dna.md                        # 8 維風格基因抽取器 + 4 檔非學術文風預設
+│   │   └── scripts/
+│   │       └── stylometry_audit.py                 # 100% 離線中英文體審計與前後對比腳本
+│   └── academic-originality/                       # 學術查重自檢、合規改寫與引用審計
+│       ├── SKILL.md                                # 四層原創性審計與「合書重構法」
+│       └── references/
+│           ├── paraphrase-synthesis.md             # 照搬 → 拼湊 → 合規改寫 → 多源綜合對照
+│           └── citation-integrity.md               # 引用核查、Turnitin／知網／維普誤判排查指南
+├── tests/
+│   └── test_stylometry_audit.py                    # 零外部依賴 Python unittest 回歸與規範驗證
+└── web-prompts/                                    # ChatGPT / Gemini / Claude 網頁版專用
+    ├── README.md
+    └── writing-craft-web-prompt.md
+```
+
+---
+
+## 🔍 離線文體審計腳本用法
+
+`stylometry_audit.py` 僅需 Python 3.8+ 標準函式庫（macOS／Linux 請用 `python3`，Windows 請用 `python`），會自動略過 YAML frontmatter、程式碼區塊、LaTeX 公式、直接引語區塊、註腳與圖表標題：
+
+```bash
+# 1. 自動偵測中英文（英文預設 plain 平實學術檔，中文預設 academic 學術專項檔）
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
+
+# 2. 切換語域檔位（中文通用文章／英文正式期刊）
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
+
+# 3. 僅審計 Abstract 與 References 之間的正文
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --start "## Abstract" --end "## References"
+
+# 4. 改前存檔 + 改後前後對比（使用 --out 可避免 Windows PowerShell 重新導向編碼問題）
+python3 skills/humanize-prose/scripts/stylometry_audit.py draft_v1.md --out before.json
+python3 skills/humanize-prose/scripts/stylometry_audit.py draft_v2.md --compare before.json
+
+# 5. 執行內建單元測試與規範驗證
+python3 -m unittest discover -s tests -v
+```
+
+> **Word (`.docx`)／LaTeX (`.tex`) 論文用法**：建議先用 Pandoc 轉成 Markdown 再執行離線審計（例如 `pandoc thesis.docx -t markdown -o thesis.md`）；腳本會自動排除 Markdown 內的 `$...$` 與 `$$...$$` 數學公式，但不直接解析原始 `.tex` 巨集指令。
+
+---
+
+## 🧩 最佳實務：如何為單一專案設定專屬規則而不污染全域？
+
+請勿將特定課程、學校引用格式或個人專案術語寫入全域套件。當某個專案有專屬要求（或剛用 `style-dna.md` 抽取出個人／目標期刊的 Style DNA）時，在**該專案根目錄**建立專案指令檔（如 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md` 或 `.cursor/rules/`）即可：
+
+```markdown
+# Project Writing Overrides
+- Referencing style: APA 7th (or Harvard / IEEE / GB/T 7714)
+- Language & spelling: UK English / Traditional Chinese (HK or TW terminology)
+- Preferred domain terms: Define acronyms on first use and keep product/API names consistent.
+```
+
+如此既能 100% 貼合當前專案需求，又絕不會干擾其他專案。
+
+---
+
+## ⚖️ 誠實邊界
+
+- **文字自然 ≠ 保證通過商業 AI 偵測器**：完全由 LLM 從零生成的文本仍帶有模型詞元機率分布，本套件絕不承諾「0% Turnitin／GPTZero／知網／維普」，亦不提供任何規避偵測的作弊技巧。
+- **離線審計 ≠ 閉源資料庫比對**：AI 審校可有效找出逐字照搬、拼湊改寫與引用缺漏，但無法存取 Turnitin／知網／萬方／維普閉源資料庫；正式送審前請透過學校官方管道預檢，切勿將未發表文稿上傳至來路不明的免費查重網站。
+
+---
+
+## 🙏 致謝
+
+本專案的診斷維度與工作流程皆為獨立撰寫，並受到開源寫作社群與計算語言學公開研究的啟發，包括：
+- Wikipedia *Signs of AI writing* 與開源社群中英文寫作專案（如 `blader/humanizer`、`op7418/Humanizer-zh`、`jiji262/humanizer-chinese`、`unslop-academic-writing` 與社群 Style DNA 探索）；
+- 中英文 AIGC 語體特徵實證研究（包含 CCL / ACL / EMNLP 相關文體計量研究，以及 *Defensive Writing in GPT Models*, arXiv:2610.11355 等反防禦性寫作研究與開源實踐）。
+
+本專案所有文件與腳本均為獨立重寫之開源實作，採 [MIT License](./LICENSE) 釋出。

@@ -5,7 +5,7 @@
 <h1 align="center">Fix High AI-Detection Feel · De-AI Writing · Anti-Defensive Writing · Academic Originality</h1>
 
 <p align="center">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a> | <a href="./README.zh-TW.md">繁體中文</a>
 </p>
 
 <p align="center">
@@ -105,7 +105,7 @@ Web chat apps cannot scan local skill directories automatically, but you can set
 de-ai-writing-craft/
 ├── plugin.json                                     # Antigravity plugin manifest (v3.4.0)
 ├── CHANGELOG.md                                    # Release history
-├── README.md / README.zh-CN.md                     # English & Simplified Chinese docs
+├── README.md / README.zh-CN.md / README.zh-TW.md   # English, Simplified & Traditional Chinese docs
 ├── assets/logo.svg                                 # Plugin icon
 ├── skills/
 │   ├── humanize-prose/                             # Bilingual de-AI, anti-defensive & Style DNA skill
