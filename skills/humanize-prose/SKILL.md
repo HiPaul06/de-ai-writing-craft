@@ -82,7 +82,7 @@ Before drafting or editing, identify language, genre, and goal and load the rele
 
 Here `<skill-dir>` refers to the directory containing this `SKILL.md` (use `python3` on macOS/Linux, `python` on Windows). For `.docx` manuscripts, convert to Markdown first (`pandoc draft.docx -t markdown -o draft.md`); raw LaTeX `.tex` macros are not natively stripped by the auditor.
 
-1. **Run offline scan first (if file is local):**
+1. **Run offline scan first (optional — when a local file and Python/shell execution are available; otherwise skip directly to Step 2):**
    - English: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang en --profile plain --out before.json` (or `--profile formal`)
    - Chinese: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang zh --profile academic --out before.json` (or `--profile general`)
    - Always prefer `--out before.json` over shell redirection `>` so Windows PowerShell never writes UTF-16 BOM files.

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.0-teal.svg" alt="Version 3.6.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.1-teal.svg" alt="Version 3.6.1" /></a>
 </p>
 
 A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT)** that tackles four recurring AI-writing problems at once: **high AI-tone / synthetic prose**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for plans without native Skills.
@@ -93,11 +93,11 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ## 🌐 Using on Claude, Gemini & ChatGPT (Web / Desktop Apps)
 
-All three major chat apps now support the open **`SKILL.md` Agent Skills** standard. Download the ready-to-upload universal single-skill ZIPs from [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) ([`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) and [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip), each preserving the top-level `<skill-name>/SKILL.md` folder required across platforms):
+All three major chat apps now support the open **`SKILL.md` Agent Skills** standard. Download the **100% pure-Markdown (script-free)** universal single-skill ZIPs from [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) ([`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) and [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip), each preserving the `<skill-name>/SKILL.md` top-level folder with zero executable scripts so web environments never block them):
 
-- **Claude (`claude.ai` Web / Desktop):** Turn on **Settings → Capabilities → Code execution and file creation**, then open **Customize → Skills** (or **Settings → Capabilities**) → upload both `.zip` files and toggle them on.
-- **Gemini App (Mac / Web):** Open **Customize → Skills** → upload both `.zip` files, then trigger with `/` or `@` (or let Gemini auto-activate them). *(In Mac Gemini App's built-in Antigravity mode, just use Option 1 above.)*
-- **ChatGPT (Web / Desktop):** On plans with Workspace Skills (Business / Enterprise / Edu / Healthcare), open **Plugins → Skills → Add → Upload from your computer**.
+- **Gemini App (Mac / Web):** Open **Customize → Skills** → upload **`humanize-prose.zip`** and **`academic-originality.zip`**, then trigger with `/` or `@` (or let Gemini auto-activate them). *(In Mac Gemini App's built-in Antigravity mode, just use Option 1 above.)*
+- **Claude (`claude.ai` Web / Desktop):** Open **Customize → Skills** (or **Settings → Capabilities**) → upload **`humanize-prose.zip`** and **`academic-originality.zip`** and toggle both on. *(Optional: if you have **Settings → Capabilities → Code execution and file creation** turned ON and also want Claude to run `stylometry_audit.py` inside its sandbox, upload [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip) instead of `humanize-prose.zip`.)*
+- **ChatGPT (Web / Desktop):** On plans with Workspace Skills (Business / Enterprise / Edu / Healthcare), open **Plugins → Skills → Add → Upload from your computer** and upload **`humanize-prose.zip`** and **`academic-originality.zip`**.
 - **Fallback (Personal ChatGPT plans or any chat UI without native Skills):** Set up a **ChatGPT Project / Custom GPT** in 30 seconds—see [`web-prompts/README.md`](./web-prompts/README.md) and paste [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md).
 
 ---
@@ -106,10 +106,12 @@ All three major chat apps now support the open **`SKILL.md` Agent Skills** stand
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity plugin manifest (v3.4.0)
+├── plugin.json                                     # Antigravity plugin manifest (v3.6.1)
 ├── CHANGELOG.md                                    # Release history
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # English, Simplified & Traditional Chinese docs
 ├── assets/logo.svg                                 # Plugin icon
+├── scripts/
+│   └── build_release_zips.py                       # Builds script-free Web ZIPs & full sandbox ZIPs
 ├── skills/
 │   ├── humanize-prose/                             # Bilingual de-AI, anti-defensive & Style DNA skill
 │   │   ├── SKILL.md                                # Core principles, 4-tier triage & long-doc pipeline

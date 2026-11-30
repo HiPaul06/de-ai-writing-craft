@@ -2,6 +2,15 @@
 
 All notable changes to `writing-craft` are documented here.
 
+## [3.6.1] - 2026-11-30
+### Fixed (Web / Desktop Skills Compatibility)
+- **Eliminated script-rejection errors on script-free Web Skills platforms (Gemini Web/Mac, ChatGPT, and Claude without Code Execution):** Made the default Release archive `humanize-prose.zip` a **100% pure-Markdown, zero-script universal skill** (`humanize-prose/SKILL.md` + `references/*.md`, automatically adapting the audit workflow to semantic self-audit with zero `scripts/` or `.py` files), preventing platforms that block executable code in custom skills from rejecting the entire `humanize-prose` package.
+- **Preserved full Python sandbox option:** Added `humanize-prose-with-scripts.zip` as a companion Release asset for Claude Web/Desktop users with **Code execution and file creation** enabled (or other Python sandboxes). Source repository paths (`skills/humanize-prose/scripts/stylometry_audit.py`) for CLI/Agent tools (`git clone`, `npx skills add`) remain 100% unchanged and backward-compatible.
+
+### Added
+- **`scripts/build_release_zips.py`:** Zero-dependency reproducible Release ZIP packager that builds and validates `humanize-prose.zip` (pure Markdown), `humanize-prose-with-scripts.zip` (full), and `academic-originality.zip` (pure Markdown) with POSIX paths and build-time assertions.
+- **Tests & Docs:** Added `test_build_release_zips_universal_web_and_full` in `tests/test_stylometry_audit.py`, updated English / Simplified Chinese / Traditional Chinese READMEs and `web-prompts/README.md` with clear universal vs. sandbox ZIP instructions, and fixed outdated `(v3.4.0)` directory-tree comments.
+
 ## [3.6.0] - 2026-11-30
 ### Fixed (Multi-Genre Neutrality & False-Positive Elimination)
 - **Eliminated single-genre over-bias from `humanize-prose`:** Restored cross-disciplinary balance in `references/style-dna.md` (Section 3 now separates universal academic mechanics from optional STEM/Empirical vs. Humanities discipline lenses) and updated `references/genre-playbooks.md` and `references/patterns-zh.md` so one regional or humanities aesthetic (e.g., Hong Kong semi-classical prose, zero parentheses/semicolons, or forced A-vs-B polemics) is never forced onto Mainland empirical papers, STEM reports, business memos, journalism, or separate-example essays.

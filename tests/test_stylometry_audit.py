@@ -5,10 +5,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 AUDIT_SCRIPT = REPO_ROOT / "skills" / "humanize-prose" / "scripts" / "stylometry_audit.py"
+BUILD_ZIPS_SCRIPT = REPO_ROOT / "scripts" / "build_release_zips.py"
 
 ALLOWED_PLUGIN_KEYS = {
     "name", "displayName", "description", "logo", "suggestedPrompts",
@@ -58,6 +60,55 @@ class TestPackagingAndSpec(unittest.TestCase):
             keys = set(re.findall(r"^([a-zA-Z0-9_-]+):", fm, re.M))
             self.assertEqual(keys - ALLOWED_SKILL_KEYS, set(), f"Non-standard frontmatter keys in {skill_dir.name}: {keys}")
             self.assertIn(f"name: {skill_dir.name}", fm)
+
+    def test_build_release_zips_universal_web_and_full(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            res = subprocess.run(
+                [sys.executable, str(BUILD_ZIPS_SCRIPT), "--out-dir", td],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 0, f"build_release_zips.py failed: {res.stderr}")
+
+            # 1. Default humanize-prose.zip MUST be 100% pure Markdown (zero scripts/ or .py) for Web UIs
+            hp_web = Path(td) / "humanize-prose.zip"
+            self.assertTrue(hp_web.is_file())
+            with zipfile.ZipFile(hp_web) as zf:
+                names = zf.namelist()
+                self.assertIn("humanize-prose/SKILL.md", names)
+                self.assertIn("humanize-prose/references/patterns-en.md", names)
+                self.assertIn("humanize-prose/references/patterns-zh.md", names)
+                for n in names:
+                    self.assertNotIn("\\", n)
+                    self.assertTrue(n.startswith("humanize-prose/"), f"Bad root dir: {n}")
+                    self.assertTrue(n.endswith(".md"), f"Non-Markdown file leaked into web ZIP: {n}")
+                    self.assertNotIn("scripts/", n)
+                skill_md = zf.read("humanize-prose/SKILL.md").decode("utf-8")
+                self.assertIn("name: humanize-prose", skill_md)
+                self.assertNotIn("stylometry_audit", skill_md)
+                self.assertNotIn("scripts/", skill_md)
+
+            # 2. humanize-prose-with-scripts.zip MUST include scripts/stylometry_audit.py and zero __pycache__
+            hp_full = Path(td) / "humanize-prose-with-scripts.zip"
+            self.assertTrue(hp_full.is_file())
+            with zipfile.ZipFile(hp_full) as zf:
+                names = zf.namelist()
+                self.assertIn("humanize-prose/SKILL.md", names)
+                self.assertIn("humanize-prose/scripts/stylometry_audit.py", names)
+                for n in names:
+                    self.assertNotIn("__pycache__", n)
+                    self.assertFalse(n.endswith(".pyc"))
+
+            # 3. academic-originality.zip MUST be 100% pure Markdown
+            ao_zip = Path(td) / "academic-originality.zip"
+            self.assertTrue(ao_zip.is_file())
+            with zipfile.ZipFile(ao_zip) as zf:
+                names = zf.namelist()
+                self.assertIn("academic-originality/SKILL.md", names)
+                for n in names:
+                    self.assertTrue(n.startswith("academic-originality/"))
+                    self.assertTrue(n.endswith(".md"))
 
 
 class TestMarkdownParserIntegrity(unittest.TestCase):

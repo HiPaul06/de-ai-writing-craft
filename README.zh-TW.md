@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.0-teal.svg" alt="Version 3.6.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.1-teal.svg" alt="Version 3.6.1" /></a>
 </p>
 
 一套專為 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）與原生支援 **`SKILL.md` 的網頁／桌面應用（Claude、Gemini、ChatGPT）** 打造的中英雙語自然寫作、**反防禦性寫作（去疊甲）**、中文學術去 AI 腔、Style DNA 風格抽取與學術原創性技能套件，隨附 **100% 離線雙語 Python 審計腳本（含改寫前後對比與單元測試）** 與 **無原生 Skills 時的備用通用提示詞**。
@@ -91,11 +91,11 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ## 🌐 Claude / Gemini / ChatGPT 網頁版與桌面端怎麼用？
 
-三大主流聊天應用皆已支援開放標準 **`SKILL.md`（Agent Skills）**。直接前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下載兩個跨平台通用的單技能壓縮檔（[`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 與 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)，內部皆保留標準頂層目錄 `<skill-name>/SKILL.md`）：
+三大主流聊天應用皆已支援開放標準 **`SKILL.md`（Agent Skills）**。直接前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下載兩個 **100% 純 Markdown（無腳本）跨平台通用壓縮檔**（[`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 與 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)，內部皆保留標準頂層目錄 `<skill-name>/SKILL.md` 且不含任何 `.py` 可執行腳本，不會觸發網頁端「包含可執行腳本無法載入」的限制）：
 
-- **Claude（`claude.ai` 網頁版／桌面端）**：先至 **Settings → Capabilities** 開啟 **Code execution and file creation**，再於 **Customize → Skills**（或 **Settings → Capabilities**）上傳兩個 `.zip` 並開啟開關，即可自動按需載入。
-- **Gemini App（Mac／網頁版）**：開啟選單 **`Customize > Skills`** 上傳兩個 `.zip`，對話中以 `/` 或 `@` 呼叫，或讓 Gemini 依描述自動觸發。*（若於 Mac 版 Gemini App 內切換至內建 Antigravity 模式，直接照上方「方式 1」一句話安裝即可。）*
-- **ChatGPT（網頁版／桌面端）**：支援 Workspace Skills 的方案（Business／Enterprise／Edu／Healthcare）可由 **Plugins → Skills → Add → Upload from your computer** 直接匯入 `.zip`。
+- **Gemini App（Mac／網頁版）**：開啟選單 **`Customize > Skills`** 上傳 **`humanize-prose.zip`** 與 **`academic-originality.zip`**，對話中以 `/` 或 `@` 呼叫，或讓 Gemini 依描述自動觸發。*（若於 Mac 版 Gemini App 內切換至內建 Antigravity 模式，直接照上方「方式 1」一句話安裝即可。）*
+- **Claude（`claude.ai` 網頁版／桌面端）**：於 **Customize → Skills**（或 **Settings → Capabilities**）上傳 **`humanize-prose.zip`** 與 **`academic-originality.zip`** 並開啟開關，即可自動按需載入。*（選用：若已在 **Settings → Capabilities** 開啟 **Code execution and file creation** 並想在沙盒內直接跑 Python 審計腳本，可改上傳 [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip) 取代 `humanize-prose.zip`。）*
+- **ChatGPT（網頁版／桌面端）**：支援 Workspace Skills 的方案（Business／Enterprise／Edu／Healthcare）可由 **Plugins → Skills → Add → Upload from your computer** 直接匯入 **`humanize-prose.zip`** 與 **`academic-originality.zip`**。
 - **備用方案（個人版 ChatGPT 或尚未開放 Skills 的帳號）**：30 秒內透過 **ChatGPT Project / Custom GPT** 套用整套核心規則，詳見 [`web-prompts/README.md`](./web-prompts/README.md) 並複製 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md)。
 
 ---
@@ -104,10 +104,12 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity 套件清單 (v3.4.0)
+├── plugin.json                                     # Antigravity 套件清單 (v3.6.1)
 ├── CHANGELOG.md                                    # 版本更新紀錄
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／簡體中文／繁體中文說明文件
 ├── assets/logo.svg                                 # 套件圖示
+├── scripts/
+│   └── build_release_zips.py                       # 一鍵建置無腳本通用 ZIP 與含腳本完整 ZIP
 ├── skills/
 │   ├── humanize-prose/                             # 中英雙語去 AI 味、反防禦性寫作與 Style DNA
 │   │   ├── SKILL.md                                # 核心原則、四層分流、防反彈與引用保護規則

@@ -23,7 +23,7 @@ import unicodedata
 from collections import Counter
 from typing import Any
 
-VERSION = "3.6.0"
+VERSION = "3.6.1"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
