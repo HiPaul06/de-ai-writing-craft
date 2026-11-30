@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.4).
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.6).
 Python standard library only. Zero network calls. Zero external uploads.
 
 Usage:
@@ -23,7 +23,7 @@ import unicodedata
 from collections import Counter
 from typing import Any
 
-VERSION = "3.4.0"
+VERSION = "3.6.0"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -72,7 +72,10 @@ EN_FALSE_CONTRAST_RE = re.compile(
     r"\bnot\s+(?:just|only|merely)\b[^.?!]{1,120}\bbut\s+(?:also\s+)?\b|"
     r"\b(?:is\s+not|isn't)\s+(?:just|only|merely)\b[^.?!]{1,80}[;,]\s*(?:it's|it\s+is)\b|"
     r"\bit's\s+not\s+[^.,?!]{1,40},\s+it's\s+|"
-    r"\bis\s+not\s+(?:just|only|merely)\s+[^.,?!]{1,40},\s+but\s+",
+    r"\bis\s+not\s+(?:just|only|merely)\s+[^.,?!]{1,40},\s+but\s+|"
+    r"\bfar\s+from\s+being\s+(?:merely|simply|just)\b[^.?!]{1,90},|"
+    r"\brather\s+than\s+(?:merely|simply)\s+[^.,?!]{1,60},\s+[^.?!]{1,60}\b(?:represents?|embodies?|reflects?|signals?)\b|"
+    r"\bmore\s+than\s+(?:a\s+)?(?:mere|simple)\s+[^.,?!]{1,40},\s+[^.?!]{1,60}\b(?:embodies?|represents?|reflects?)\b",
     re.I,
 )
 
@@ -110,12 +113,19 @@ STRICT_ING_TAIL_RE = re.compile(
     r"lowering|pushing|dragging|dropping|taking|giving|making|adding|turning)\b"
 )
 
+# Requires explicit wrap-up adverb OR moralizing/verdict verb so plain empirical closers
+# ('These results show that latency fell by 14%.') are NEVER falsely penalized.
 WRAPUP_CLOSER_RE = re.compile(
-    r"^(?:(?:Overall|Ultimately|Together|In\s+summary|Taken\s+together),?\s+)?"
-    r"(?:This|These|That|Those)\s+"
+    r"^(?:(?:Overall|Ultimately|Together|In\s+summary|Taken\s+together),?\s+"
+    r"(?:this|these|that|those)\s+"
     r"(?:findings?|results?|gap|evidence|studies?|limits?|trade-offs?|numbers?)\s+"
     r"(?:support|supports|justify|justifies|confirm|confirms|highlight|highlights|show|shows|"
-    r"demonstrate|demonstrates|suggest|suggests|underscore|underscores|point|points|indicate|indicates)\b",
+    r"demonstrate|demonstrates|suggest|suggests|underscore|underscores|point|points|indicate|indicates)\b|"
+    r"(?:This|These|That|Those)\s+"
+    r"(?:findings?|results?|gap|evidence|studies?|limits?|trade-offs?|numbers?)\s+"
+    r"(?:justify|justifies|highlight|highlights|underscore|underscores|"
+    r"(?:support|supports|confirm|confirms|demonstrate|demonstrates|show|shows)\s+"
+    r"(?:the\s+(?:importance|need|value|significance)|wider\s+adoption|why\b)))",
     re.I,
 )
 
@@ -130,7 +140,7 @@ FRONTED_ING_EXCLUDE = {
     "Having", "Standing", "Training", "Testing", "Learning", "Building", "Morning",
     "Warning", "Meaning", "Caching", "Routing", "Logging", "Sampling", "Timing",
     "Scaling", "Funding", "Finding", "Setting", "Feeling", "Lighting", "Writing",
-    "Reading", "Coding", "Mapping", "Working", "Running", "Testing",
+    "Reading", "Coding", "Mapping", "Working", "Running",
 }
 
 # Inflection-aware synonym cycling groups
@@ -237,10 +247,10 @@ ZH_ACADEMIC_SHELL_RE = re.compile(
     r"(?:显著|顯著)提升了[^，。！？\n]{0,14}(?:的)?(?:效能|效率|性能)"
 )
 
-# Literature review roll-call: supports both Author (2022) and GB/T 7714 Author[1]
+# Literature review roll-call: supports Author (2022), GB/T 7714 Author[1], and Markdown footnotes Author[^1]
 ZH_LIT_ROLLCALL_RE = re.compile(
     r"(?:[\u4e00-\u9fff]{2,4}(?:等)?|[A-Z][a-z]+(?:\s+et\s+al\.)?)\s*"
-    r"(?:[（(](?:19|20)\d{2}[）)]|\[\d+(?:[,\-–]\d+)*\])\s*"
+    r"(?:[（(](?:19|20)\d{2}[）)]|\[\^?\d+(?:[,\-–]\d+)*\])\s*"
     r"(?:研究|指出|认为|認為|探讨|探討|分析|提出|发现|發現|考察|验证|驗證)(?:了)?"
 )
 
@@ -280,6 +290,26 @@ ZH_DEFENSIVE_ALWAYS_RE = re.compile(
 
 ZH_LIMITATION_BLEED_RE = re.compile(
     r"有待进一步验证|有待進一步驗證|仍有待后续|仍有待後續|存在一定的?局限性"
+)
+
+# Chinese paragraph-end moralizing / takeaway wrap-up closers (checked ONLY on last sentence of >=3-sent paras)
+# Requires a hype/moralizing intensifier or stock wrap-up frame so plain causal '这表明/这说明' in empirical prose is NEVER falsely penalized.
+ZH_WRAPUP_CLOSER_RE = re.compile(
+    r"^(?:(?:这|這)(?:一点|一點|些|种|種)?(?:清楚|充分|有力|明确|明確|深刻|正好)(?:地)?(?:说明|說明|表明|证明|證明|印证|印證|体现|體現)|"
+    r"[^，。！？\n]{1,10}的(?:经历|經歷|案例|实践|實踐|例子|经验|經驗)(?:清楚|充分|有力|深刻)?(?:说明|說明|表明|证明|證明|印证|印證)|"
+    r"(?:由此可见|由此可見|综上所述|綜上所述|总而言之|總而言之|凡此皆见|凡此皆見)[，,]?[^。！？\n]{0,36}(?:不可或缺|深远意义|深遠意義|重要意义|重要意義|深远影响|深遠影響|关键作用|關鍵作用|宽广|寬廣)|"
+    r"(?:可见|可見)[，,]?(?:单靠|單靠|仅仅|僅僅|单纯|單純)[^。！？\n]{2,26}(?:未必|并不一定|並不一定|难以|難以))"
+)
+
+# Patronizing quote-translation glosses (academic profile only; narrow to explicit '意思是' / '即在' so legitimate concept definitions like '即指/换句话说' in general/policy/science writing are never falsely penalized)
+ZH_GLOSS_EXPLAINER_RE = re.compile(
+    r"[」”](?:\[\^?\d+(?:[,\-–]\d+)*\])?[，,]\s*(?:意思是|意思[是]?|即在)"
+)
+
+# Review-only: anonymous strawman paragraph opener (0 hard score penalty)
+ZH_STRAWMAN_OPENER_RE = re.compile(
+    r"^(?:不少人|很多人|许多人|許多人|人们常|人們常|大众普遍|大眾普遍|世人常)"
+    r"(?:谈起|談起|说起|說起|认为|認為|以为|以為|往往)"
 )
 
 # ---------------------------------------------------------------------------
@@ -570,8 +600,25 @@ def split_sentences_en(text: str) -> list[str]:
         cleaned,
     )
     protected = re.sub(r"\b([A-Z])\.\s+(?=[A-Z][a-z])", r"\1<DOT> ", protected)
-    parts = re.split(r"(?<=[.!?])[\"'”’\)\]]*\s+(?=[\"'“‘(\*`]?[A-Z0-9])", protected)
-    return [p.replace("<DOT>", ".").strip() for p in parts if p.strip()]
+    parts = re.split(
+        r"(?<=[.!?])(?=(?:[\"'”’\)\]]|\[\^?\d+(?:[,\-–]\d+)*\])*\s+[\"'“‘(\*`]?[A-Z0-9])",
+        protected,
+    )
+    sents: list[str] = []
+    for p in parts:
+        # Match unstripped p so closing quotes/parens/footnotes glued to '.' stay on sents[-1],
+        # while opening quotes preceded by whitespace stay on the next sentence.
+        m = re.match(r"^((?:[\"'”’\)\]]|\[\^?\d+(?:[,\-–]\d+)*\])+)(?:\s+(.*)|$)", p)
+        if m and sents:
+            sents[-1] += m.group(1)
+            rem = (m.group(2) or "").strip()
+            if rem:
+                sents.append(rem)
+        else:
+            st = p.strip()
+            if st:
+                sents.append(st)
+    return [s.replace("<DOT>", ".") for s in sents]
 
 
 def sent_skeleton_en(sent: str) -> tuple[Any, ...]:
@@ -579,7 +626,7 @@ def sent_skeleton_en(sent: str) -> tuple[Any, ...]:
     words = re.findall(r"[A-Za-z0-9%°.-]+", clean)
     n_words = len(words)
     commas = clean.count(",")
-    has_cite = bool(re.search(r"\([^)]*(?:19|20)\d{2}[^)]*\)", sent))
+    has_cite = bool(re.search(r"\([^)]*(?:19|20)\d{2}[^)]*\)|\[\^?\d+(?:[,\-–]\d+)*\]", sent))
     nums = len(re.findall(r"\b\d+(?:\.\d+)?(?:%|°|ms|FPS|MB|GB|cm|m|s|kg)?\b", clean))
     first = words[0].lower() if words else ""
     if first in ("if", "when", "while", "although", "though", "because", "since", "once", "whereas", "unless"):
@@ -829,7 +876,7 @@ def audit_english(
         + signpost_penalty
         + len(ing_tail_hits) * 2
         + (max(0, len(plain_c2_hits) - c2_cap) if profile == "plain" else 0)
-        + (4 if formal_contrast_warn else 0)
+        + (4 if formal_contrast_warn and profile == "plain" else 0)
         + len(wall_sents) * 2
         + (len(mid_prose_bolds) * 2 if profile == "plain" else 0)
         + len(setext_traps) * 2
@@ -842,7 +889,7 @@ def audit_english(
         + max(0, len(fronted_ing_hits) - ing_cap) * 2
         + len(fronted_ing_chains) * 2
         + len(thesis_chain_hits) * 3
-        + max(0, len(non_cite_parens_all) - paren_cap)
+        + (max(0, len(non_cite_parens_all) - paren_cap) if profile == "plain" else 0)
     )
     verdict = (
         "PASS (Clean natural academic prose)"
@@ -934,10 +981,14 @@ def print_english_report(r: dict[str, Any]) -> None:
         f"({r['opener_entropy_bits']} bits) | top openers: {r['top_openers']}"
     )
     print(f"Lexical diversity (MTLD): {r['mtld']}")
+    contrast_note = (
+        "  <-- OVER-FORMAL!"
+        if (cb["over_formal"] and r["profile"] == "plain")
+        else (" (high formal ratio — review-only in formal profile)" if cb["over_formal"] else " (balanced)")
+    )
     print(
         f"[Register] Contrast balance: while={cb['while']}, whereas={cb['whereas']}, "
-        f"yet={cb['yet']} vs plain but={cb['but']}"
-        + ("  <-- OVER-FORMAL!" if cb["over_formal"] else " (balanced)")
+        f"yet={cb['yet']} vs plain but={cb['but']}{contrast_note}"
     )
     if r["profile"] == "plain":
         print(f"[Register] Obscure/C2 show-off words: {len(r['plain_c2_hits'])}")
@@ -1021,12 +1072,12 @@ def split_sentences_zh(text: str) -> list[str]:
     if not cleaned:
         return []
     parts = re.split(
-        r"(?<=[。！？!?])(?=(?:[”’」』》）\)]|\[\d+(?:[,\-–]\d+)*\])*(?:\s*[^。！？!?\s”’」』》）\)\[]))",
+        r"(?<=[。！？!?])(?=(?:[”’」』》）\)]|\[\^?\d+(?:[,\-–]\d+)*\])*(?:\s*[^。！？!?\s”’」』》）\)\[]|$))",
         cleaned,
     )
     sents: list[str] = []
     for p in parts:
-        m = re.match(r"^((?:[”’」』》）\)]|\[\d+(?:[,\-–]\d+)*\])+)(.*)$", p.strip())
+        m = re.match(r"^((?:[”’」』》）\)]|\[\^?\d+(?:[,\-–]\d+)*\])+)(.*)$", p.strip())
         if m and sents:
             sents[-1] += m.group(1)
             rem = m.group(2).strip()
@@ -1096,6 +1147,9 @@ def audit_chinese(
     halfwidth_hits: list[tuple[int, str, str]] = []
     wall_sents: list[tuple[int, str, int, str]] = []
     staccato_hits: list[tuple[int, str, str]] = []
+    wrapup_hits: list[tuple[int, str, str]] = []
+    gloss_explainer_hits: list[tuple[int, str, str]] = []
+    strawman_opener_hits: list[tuple[int, str, str]] = []
     iso2_count = 0
     iso3_hits: list[tuple[int, str, str]] = []
 
@@ -1179,6 +1233,13 @@ def audit_chinese(
                 halfwidth_hits.append((idx, heading, m.group(0)))
 
             if profile == "academic":
+                for m in ZH_GLOSS_EXPLAINER_RE.finditer(s):
+                    gloss_explainer_hits.append((idx, heading, s[max(0, m.start() - 12) : m.end() + 18]))
+
+            if s_i == 0 and not is_bullet and ZH_STRAWMAN_OPENER_RE.match(s):
+                strawman_opener_hits.append((idx, heading, s[:55]))
+
+            if profile == "academic":
                 for m in ZH_CAUSAL_SLIDE_RE.finditer(s):
                     causal_slide_hits.append((idx, heading, m.group(0)[:60]))
                 for m in ZH_ACADEMIC_SHELL_RE.finditer(s):
@@ -1213,10 +1274,13 @@ def audit_chinese(
             if para_subject_lock >= 3:
                 subject_lock_hits.append((idx, heading, f"{para_subject_lock}句以「本文/该模型」类固定主语开头"))
             has_concrete_anchor = bool(
-                re.search(r"\d+(?:\.\d+)?%?|表\s*\d+|图\s*\d+|圖\s*\d+|公式\s*\d+|[（(](?:19|20)\d{2}[）)]|\[\d+\]", clean_p)
+                re.search(r"\d+(?:\.\d+)?%?|表\s*\d+|图\s*\d+|圖\s*\d+|公式\s*\d+|[（(](?:19|20)\d{2}[）)]|\[\^?\d+\]", clean_p)
             )
             if plen >= 110 and not has_concrete_anchor and para_shell_or_buzz >= 2:
                 low_entropy_paras.append((idx, heading, plen, para_shell_or_buzz))
+
+        if not is_bullet and len(sents) >= 3 and ZH_WRAPUP_CLOSER_RE.match(sents[-1]):
+            wrapup_hits.append((idx, heading, sents[-1][:65]))
 
         if len(sents) >= 2:
             for k in range(len(skels) - 1):
@@ -1247,6 +1311,11 @@ def audit_chinese(
     # Strictly monotonic signpost penalty
     signpost_penalty = max(0, len(signpost_hits) - 2) + (2 if signpost_per_k > 3.5 and len(signpost_hits) >= 4 else 0)
     buzz_cap = max(2, round(total_chars / 1500))
+    gloss_penalty = max(0, len(gloss_explainer_hits) - 1) * 2
+
+    med_pct = round(safe_pct(med_n, len(slens)))
+    sent_cv_val = round(safe_cv(slens), 2)
+    metronome_warn = len(slens) >= 15 and med_pct >= 78 and sent_cv_val < 0.45
 
     score_issues = (
         len(false_contrast_hits) * 3
@@ -1254,6 +1323,8 @@ def audit_chinese(
         + len(defensive_hits) * 2
         + len(grand_hits) * 3
         + len(elevation_hits) * 3
+        + len(wrapup_hits) * 2
+        + gloss_penalty
         + len(causal_slide_hits) * 3
         + len(academic_shell_hits) * 2
         + len(lit_rollcall_hits) * 3
@@ -1292,7 +1363,7 @@ def audit_chinese(
         "sentences": len(slens),
         "sent_mean_c": round(safe_mean(slens), 1),
         "sent_sd_c": round(safe_stdev(slens), 1),
-        "sent_cv": round(safe_cv(slens), 2),
+        "sent_cv": sent_cv_val,
         "mean_adj_jump_c": round(safe_mean(consec_deltas), 1),
         "opener_entropy_bits": opener_ent,
         "opener_entropy_norm": opener_ent_norm,
@@ -1302,7 +1373,7 @@ def audit_chinese(
             "le20": short_n,
             "le20_pct": round(safe_pct(short_n, len(slens))),
             "21_55": med_n,
-            "21_55_pct": round(safe_pct(med_n, len(slens))),
+            "21_55_pct": med_pct,
             "ge56": long_n,
             "ge56_pct": round(safe_pct(long_n, len(slens))),
         },
@@ -1311,6 +1382,10 @@ def audit_chinese(
         "defensive_hits": defensive_hits,
         "grand_hits": grand_hits,
         "elevation_hits": elevation_hits,
+        "wrapup_hits": wrapup_hits,
+        "gloss_explainer_hits": gloss_explainer_hits,
+        "strawman_opener_hits": strawman_opener_hits,
+        "metronome_warn": metronome_warn,
         "causal_slide_hits": causal_slide_hits,
         "academic_shell_hits": academic_shell_hits,
         "lit_rollcall_hits": lit_rollcall_hits,
@@ -1361,7 +1436,7 @@ def print_chinese_report(r: dict[str, Any]) -> None:
     print(
         f"[Priority 1] 翻案腔假对比: {len(r['false_contrast_hits'])} | 提示语冒号: {len(r['cue_colon_hits'])} "
         f"| 防御性叠甲/渗漏: {len(r['defensive_hits'])} | 宏大开场/万能收尾: {len(r['grand_hits'])} "
-        f"| 句尾升华小句: {len(r['elevation_hits'])}"
+        f"| 句尾升华小句: {len(r['elevation_hits'])} | 段尾小结句: {len(r['wrapup_hits'])}"
     )
     if r["profile"] == "academic":
         print(
@@ -1389,13 +1464,17 @@ def print_chinese_report(r: dict[str, Any]) -> None:
         print(f"  - 套话首尾 [P{idx} | {h}] {kw}")
     for idx, h, kw in r["elevation_hits"][:8]:
         print(f"  - 句尾升华 [P{idx} | {h}] {kw}")
+    for idx, h, kw in r["wrapup_hits"][:8]:
+        print(f"  - 段尾小结 [P{idx} | {h}] {kw}...")
 
     print(
         f"[Priority 2] AI热词/黑话: {len(r['buzzword_hits'])} "
         f"| 路标词: {len(r['signpost_hits'])} ({r['signpost_per_k']}/千字) "
         f"| 序数连环: {len(r['ordinal_chain_hits'])} | 层叠「的」: {len(r['de_stack_hits'])} "
-        f"| 顿号过密: {len(r['dunhao_dense_hits'])}"
+        f"| 顿号过密: {len(r['dunhao_dense_hits'])} | 引文保姆直译: {len(r['gloss_explainer_hits'])}"
     )
+    for idx, h, kw in r["gloss_explainer_hits"][:6]:
+        print(f"  - 引文直译 [P{idx} | {h}] {kw}")
     if r["buzzword_hits"]:
         print(f"  -> 热词命中: {[f'P{i}:{w}' for i, _, w in r['buzzword_hits'][:20]]}")
     if r["signpost_hits"]:
@@ -1430,6 +1509,16 @@ def print_chinese_report(r: dict[str, Any]) -> None:
         print(f"  - 三连同构 [P{idx} | {h}] {sn}...")
     for ln_no, prev_txt in r["setext_traps"]:
         print(f"  - [Line {ln_no}] '---' 前缺少空行: {prev_txt}...")
+
+    if r["strawman_opener_hits"] or r["metronome_warn"]:
+        print("[Review-Only 人工复核提示 (不计硬分)]")
+        for idx, h, sn in r["strawman_opener_hits"][:5]:
+            print(f"  - 疑似无名氏稻草人起手 [P{idx} | {h}] {sn}...")
+        if r["metronome_warn"]:
+            print(
+                f"  - 句长分布偏均匀居中 (21-55字占 {sp['21_55_pct']}%, CV={r['sent_cv']})，"
+                "建议默读确认是否呈平铺感（技术文档/方法段/商业报告句长偏均匀属正常，切勿刻意拆伪参差短句）"
+            )
 
     print(f"\nComposite Risk Score (v{VERSION}): {r['score']} -> {r['verdict']}")
     print("(注：离线结构与语体审计，不代表商业 AI 检测器的神经网络预测分。)")
@@ -1475,6 +1564,8 @@ def build_compare_summary(before: dict[str, Any], after: dict[str, Any]) -> dict
             ("Low-Entropy Paras", _cnt(before, "low_entropy_paras"), _cnt(after, "low_entropy_paras")),
             ("Grand Open/Close", _cnt(before, "grand_hits"), _cnt(after, "grand_hits")),
             ("Elevation Tails (句尾升华)", _cnt(before, "elevation_hits"), _cnt(after, "elevation_hits")),
+            ("Wrap-up Closers (段尾小结)", _cnt(before, "wrapup_hits"), _cnt(after, "wrapup_hits")),
+            ("Quote Glosses (引文直译)", _cnt(before, "gloss_explainer_hits"), _cnt(after, "gloss_explainer_hits")),
             ("Buzzwords (AI热词)", _cnt(before, "buzzword_hits"), _cnt(after, "buzzword_hits")),
             ("Signposts (路标词)", _cnt(before, "signpost_hits"), _cnt(after, "signpost_hits")),
             ("Stacked '的'", _cnt(before, "de_stack_hits"), _cnt(after, "de_stack_hits")),

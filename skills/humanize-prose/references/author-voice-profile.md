@@ -29,7 +29,7 @@ Designed for clear, direct academic and technical writing—especially non-nativ
 - **No performative staccato stubs:** Do not chop normal explanations into artificial 4–7 word punchlines (`"X is out. Y is out too."`).
 - **No fronted `-ing` gerund opener chains** (`Maintaining...`, `Converting...`, `Reviewing...`, `Auditing...`; cap ≤3 per 3,000 words) and **no trailing `, -ing` significance glues**.
 - **No mid-paragraph Markdown bolding in academic prose:** Avoid bolding names or terms mid-sentence inside Abstracts or academic body paragraphs; reserve bold for bullet lead-ins (`- **RQ1:**`) and table/figure captions.
-- **No source-by-source bullet dumps, adjacent sentence isomorphism, synonym cycling, tidy paragraph-end wrap-ups, false contrasts (`not X, but Y`), decorative em dashes, or prose semicolons outside multi-author citations.**
+- **No source-by-source bullet dumps, adjacent sentence isomorphism, synonym cycling, tidy paragraph-end wrap-ups, false contrasts (`not X, but Y`), decorative em dashes, or prose semicolons outside multi-author citations** *(note: avoiding prose semicolons, strict `while/whereas/yet` contrast caps, and parenthetical limits are specific to this `plain` ESL/technical register—do NOT apply them as universal bans across formal journal, legal, humanities, or literary/editorial English)*.
 - **Zero fabricated citations:** Every cited work, DOI, arXiv ID, and URL must be real and verifiable.
 
 ---
@@ -38,8 +38,8 @@ Designed for clear, direct academic and technical writing—especially non-nativ
 
 Activate when the user explicitly requests peer-reviewed journal style, dissertation-level prose, or writes as a fluent/native academic author (`stylometry_audit.py --profile formal`).
 
-- Standard scholarly vocabulary and connectors (`hence`, `thereby`, `cohorts`, `attrition`, `generalisability`, `diverges`, `obtain`) are fully acceptable when precise and natural for the discipline.
-- **Structural de-AI rules STILL apply in full:** eliminate false contrasts (`not X, but Y`), synonym cycling, adjacent sentence isomorphism, stat-cannon dumps, trailing `, -ing` significance glues, glossy AI buzzword clusters (`delve`, `tapestry`, `pivotal`, `multifaceted`), fronted `-ing` chains, and paragraph-end moralizing wrap-ups.
+- Standard scholarly vocabulary, natural parentheticals, well-placed semicolons, and formal connectors (`hence`, `thereby`, `whereas`, `yet`, `cohorts`, `attrition`, `generalisability`, `diverges`, `obtain`) are fully acceptable when precise and natural for the discipline (including humanities, law, social sciences, and senior STEM journals).
+- **Structural de-AI rules STILL apply in full:** eliminate false contrasts (`not X, but Y` and formal disguises like `Far from being merely X, Y is in fact Z`), synonym cycling, adjacent sentence isomorphism, twin-template section openings, stat-cannon or citation-parade dumps, trailing `, -ing` significance glues, glossy AI buzzword clusters (`delve`, `tapestry`, `pivotal`, `multifaceted`), fronted `-ing` chains, and paragraph-end moralizing wrap-ups or all-harmony closings.
 
 ---
 

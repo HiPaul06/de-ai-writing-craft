@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.4.0-teal.svg" alt="Version 3.4.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.0-teal.svg" alt="Version 3.6.0" /></a>
 </p>
 
 A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT)** that tackles four recurring AI-writing problems at once: **high AI-tone / synthetic prose**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for plans without native Skills.
@@ -21,18 +21,18 @@ A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claud
 
 Most "humanizer" or "de-AI" prompts rely on broken shortcuts: mechanical synonym swapping (which wrecks technical terms and leaves sentence skeletons intact), fake burstiness (chopping smooth prose into robotic 5-word stubs), or full-paragraph LLM rewrites (which simply swap one synthetic token distribution for another).
 
-**Writing Craft v3.4** takes an empirically grounded, four-pillar approach:
+**Writing Craft v3.6** takes an empirically grounded, multi-genre neutral, four-pillar approach:
 
-1. **Structural De-AI Editing (EN & ZH) + Chinese Academic Parity:**
-   - **English:** Targets false contrasts (`not just X, but Y`), inflection-aware synonym cycling, adjacent sentence isomorphism, paragraph-end wrap-ups, trailing `, -ing` glues, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English** (keeping crisp scholarly verbs and exact domain nouns), with an optional `--profile formal` journal register.
-   - **Chinese:** Covers general de-AI plus **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)**—3-step causal slides (`通过…从而…进而…`), academic boilerplate shells, subject-locked sentence chains, GB/T 7714 literature roll-calls, low-entropy textbook paragraphs, and localized surgery to prevent full-rewrite rebound. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology) script.
+1. **Structural De-AI Editing (EN & ZH) + Multi-Genre Neutrality:**
+   - **English:** Targets false contrasts (`not just X, but Y` plus register-camouflaged formal variants like `Far from being merely X, ...`), inflection-aware synonym cycling, adjacent sentence isomorphism, twin-template section openings, paragraph-end moralizing wrap-ups & all-harmony closings, trailing `, -ing` glues, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English** (keeping crisp scholarly verbs and exact domain nouns), with `--profile formal` preserving natural journal/humanities/legal contrasts and parentheticals.
+   - **Chinese:** Covers general de-AI plus **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)**—3-step causal slides (`通过…从而…进而…`), academic boilerplate shells, subject-locked sentence chains, GB/T 7714 & footnote literature roll-calls, low-entropy textbook paragraphs, register-camouflaged AI frames, and localized surgery to prevent full-rewrite rebound. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology) script while strictly preventing any single sub-genre aesthetic (e.g., semi-classical humanities or combative polemics) from overriding other genres or hijacking separate-example prompts.
 2. **Anti-Defensive Writing (Strip Preemptive AI Disclaimers):**
    - Newer LLMs systematically inject apologies, negative disclaimers, and ungrounded claim retraction when asked to polish papers for peer review. Writing Craft enforces four pillars: **claim-forward writing** (preserving natural *Problem → Our Method → Results* Abstract flow), **positive scope delimitation**, **structural separation of limitations** (keeping honest limits inside `## Limitations`, with zero false positives from the offline script), and **bidirectional epistemic fidelity** (no overclaiming, and no silent weakening of verified results).
-3. **Reusable 8-Dimension Style DNA (No Celebrity Cosplay):**
-   - Feed 2–5 human-written samples (your own past essays or target-journal papers) to extract a portable **Style DNA** card for project-local instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`).
+3. **Reusable 8-Dimension Style DNA (No Celebrity Cosplay & Voice Transfer ≠ Structure Copy):**
+   - Feed 2–5 human-written samples (your own past essays or target-journal papers) to extract a portable **Style DNA** card for project-local instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) without cloning another topic's section template or polluting global rules.
    - Includes 4 de-caricatured voice presets strictly for non-academic essays and memos (`literary` / `report`)—never applied to academic papers.
-4. **Strict Fidelity, Citation-Scope Protection & 100% Offline Auditing:**
-   - Zero fabricated data, DOIs, URLs, or citations; explicit protection against breaking citation scope when splitting or merging sentences; zero evasion tricks (no hidden characters, fake typos, or spoofed metadata).
+4. **Live Source Verification, Citation-Style Firewall & 100% Offline Auditing:**
+   - Zero fabricated data, DOIs, URLs, or citations; enforces **live full-text verification** (no snippet-only guessing, HTTP 200 paywall/borrow-lock/0-byte/wrong-PDF checks, 3-tier authority hierarchy over wikis, edition/censorship checks, APA 7/APA 6/Chicago/GB/T 7714 anti-hybridization firewall, and clause-level attribution audits); zero evasion tricks.
    - Ships with `stylometry_audit.py` (Python standard library only, zero uploads), ignoring YAML frontmatter, nested code blocks, LaTeX math, blockquotes, footnotes, and figure/table captions, with `--out` snapshots and `--compare` before/after diffs.
 
 ---

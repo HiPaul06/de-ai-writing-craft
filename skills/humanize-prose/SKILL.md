@@ -13,7 +13,7 @@ description: >-
 license: MIT
 ---
 
-# Humanize Prose v3.4 (中英双语 · 去 AI 味、反防御性写作、中文学术专项与 Style DNA)
+# Humanize Prose v3.6 (中英双语 · 去 AI 味、反防御性写作、多文体隔离、中文学术专项与 Style DNA)
 
 Write and edit Chinese and English prose so it reads like a real human reasoning for a specific reader—grounded in empirical stylistics rather than folklore word blacklists, mechanical staccato rewriting, dumbing down academic register, or destructive sampler tricks.
 
@@ -31,19 +31,20 @@ Write and edit Chinese and English prose so it reads like a real human reasoning
    - **Never break citation scope when splitting or merging:** When splitting a cited sentence into two, keep attribution unambiguous on every borrowed clause; when merging two authors in one synthesis sentence, never let Author A's topic modifier falsely govern Author B's finding.
    - **Never distort compound technical terms or flatten crisp scholarly verbs:** Keep exact domain nouns (`hybrid runtimes` ≠ `hybrid caches`) and standard everyday scholarly verbs (`incur`, `degrade`, `port`, `evaluate`, `bound`)—strip pretentious GRE/C2 show-off words, not normal academic precision.
    - **Never run token-dropping samplers (`XTC`, high-entropy local rewriters)** on factual or citation-dense prose.
-6. **Never anchor on AI-written samples—and never do celebrity cosplay.** Only treat prose as an author voice anchor when the user confirms they wrote it themselves. When borrowing from strong writers or target journals, extract transferable **Style DNA** (`references/style-dna.md`) instead of caricaturing famous author names, and **never** apply literary presets to academic papers.
+6. **Never anchor on AI-written samples, never do celebrity cosplay, never confuse Voice Transfer with Structure Copy, and enforce Multi-Genre Neutrality (多文体隔离与题意优先).** Only treat prose as an author voice anchor when the user confirms they wrote it themselves. When borrowing from strong writers or target journals, extract transferable **Style DNA** (`references/style-dna.md`)—cognitive posture, assumed reader level, register baseline, evidence integration, and cadence—and **never** clone a sample's section template onto a different topic or fake voice by sprinkling surface tokens (whether classical particles like `亦/故/惟`, casual slang like `说白了/硬核`, or hollow jargon like `范式/语境`). **Never** apply literary presets to academic papers, **never** force one sub-genre's conventions (such as semi-classical humanities prose, zero parentheses/semicolons, or combative polemics) onto other Chinese or English genres, and **never** let rhetorical edge or forced A-vs-B comparison hijack a prompt that asks for neutral analysis or separate-example exposition.
 7. **Target empirically reliable structural tells—not debunked myths.**
    - **Priority 1 — Structural & Pattern Tells (Fix by default):**
-     - `not X, but Y` / `不是…而是` false contrasts;
-     - Chinese academic **3-step causal slides** (`通过……，从而……，进而……`) and **academic boilerplate shells** (`呈现出……态势`, `有机统一/深度融合`, `提供了有力支撑/理论依据`, `具有极其深远的意义`, `亟待进一步完善`);
+     - `not X, but Y` / `不是…而是` false contrasts—including **register-camouflaged variants** (`从未……而是……`, `绝不止于……实为……`) and cross-sentence anonymous strawman openings (`不少人谈起…往往以为…然而其实…`);
+     - Chinese academic **3-step causal slides** (`通过……，从而……，进而……`) and **academic boilerplate shells** (`呈现出……态势`, `有机统一/有机联系/深度融合`, `提供了有力支撑/理论依据`, `具有极其深远的意义`, `亟待进一步完善`);
      - Same-paragraph synonym cycling (refusing to repeat plain core nouns);
-     - Adjacent 2- and 3-sentence structural isomorphism & subject-locked Chinese SVO chains (terminology permanently bolted to sentence-initial subject position);
-     - Source-by-source bullet-dump / "literature roll-call" prose (`A 指出…；B 认为…；综上所述…`) instead of true thematic synthesis (avoid mere "syntactic shuffling" that hides a 1-2-3 list behind three varied openers);
-     - Paragraph-end moralizing wrap-up sentences (`Overall, these findings justify...`, `综上所述，未来可期`);
-     - Formulaic `First/Second/Third/Fourth/Fifth` or `首先/其次/再次/最后` chains and dense signpost stacks;
+     - Adjacent 2- and 3-sentence structural isomorphism, twin-template section openings (`[A]与X的关系，核心在于…` / `[B]与X的关系，体现为…`), and subject-locked Chinese SVO chains;
+     - Source-by-source bullet-dump / "literature roll-call" prose (`A 指出…；B 认为…；综上所述…`) instead of true thematic synthesis;
+     - Paragraph-end moralizing wrap-up sentences (`Overall, these findings justify...`, `综上所述，未来可期`, `这清楚说明……`, `XX的经历表明……`, or disguised classical wrap-ups like `凡此皆见……`) and **all-harmony paragraph closings** where every paragraph ends on an uplifting broadcast bow instead of letting concrete evidence or tension stand;
+     - Formulaic `First/Second/Third/Fourth/Fifth` or `首先/其次/再次/最后` chains and dense signpost stacks (including literary-disguised fillers like `更值细味的是`);
      - Cue-phrase colons announcing conclusions (`核心是：`, `一句话总结：`, `The takeaway:`);
      - Trailing `, -ing` significance glues and Chinese hype tails (`，充分说明了…`, `，注入了新的活力`);
-     - Stat-cannon paragraphs packing 12+ raw numbers/tuples into dense prose instead of tables.
+     - Stat-cannon paragraphs packing 12+ raw numbers/tuples into dense prose instead of tables, OR **high-ratio compression pendulum failures** (stuffing 25+ unexplained terms or 15+ single-sentence "footnote parades" into a short paper with zero analytical dwell-time, versus dumbing down academic quotes with patronizing `，意思是……` translations and oversimplified causality);
+     - **Citation-prose register mismatch & ornamental citations:** Never pair shallow explainer prose with dense archival/foreign footnotes whose arguments never appear in the body text.
    - **Priority 2 — Register & Cohesion Calibration (Fix when clustered):**
      - English "journal-editor over-polish": chaining fronted `-ing` gerund openers, 3+ consecutive detached uncited thesis-opener paragraphs, rare C2/GRE show-off words in `plain` ESL-friendly mode, overusing `while/whereas/yet` while rarely using plain `but`, 38+ word wall sentences, and mid-paragraph bolding inside academic prose;
      - Chinese translationese & cohesion traps: stacked `的` long modifiers, dense `、` lists, zero-jump over-cohesion, low-entropy boilerplate paragraphs lacking study-specific anchors, mixed quotation styles (`“”` vs `「」`), and half-width punctuation inside Chinese prose;

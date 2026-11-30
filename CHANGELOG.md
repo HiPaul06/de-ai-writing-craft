@@ -2,6 +2,23 @@
 
 All notable changes to `writing-craft` are documented here.
 
+## [3.6.0] - 2026-11-30
+### Fixed (Multi-Genre Neutrality & False-Positive Elimination)
+- **Eliminated single-genre over-bias from `humanize-prose`:** Restored cross-disciplinary balance in `references/style-dna.md` (Section 3 now separates universal academic mechanics from optional STEM/Empirical vs. Humanities discipline lenses) and updated `references/genre-playbooks.md` and `references/patterns-zh.md` so one regional or humanities aesthetic (e.g., Hong Kong semi-classical prose, zero parentheses/semicolons, or forced A-vs-B polemics) is never forced onto Mainland empirical papers, STEM reports, business memos, journalism, or separate-example essays.
+- **`stylometry_audit.py` v3.6.0 regex, parser & profile scoping fixes (EN + ZH parity):**
+  - **Chinese:** Tightened `ZH_WRAPUP_CLOSER_RE` so plain empirical causal conclusions (`这表明在 N=120 时延迟下降。`, `这些数据说明误差源于采样噪声。`) are **never** falsely penalized, while keeping moralizing/hype wrap-up closers (`这清楚说明……`, `XX的经历表明……`, `凡此皆见……`) detected; removed essay-specific vocabulary leakage. Scoped `ZH_GLOSS_EXPLAINER_RE` strictly to `--profile academic` and narrowed it to explicit `意思是` / `即在` so legitimate concept definitions (`即指……`, `换句话说……`, `也就是说……`) in popular science, policy explainers, business memos, and general writing are never falsely penalized. Added multi-genre guidance to the Review-Only `metronome_warn` notice.
+  - **English:** Fixed the symmetric false-positive bug in `WRAPUP_CLOSER_RE` so plain empirical reporting sentences (`These results show that batching cuts latency by 14%.`, `This evidence suggests drift after 40 minutes.`) are never falsely penalized while explicit wrap-ups and moralizing verbs remain caught. Added register-camouflaged English false contrasts (`Far from being merely X, ...`, `Rather than simply X, Y represents...`, `More than a mere X, Y embodies...`). Fixed `split_sentences_en` to handle trailing Markdown footnotes `[^1]` and IEEE `[1]` without merging sentences or stripping closing quotes/parentheses, updated `sent_skeleton_en` citation detection for `[^1]`/`[1]`, removed duplicate `"Testing"` in `FRONTED_ING_EXCLUDE`, and scoped `formal_contrast_warn` and `non_cite_parens` hard penalties strictly to `--profile plain` so formal humanities, legal, and editorial English are never over-penalized.
+
+### Added
+- **`humanize-prose` v3.6 bilingual discourse guardrails (`SKILL.md`, `patterns-en.md`, `patterns-zh.md`, `author-voice-profile.md`, `genre-playbooks.md`):** Added **Prompt-Focus Supremacy** (preventing polemic hijacking or forced A-vs-B showdowns on separate-example or neutral empirical prompts), **Register Camouflage** awareness (EN & ZH), **Twin-Template Section Openings**, **All-Harmony Paragraph Closings** check, and **Analytical Dwell-Time vs. Citation/Footnote Parade** guidance under high-ratio compression.
+- **`academic-originality` Live Source Verification & Citation Firewall (`SKILL.md` + `references/citation-integrity.md`):**
+  - Added 6-part **Live Source Verification Protocol**: No Snippet-Only Verification, 4 "Fake-Accessible" HTTP 200 Traps (login/paywall 200, Archive.org borrow-locks, 0-byte PDFs, wrong-file PDFs), 3-Tier Source Authority Hierarchy (preferring institutional repositories and open university/national library scans over wikis/content farms), Secondary-Quote Firewall, Edition/Censorship/Revision Discipline (e.g., *Siku Quanshu* alterations vs. earlier manuscripts and dual-edition transparency), and Evidence Checklist Standard.
+  - Added **Citation Style Anti-Hybridization Firewall** (clean separation of APA 7 vs APA 6 vs Chicago/Chinese humanities notes vs GB/T 7714) and **Clause-Level Attribution Scope Audit**.
+- **Tests:** Added multi-genre Chinese regression tests in `tests/test_stylometry_audit.py` verifying zero false positives on empirical causal clauses and general explainer definitions, Markdown footnote `[^1]` boundary handling, and academic wrap-up/gloss detection.
+
+## [3.5.0] - 2026-11-29
+- Added `Voice Transfer ≠ Structure Copy` and workspace-isolation guardrails in `references/style-dna.md`, compression pendulum & citation-prose register alignment guidance in `references/patterns-zh.md`, and Markdown footnote `[^1]` parsing fixes + Chinese paragraph-end wrap-up and strawman-opener checks in `stylometry_audit.py`.
+
 ## [3.4.0] - 2026-11-28
 ### Fixed
 - **Windows PowerShell compatibility:** Added `--out <file.json>` to `stylometry_audit.py` and automatic UTF-16 / UTF-8-SIG BOM sniffing when reading Markdown files and `--compare` snapshots (preventing PowerShell 5.1 `>` UTF-16LE crashes).

@@ -24,7 +24,7 @@ Mechanical synonym swapping is a trap: it leaves the original sentence skeleton 
 ## References (Load As Needed)
 
 - For concrete English & Chinese rewriting patterns (Verbatim → Patchwriting → Legitimate Paraphrase → Multi-Source Synthesis) and "do not distort" terminology rules: read `references/paraphrase-synthesis.md`.
-- For citation consistency auditing, Turnitin/CNKI match interpretation, self-plagiarism, and academic disclosure checks: read `references/citation-integrity.md`.
+- For citation consistency auditing, **live open-access source verification, authority hierarchy, edition/censorship checks, citation-style firewalls (APA 7 vs APA 6 vs Chicago/Chinese humanities vs GB/T 7714)**, Turnitin/CNKI match interpretation, self-plagiarism, and academic disclosure checks: read `references/citation-integrity.md`.
 
 When polishing final prose naturalness after originality restructuring, pair this skill with `humanize-prose`.
 
@@ -38,9 +38,9 @@ When reviewing a draft (or comparing a draft against user-provided sources/notes
 2. **Patchwriting / Structural Copying (拼凑改写 — 最高发的隐性雷区)**
    - Keeps the source's clause order, logical sequence, or example pair while merely swapping nouns/verbs/adjectives for synonyms.
    - Fix: strip down to atomic facts, reorganize around the *assignment's* analytical question, and integrate with other sources or the writer's own critique.
-3. **Unattributed Ideas & Orphan Citations (无出处论断与引用错配)**
+3. **Unattributed Ideas, Orphan Citations & Clause-Level Scope Drift (无出处论断、引用错配与分句漂移)**
    - Specific frameworks, statistics, models, or "many studies show / 研究表明" claims without naming the source.
-   - In-text citations missing from the reference list (or vice versa), mismatched years/authors, or secondary citations disguised as primary reading.
+   - In-text citations missing from the reference list (or vice versa), mismatched years/authors, hybrid citation styles (e.g., numbered bibliography footnotes masquerading as APA 7), secondary citations disguised as primary reading, or multi-clause sentences where a footnote supports only half the sentence while smuggling an uncited claim into the other clause.
 4. **Over-Quoting & Self-Plagiarism (过度引用与自我抄袭)**
    - Chaining long direct quotes instead of analysing them.
    - Reusing substantial passages from the writer's own earlier graded submissions or published work without permission or self-citation.
@@ -60,7 +60,9 @@ Never edit directly on top of a pasted source sentence word-by-word. Follow this
 
 ## Integrity Guardrails & Honest Boundaries
 
-- **Never fabricate citations, DOIs, authors, years, page numbers, or data.** If a claim lacks a verifiable source in the user's materials, flag it explicitly as `[需要核实出处 / citation needed]` rather than guessing a reference.
+- **Never fabricate citations, DOIs, authors, years, page numbers, or data—and never verify by search snippet alone.** When network access is available, open the actual full text, official PDF, or primary scan to confirm verbatim wording, year, edition, and page/chapter before citing; never rely on search summaries or unverified redirect links. If a claim lacks a verified source, flag it explicitly as `[需要核实出处 / citation needed]`.
+- **Test real open accessibility & prefer authoritative editions:** HTTP 200 does not guarantee readable full text—check for paywalls, login walls, Archive.org borrow-locks (`inlibrary`/`lending`/`access-restricted-item`), 0-byte/broken PDFs, and wrong-PDF files. Never cite wikis (Wikipedia, Wikisource, Baidu Baike) or content farms in formal bibliographies; upgrade primary/classical verification links to institutional repositories or open university/national library scans, and check historical/legal editions for censorship or revision differences (see `references/citation-integrity.md`).
+- **Keep citation styles pure (No Style Hybridization):** Follow one referencing standard cleanly—APA 7 uses in-text `(Author, Year)` (plus page numbers for direct quotes) with publisher city omitted; traditional Chinese humanities / Chicago Notes use numbered footnotes (full publication info on first citation, shortened thereafter) plus bibliography; GB/T 7714 / IEEE use `[1]` sequential reference lists. Only use full-citation APA footnotes if the instructor explicitly mandates that hybrid, and inform the user of the distinction.
 - **Never advise or assist with detector-evasion tricks** (e.g., hidden white characters, homoglyph substitution, deliberate grammar corruption, or blind translation-backtranslation laundering).
 - **Be transparent about database limits:** An AI review can audit structure, patchwriting, citation hygiene, and overlap against materials the user supplies, **but cannot query closed databases** (Turnitin student repositories, CNKI/Wanfang/VIP) and cannot guarantee a specific similarity percentage.
   - Recommend using official institutional draft-check channels when permitted.

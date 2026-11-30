@@ -146,6 +146,49 @@ class TestEnglishRegexFixes(unittest.TestCase):
         self.assertEqual(len(r["fronted_ing_hits"]), 3)
         self.assertGreaterEqual(len(r["fronted_ing_chains"]), 1)
 
+    def test_v36_english_parity_wrapups_footnotes_and_formal_neutrality(self) -> None:
+        # 1. Plain empirical closers must NOT trigger WRAPUP_CLOSER_RE; explicit/moralizing wrap-ups MUST trigger
+        emp_doc = (
+            "## Results\n\n"
+            "We benchmarked four edge boards under fixed thermal limits.[^1] "
+            "Batching reduced queue wait time across every workload.[2] "
+            "These results show that batching cuts latency by 14% on ARM CPUs.\n\n"
+            "Temperature logs ran for three hours without fan throttling. "
+            "The reviewer called it \"a steady baseline.\" "
+            "\"Another run confirmed it.\" This evidence suggests a clock drift after 40 minutes.\n"
+        )
+        r_emp = run_json(emp_doc, ["--lang", "en", "--profile", "plain"])
+        self.assertEqual(len(r_emp["wrapup_hits"]), 0, f"Plain empirical closer falsely flagged: {r_emp['wrapup_hits']}")
+        self.assertEqual(r_emp["sentences"], 7, f"Footnote/quote sentence split broken: {r_emp['sentences']}")
+        self.assertEqual(len(r_emp["wall_sents"]), 0, f"Merged sentences caused fake wall: {r_emp['wall_sents']}")
+
+        # 2. Register-camouflaged false contrasts and true moralizing wrap-ups ARE caught
+        camo_doc = (
+            "## Analysis\n\n"
+            "Far from being merely an archival footnote, this charter reshaped local tax collection. "
+            "Rather than simply cutting overhead, the protocol embodies a lasting architectural shift. "
+            "These findings underscore why caution is needed.\n"
+        )
+        r_camo = run_json(camo_doc, ["--lang", "en", "--profile", "formal"])
+        self.assertGreaterEqual(len(r_camo["false_contrast_hits"]), 2, f"Missed camouflaged false contrasts: {r_camo['false_contrast_hits']}")
+        self.assertEqual(len(r_camo["wrapup_hits"]), 1, f"Missed moralizing wrap-up: {r_camo['wrapup_hits']}")
+
+        # 3. Formal profile does NOT penalize legal/humanities whereas/yet contrast ratio or ordinary parentheticals
+        formal_doc = (
+            "## Legal Review\n\n"
+            "Whereas earlier courts favored broad immunity (see Chapter 2), later panels narrowed liability (a clear pivot), yet admiralty benches kept narrow carve-outs (in salvage claims).\n\n"
+            "While regional statutes allowed flexible filing (under Section 4), federal clerks enforced strict deadlines (with rare waivers), whereas appellate judges tolerated minor omissions (such as missing middle initials).\n\n"
+            "Councils debated charter scope (a recurring clash), yet crown lawyers rejected local petitions (especially on port tolls), while merchant guilds sought written guarantees (recorded in guild rolls).\n\n"
+            "Whereas northern charters taxed grain shipments (at flat rates), southern ports exempted coastal vessels (under older decrees), yet customs officers still audited cargo manifests (at every harbor).\n\n"
+            "While parliament revised maritime tariffs (twice in ten years), provincial assemblies delayed compliance (citing local shortages), whereas treasury auditors demanded quarterly ledgers (signed by two witnesses).\n\n"
+            "Whereas town magistrates oversaw local weights (using brass standards), royal inspectors checked grain silos (each autumn), yet harbor masters retained separate ledgers (stored in customs vaults).\n"
+        )
+        r_plain = run_json(formal_doc, ["--lang", "en", "--profile", "plain"])
+        r_formal = run_json(formal_doc, ["--lang", "en", "--profile", "formal"])
+        self.assertTrue(r_plain["contrast_balance"]["over_formal"])
+        self.assertGreater(r_plain["score"], r_formal["score"])
+        self.assertEqual(r_formal["score"], 0, f"Formal profile over-penalized formal contrast/parens: {r_formal}")
+
 
 class TestChineseRegexAndScoringFixes(unittest.TestCase):
     def test_monotonic_signpost_scoring(self) -> None:
@@ -184,6 +227,52 @@ class TestChineseRegexAndScoringFixes(unittest.TestCase):
         self.assertEqual(len(r_gen["causal_slide_hits"]), 0)
         self.assertEqual(len(r_gen["academic_shell_hits"]), 0)
         self.assertEqual(len(r_gen["lit_rollcall_hits"]), 0)
+
+    def test_v36_multi_genre_neutrality_and_footnote_parsing(self) -> None:
+        # 1. Empirical STEM / Mainland social science causal closers must NOT trigger ZH_WRAPUP_CLOSER_RE
+        empirical_doc = (
+            "## 实验分析\n\n"
+            "模型在四类终端上完成基准测试[^1]。我们在固定功耗下记录了中位延迟与显存峰值[^2]。"
+            "这表明在 N=120 时批处理能够降低通信开销。\n\n"
+            "对照组保持相同采样频率。传感器日志记录了连续三小时的温度漂移。"
+            "这些数据说明误差源于时钟同步偏移。\n"
+        )
+        r_emp = run_json(empirical_doc, ["--lang", "zh", "--profile", "academic"])
+        self.assertEqual(len(r_emp["wrapup_hits"]), 0, f"Plain empirical causal closer falsely flagged: {r_emp['wrapup_hits']}")
+        self.assertEqual(r_emp["sentences"], 6, f"Markdown footnote broke sentence split: {r_emp['sentences']}")
+
+        # 2. General / popular science / policy explainer glosses ('即指', '换句话说', '也就是说') must NOT be penalized
+        explainer_doc = (
+            "## 概念解读\n\n"
+            "报告中提到的「边缘推理」，即指在手机、车载终端或网关等本地设备直接完成模型运算，无需回传云端。\n\n"
+            "所谓「冷启动延迟」，换句话说就是服务休眠后首次响应的等待时间。业内常说的「双轨制」，也就是说两套规则在同一体系下并行运作。\n"
+        )
+        r_exp_gen = run_json(explainer_doc, ["--lang", "zh", "--profile", "general"])
+        self.assertEqual(len(r_exp_gen["gloss_explainer_hits"]), 0, f"General explainer falsely flagged: {r_exp_gen['gloss_explainer_hits']}")
+        self.assertEqual(r_exp_gen["score"], 0, f"Unexpected score on general explainer: {r_exp_gen}")
+
+        r_exp_acad = run_json(explainer_doc, ["--lang", "zh", "--profile", "academic"])
+        self.assertEqual(len(r_exp_acad["gloss_explainer_hits"]), 0, f"Legitimate concept glosses falsely flagged in academic: {r_exp_acad['gloss_explainer_hits']}")
+
+        # 3. Genuine moralizing wrap-ups & repeated patronizing '意思是' quote translations in academic prose ARE caught
+        ai_wrap_doc = (
+            "## 讨论\n\n"
+            "朝廷推行了语言改革[^1]，意思是官场不再使用旧语。随后又颁布礼制条文[^2]，意思是统一官员服饰。"
+            "这清楚说明单靠政令难以持久。\n\n"
+            "另一组史料记录了地方治理的调整。边疆部族保留了原有游牧习惯。他的经历充分表明坚持传统的重要性。\n"
+        )
+        r_ai = run_json(ai_wrap_doc, ["--lang", "zh", "--profile", "academic"])
+        self.assertEqual(len(r_ai["wrapup_hits"]), 2, f"Expected 2 moralizing wrap-ups, got: {r_ai['wrapup_hits']}")
+        self.assertEqual(len(r_ai["gloss_explainer_hits"]), 0)  # no closing quote before comma
+
+        ai_quote_gloss_doc = (
+            "## 文献分析\n\n"
+            "诏书要求「断诸北语」[^1]，意思是朝堂停说旧语。史书又称「因俗而治」[^2]，意思是分区管理。"
+            "凡此皆见，这项制度具有深远影响。\n"
+        )
+        r_qg = run_json(ai_quote_gloss_doc, ["--lang", "zh", "--profile", "academic"])
+        self.assertEqual(len(r_qg["gloss_explainer_hits"]), 2, f"Expected 2 academic quote glosses, got: {r_qg['gloss_explainer_hits']}")
+        self.assertEqual(len(r_qg["wrapup_hits"]), 1, f"Expected '凡此皆见…深远影响' wrap-up hit, got: {r_qg['wrapup_hits']}")
 
 
 class TestCompareOutAndEncoding(unittest.TestCase):

@@ -6,20 +6,23 @@ Removing AI templates clears away bad habits, but strong writing also needs an i
 > 1. **Never do celebrity cosplay.** Do not mimic living or famous writers by stuffing catchphrases, dated slang, or caricature tics. Extract transferable structural and cognitive mechanics instead.
 > 2. **Never apply literary presets to academic papers.** Academic papers must stay disciplined, evidence-bound, and domain-appropriate; for academic papers, extract Style DNA strictly from the author's own past prose or 2–3 exemplars from the target journal/venue.
 > 3. **Never anchor on AI drafts.** Confirm every author sample was written by a human before extracting Style DNA.
+> 4. **Voice Transfer ≠ Structure Copy (语体迁移 ≠ 照搬他题篇章骨架).** When a human sample covers a *different* task or genre (e.g., a single-text close reading vs. a separate-example exposition or empirical report), **never** copy the sample's section headings, paragraph allocation, or polemical template onto the new topic. Let the target prompt dictate macro-architecture; transfer only compatible mechanics such as cognitive clarity, register discipline, analytical dwell-time, and sentence cadence.
+> 5. **No Surface Token Mimicry & Match Assumed Reader Level (严禁表层撒粉与错配读者门槛).** Never simulate a voice by sprinkling surface tokens over an unchanged skeleton—whether archaic particles (`亦`/`故`/`惟`), forced slang (`说白了`/`硬核`), or hollow theory buzzwords (`范式`/`语境`). Lock both the **register baseline** and **assumed reader knowledge**: specialist academic papers should not inject patronizing lay translations (`，意思是……`) after straightforward quotes, whereas popular science, policy explainers, or lay reports legitimately gloss unfamiliar jargon or archaic terms (`即指……`/`换句话说……`).
+> 6. **Workspace Isolation & Multi-Genre Neutrality (工作区隔离与多文体中性):** Keep user-specific Style DNA cards strictly local to that project or conversation unless the user explicitly asks to persist them globally. Never treat one sub-genre's aesthetic (e.g., Hong Kong semi-classical humanities prose with zero parentheses/semicolons, or sharp polemical commentary) as the universal template for Mainland empirical papers, STEM methods, business memos, journalism, or casual essays.
 
 ---
 
-## 1. The 8-Dimension Style DNA Extractor (From 2–5 Real Samples)
+## 1. The 8-Dimension Style DNA Extractor (From 1–5 Real Samples)
 
-When the user supplies 2–5 genuinely human-written texts (their own previous essays/reports, or 2–3 high-quality target-journal articles), analyze them across eight concrete dimensions instead of vague adjectives:
+When the user supplies genuinely human-written texts (their own previous essays/reports, or 2–3 high-quality target-journal articles), analyze them across eight concrete dimensions instead of vague adjectives:
 
-1. **Opening & Entry Move:** How does a section start? (Concrete puzzle, empirical discrepancy, direct claim, brief scene, or immediate method scope—never grand era-framing.)
-2. **Sentence Architecture & Pacing:** Typical clause complexity, preferred subordination patterns, natural subject-position shifts, and where shorter sentences land for emphasis (without fake staccato).
-3. **Concrete-to-Abstract Ratio:** How fast does each paragraph move from concept to concrete numbers, artifacts, cases, or sensory details?
-4. **Lexical Register & Domain Anchoring:** Everyday plain verbs vs formal Latinate/classical vocabulary; technical term density; tolerance for idioms or metaphors.
-5. **Epistemic Stance & Voice:** Restraint vs assertiveness; first-person usage (`I / we / 本文 / 笔者` vs impersonal); how caveats and counterarguments are introduced.
-6. **Paragraph Progression & Breathing Room:** Uneven paragraph depth, topic-shift abruptness (natural leaps vs explicit signposting), and how paragraphs end (quiet fact/consequence vs explicit link).
-7. **Punctuation Habits:** Tolerance for parentheses, colons, semicolons, and em dashes (`—` / `——`); quotation style (`“”` vs `「」`).
+1. **Opening & Entry Move:** How does a section start? (Concrete puzzle, empirical discrepancy, direct claim, brief scene, or immediate method scope—never grand era-framing or anonymous strawmen like `不少人往往以为……`.)
+2. **Sentence Architecture & Pacing:** Typical clause complexity, preferred subordination patterns, natural subject-position shifts, and whether core analytical pushes unfold in longer progressive sentences rather than locking into a uniform middle-length metronome (avoiding fake staccato too).
+3. **Concrete-to-Abstract Ratio & Analytical Dwell-Time:** How fast does each paragraph move from concept to concrete numbers, artifacts, textual details, or cases—and how long does the author stay inside one example to dissect it rather than listing ten examples in passing?
+4. **Lexical Register, Assumed Reader & Domain Anchoring:** Everyday plain verbs vs poised formal/semi-classical vocabulary; technical term density; whether quotations are analyzed directly (assuming a knowledgeable reader) vs glossed for lay audiences.
+5. **Epistemic Stance & Source Engagement:** Restraint vs assertiveness; first-person usage (`I / we / 本文 / 笔者` vs impersonal); **how the author handles evidence and competing views** (in neutral empirical work, precise boundary conditions and balanced weighing; in polemical or evaluative essays, direct dissection of rival assumptions). Match the stance required by the target task—do not inject artificial combativeness into neutral empirical papers, and do not flatten an explicitly evaluative argument into timid symmetry.
+6. **Paragraph Progression & Breathing Room:** Uneven paragraph depth, topic-shift abruptness (natural leaps vs explicit signposting), and how paragraphs end (quiet fact/consequence or sharp analytical verdict—not repetitive moralizing takeaways).
+7. **Punctuation & Citation-Integration Habits:** Tolerance for parentheses, colons, semicolons, and em dashes (`—` / `——`); quotation style (`“”` vs `「」`); how scholars are woven into prose (named and engaged inline vs parenthetical/footnote-only).
 8. **Explicit Taboos:** Words, framing patterns, or formatting habits the author noticeably avoids.
 
 ### Reusable Style DNA Output Format (Save to Project-Local Instructions)
@@ -52,9 +55,16 @@ Use **only** when the user asks for a distinct voice on essays, commentary, book
 
 ---
 
-## 3. Academic Paper Style DNA (Safe Target-Journal Alignment)
+## 3. Academic Paper Style DNA (Cross-Disciplinary Target-Venue Alignment)
 
-When revising or drafting a Chinese or English academic paper (`academic`), **never** apply literary presets above. Instead, if the user wants stronger scholarly naturalness:
-1. Ask for 2–3 paragraphs they wrote themselves, or 1–2 published papers from their target venue (e.g., IEEE, ACL, Nature, or a target Chinese CSSCI/CSCD journal).
-2. Extract **only scholarly structural habits**: how the venue handles Literature Review synthesis, how it balances topic-fronting vs standard SVO sentences, how tightly it pairs claims with evidence, and how it separates dense tables from reasoning prose.
-3. Preserve 100% factual fidelity, terminology accuracy, and institutional referencing rules.
+When revising or drafting a Chinese or English academic paper (`academic`), **never** apply literary presets above, and **never** force one discipline's sub-style onto another. Instead, if the user wants stronger scholarly naturalness:
+1. Ask for 1–3 human-written essays or paragraphs from the author, or 1–2 published papers from their target venue (e.g., IEEE, ACL, Nature, CSSCI/CSCD journals, or Hong Kong/Taiwan humanities journals).
+2. Extract **universal academic mechanics** first (applicable across STEM, social sciences, and humanities):
+   - **Literature & source synthesis:** How the venue groups prior work around mechanisms, tensions, or gaps—engaging cited premises substantively rather than hanging silent "ornamental citations" on generic truisms.
+   - **Analytical dwell-time over rapid lists:** Spending enough space inside core experiments, datasets, or textual examples to unpack causality rather than skimming 15 items at one sentence each.
+   - **Sentence architecture & table/prose split:** Natural subject-position rotation, clean separation of dense metrics into tables, and avoiding both robotic uniform cadence and chopped staccato.
+   - **Assumed-reader calibration:** Matching domain terminology and explanation depth to peers or instructors—never dumbing down scholarly prose into casual chat or patronizing glosses.
+3. Apply **discipline-specific lenses ONLY when they match the paper's actual field & prompt**:
+   - **STEM / Engineering / Empirical Social Science (incl. Mainland CSSCI/CSCD):** Direct condition-bound claims (`在 X 条件下`), objective multi-factor weighing (`一方面…另一方面…` is completely legitimate when weighing real empirical factors), plain modern vernacular Chinese with standard parentheses/colons/semicolons where clear, and crisp data-anchored paragraphs.
+   - **Humanities / Literary & Historical Analysis (incl. HK/TW semi-literary register when requested):** Direct textual/archival engagement preserving sharp primary quotations, deeper dwell-time on key passages, and calibrated argumentative edge **when the prompt calls for critique or debate** (without forcing rival straw-theories onto straightforward expository prompts).
+4. Preserve 100% factual fidelity, terminology accuracy, and institutional referencing rules.
