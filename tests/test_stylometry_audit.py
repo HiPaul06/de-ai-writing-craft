@@ -566,5 +566,98 @@ class TestV38HumanPreservationWeakVerbsAndDogfood(unittest.TestCase):
         self.assertLessEqual(r_tw["score"], 6, f"README.zh-TW.md failed dogfooding self-scan: {r_tw}")
 
 
+class TestV381BilingualParityCrossValidation(unittest.TestCase):
+    def test_en_narrative_profile_dialogue_protection_and_firewall(self) -> None:
+        clean_en_dialogue = (
+            '"Where is it?" she asked.\n\n'
+            '"Second drawer."\n\n'
+            '"Grab it now."\n\n'
+            '"Fine."\n'
+        )
+        r_clean = run_json(clean_en_dialogue, ["--lang", "en", "--profile", "narrative"])
+        self.assertEqual(r_clean["score"], 0, f"Clean EN dialogue falsely penalized: {r_clean}")
+        self.assertEqual(len(r_clean["staccato_hits"]), 0)
+        self.assertEqual(r_clean["dialogue_para_count"], 4)
+
+        sloppy_en_fiction = (
+            "Maya didn't immediately reply; instead, she let out a breath she didn't know she had been holding. "
+            "Her eyes widened and her jaw clenched as she swallowed hard.\n\n"
+            "Her first instinct wasn't to run. She couldn't shake the feeling that something was off, "
+            "and a wave of dread washed over her as she realized that she had left the ledger open.\n\n"
+            "He stopped.\n\n"
+            "The hall was dark.\n\n"
+            "No one answered.\n\n"
+            "The door stayed shut.\n"
+        )
+        r_narr = run_json(sloppy_en_fiction, ["--lang", "en", "--profile", "narrative"])
+        self.assertGreaterEqual(len(r_narr["narrative_contrast_hits"]), 2)
+        self.assertGreaterEqual(len(r_narr["micro_action_hits"]), 4)
+        self.assertGreaterEqual(len(r_narr["mental_restate_hits"]), 3)
+        self.assertGreaterEqual(r_narr["longest_narration_short_run"], 4)
+        self.assertGreater(r_narr["score"], 12)
+
+        # Reverse firewall: plain academic profile must NOT fire EN narrative detectors
+        r_plain = run_json(sloppy_en_fiction, ["--lang", "en", "--profile", "plain"])
+        self.assertEqual(len(r_plain["narrative_contrast_hits"]), 0)
+        self.assertEqual(len(r_plain["micro_action_hits"]), 0)
+        self.assertEqual(len(r_plain["mental_restate_hits"]), 0)
+
+    def test_en_human_essay_with_contractions_and_trailing_noun_clean(self) -> None:
+        human_en = (
+            "## Late Night Fix\n\n"
+            "I don't usually debug parsers at midnight, but we've seen the same bug twice this week. "
+            "It's mostly boring edge cases like empty brackets, trailing whitespace, and mixed line endings.\n\n"
+            "Once we added three small unit tests, the build stayed green for the rest of the sprint.\n"
+        )
+        r = run_json(human_en, ["--lang", "en", "--profile", "plain"])
+        self.assertEqual(r["score"], 0, f"Clean human EN essay falsely penalized: {r}")
+        self.assertEqual(len(r["ing_tail_hits"]), 0, f"', trailing' noun falsely flagged: {r['ing_tail_hits']}")
+
+    def test_en_and_zh_weak_verbs_and_unattributed_claims_symmetry(self) -> None:
+        en_doc = (
+            "## Review\n\n"
+            "We perform an analysis of queue logs in order to make a decision on timeouts, "
+            "due to the fact that retries spiked. Many studies show that small caches drift quickly.\n\n"
+            "Previous studies suggest similar drift on mobile boards (Smith, 2024).\n"
+        )
+        r_plain = run_json(en_doc, ["--lang", "en", "--profile", "plain"])
+        self.assertGreaterEqual(len(r_plain["weak_verb_hits"]), 4)
+        self.assertGreaterEqual(r_plain["score"], 6)
+        self.assertEqual(len(r_plain["unattributed_claim_hits"]), 1)  # cited sentence NOT flagged
+
+        r_formal = run_json(en_doc, ["--lang", "en", "--profile", "formal"])
+        self.assertGreaterEqual(len(r_formal["weak_verb_hits"]), 4)
+        self.assertEqual(r_formal["score"], 0, f"Formal EN should keep weak verbs 0-penalty: {r_formal}")
+        self.assertEqual(len(r_formal["unattributed_claim_hits"]), 1)
+
+        zh_doc = (
+            "## 综述\n\n"
+            "研究表明小样本下延迟波动较大。另有研究指出该方法在弱网下更稳健[1]。\n"
+        )
+        r_zh = run_json(zh_doc, ["--lang", "zh", "--profile", "academic"])
+        self.assertEqual(len(r_zh["unattributed_claim_hits"]), 1)  # only uncited sentence flagged
+        self.assertEqual(r_zh["score"], 0)  # strictly 0-penalty Review-Only
+
+    def test_zh_synonym_cycling_mid_prose_bold_and_stat_cannon_parity(self) -> None:
+        zh_acad = (
+            "## 实验结果\n\n"
+            "该公司在季度报告中说明了研发投入，这家企业同步调整了供应链，该机构也公开了测试方案。"
+            "团队在正文里直接嵌入了 **核心指标** 强调。\n\n"
+            "测试覆盖12台机型，平均延迟18.4ms，P95为24.1ms，P99达31.2ms，峰值内存2.4GB，均值1.8GB，"
+            "带宽420MB，帧率60FPS，功耗4.2W，温度41.5度，丢包率0.3%，重试次数5次，吞吐量840次，对比基准差值14.6%。\n"
+        )
+        r_acad = run_json(zh_acad, ["--lang", "zh", "--profile", "academic"])
+        self.assertGreaterEqual(len(r_acad["syn_cycle_hits"]), 1)
+        self.assertEqual(len(r_acad["mid_prose_bolds"]), 1)
+        self.assertEqual(len(r_acad["stat_cannon_hits"]), 1)
+        self.assertGreaterEqual(r_acad["score"], 6)
+
+        # General profile keeps synonym cycling, skips academic-only mid-prose bold & stat-cannon penalties
+        r_gen = run_json(zh_acad, ["--lang", "zh", "--profile", "general"])
+        self.assertGreaterEqual(len(r_gen["syn_cycle_hits"]), 1)
+        self.assertEqual(len(r_gen["mid_prose_bolds"]), 0)
+        self.assertEqual(len(r_gen["stat_cannon_hits"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,19 @@
 
 All notable changes to `writing-craft` are documented here.
 
+## [3.8.1] - 2026-12-06
+### Added (EN ↔ ZH Bidirectional Cross-Validation Parity)
+- **ZH → EN Parity in `stylometry_audit.py` & Docs:**
+  - Added full English **`--profile narrative`** mode: exempts `"..."` dialogue exchanges from short-sentence staccato false positives, skips academic-only checks (`plain` C2 vocabulary, mid-prose bolds, uncited thesis chains, stat-cannons, formal contrast ratio), detects high-signal English narrative AI templates (`didn't immediately ...; instead`, `first instinct wasn't`, `let out a breath ... didn't know`, `eyes widened`, `jaw clenched`, `swallowed hard`, `knuckles turned white`, `couldn't shake the feeling`, `a wave of ... washed over`, `he/she realized that`), and reports consecutive short non-dialogue paragraphs (`<=12w`).
+  - Added profile-isolated English **weak-verb / nominalization shell** detection (`perform/conduct an analysis/evaluation of`, `make a decision`, `due to the fact that`, `in order to` — penalized when clustered `>=2` in `plain`/`narrative`; 0-penalty Review-Only in `formal`).
+  - Added English human-draft handwriting rules in `patterns-en.md` and `author-voice-profile.md` (preserving natural contractions `don't/it's/we've` in essays/blogs/dialogue while keeping formal academic papers standard) plus authentic English before/after examples in `references/narrative-dialogue.md`.
+- **EN → ZH Parity in `stylometry_audit.py`:**
+  - Added **Chinese same-paragraph synonym cycling** detection (`ZH_SYN_GROUPS`, triggering when `>=3` distinct synonyms from one concept group appear in a single paragraph), **Chinese academic mid-prose bold** detection, and **Chinese academic stat-cannon paragraph** detection (`>=12` dense numeric tokens).
+- **Bidirectional Review-Only Unattributed-Claim Locator & Bugfix:**
+  - Added 0-penalty Review-Only locators in both English (`many studies show / experts argue` without citations) and Chinese (`研究表明 / 专家认为` without citations) reminding editors to verify sources without stripping attributions into naked facts.
+  - Removed `, trailing` from `STRICT_ING_TAIL_RE` so technical noun lists (`trailing whitespace`, `trailing zeros`) are never falsely flagged as participial tails.
+- **Cross-Validation Regression Suite:** Added `TestV381BilingualParityCrossValidation` in `tests/test_stylometry_audit.py` covering symmetric EN/ZH narrative firewalls, human-essay zero-false-positive checks, weak-verb isolation, unattributed-claim Review-Only checks, and Chinese synonym/bold/stat-cannon parity.
+
 ## [3.8.0] - 2026-12-06
 ### Added (Editing Contract, Human-Draft Preservation, Macro Narrative, Interactive Revision Mode & Anti-Bloat Discipline)
 - **Lean, Deduplicated `SKILL.md` v3.8 + Engineering Editing Contract:**

@@ -30,6 +30,7 @@ Designed for clear, direct academic and technical writing—especially non-nativ
 - **No fronted `-ing` gerund opener chains** (`Maintaining...`, `Converting...`, `Reviewing...`, `Auditing...`; cap ≤3 per 3,000 words) and **no trailing `, -ing` significance glues**.
 - **No mid-paragraph Markdown bolding in academic prose:** Avoid bolding names or terms mid-sentence inside Abstracts or academic body paragraphs; reserve bold for bullet lead-ins (`- **RQ1:**`) and table/figure captions.
 - **No source-by-source bullet dumps, adjacent sentence isomorphism, synonym cycling, tidy paragraph-end wrap-ups, false contrasts (`not X, but Y`), decorative em dashes, or prose semicolons outside multi-author citations** *(note: avoiding prose semicolons, strict `while/whereas/yet` contrast caps, and parenthetical limits are specific to this `plain` ESL/technical register—do NOT apply them as universal bans across formal journal, legal, humanities, or literary/editorial English)*.
+- **Contractions & human-draft register boundary:** In formal academic papers (`academic`), keep standard uncontracted verb forms unless the author's target venue uses them; in personal essays, engineering blogs, columns, and dialogue (`literary` / `narrative`), preserve natural human contractions (`don't`, `it's`, `we've`) as authentic voice rather than mechanically expanding them into stiff prose.
 - **Zero fabricated citations:** Every cited work, DOI, arXiv ID, and URL must be real and verifiable.
 
 ---

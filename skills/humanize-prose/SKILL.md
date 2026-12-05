@@ -77,7 +77,7 @@ Identify language, task track, and genre (`academic`, `report`, `literary`, `nar
 Here `<skill-dir>` refers to the directory containing this `SKILL.md` (`python3` on macOS/Linux, `python` on Windows). Convert `.docx` via `pandoc draft.docx -t markdown -o draft.md`; raw `.tex` macros are not natively stripped. Supports UTF-8, UTF-16/32 BOM, GB18030 `.txt`, auto single-newline `.txt` paragraphs, and multi-file/directory batch scanning.
 
 1. **Run offline scan first (optional — when local file(s) and Python/shell execution are available; otherwise skip directly to Step 2):**
-   - English: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang en --profile plain --out before.json` (or `--profile formal`)
+   - English: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang en --profile plain --out before.json` (or `--profile formal` / `--profile narrative`)
    - Chinese Academic / General: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang zh --profile academic --out before.json` (or `--profile general`)
    - Chinese Narrative / Fiction / Dialogue: `python <skill-dir>/scripts/stylometry_audit.py <chapter.txt> --lang zh --profile narrative --out before.json`
    - Prefer `--out before.json` over shell redirection `>` so Windows PowerShell never writes UTF-16 BOM files.

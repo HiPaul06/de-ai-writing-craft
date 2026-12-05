@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.8.0-teal.svg" alt="Version 3.8.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.8.1-teal.svg" alt="Version 3.8.1" /></a>
 </p>
 
 A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps** (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT). It separates four isolated genres (`academic`, `report`, `literary`, `narrative`) to remove synthetic AI tone, defensive hedging, academic boilerplate, narrative/dialogue templates, and patchwriting risk. The bundle includes a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for chat plans without native Skills.
@@ -107,7 +107,7 @@ All three major chat apps now support the open **`SKILL.md` Agent Skills** stand
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity plugin manifest (v3.8.0)
+├── plugin.json                                     # Antigravity plugin manifest (v3.8.1)
 ├── CHANGELOG.md                                    # Release history
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # English, Simplified & Traditional Chinese docs
 ├── assets/logo.svg                                 # Plugin icon
@@ -148,8 +148,9 @@ de-ai-writing-craft/
 # 1. Auto-detect EN/ZH (EN defaults to 'plain' ESL-friendly academic; ZH defaults to 'academic')
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. Switch register profiles (formal English / general Chinese / Chinese fiction & dialogue)
+# 2. Switch register profiles (formal English / English or Chinese fiction & dialogue / general Chinese)
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/story.md --lang en --profile narrative
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapter.txt --lang zh --profile narrative
 

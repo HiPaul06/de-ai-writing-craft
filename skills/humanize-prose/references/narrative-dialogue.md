@@ -51,8 +51,10 @@ Empirical narrative studies (e.g., StoryScope, `arXiv:2604.03136`; QUDsim) show 
 ### 4. Functional Details vs. Stock "Atmosphere Tics" (功能性细节 vs 摆拍微动作)
 - **Symptom:** Hanging reflexive physical stamps on every exchange (`抿了抿嘴`、`指尖微微蜷起`、`喉结动了动`、`瞳孔骤然一缩`、`呼吸一滞`、`缓缓移开视线`、`嘴角勾起一抹冷笑`), or stacking lighting + internal sensation + micro-gesture (`昏黄的灯影` + `胸口发紧` + `手指发白`) to signal one simple emotion.
 - **Fix:** Keep details that alter a decision, expose an unstated habit, control pacing, or ground the physical space. Ordinary lived-in details do **not** all need to be Chekhov's guns—and when cutting a decorative micro-action, simply delete it instead of swapping in another twitch.
-- *Before:* `“备用电池放哪儿了？”她抿了抿嘴，指尖轻轻蜷起，目光落在窗外昏黄的灯影里。/ “工具箱第二层。”他喉结滚动了一下，缓缓移开视线。`
-- *After:* `“备用电池放哪儿了？”她问。/ “工具箱第二层。”` *(Keep a single evasion beat ONLY if the character is actually hiding something established by the plot.)*
+- *Before (ZH):* `“备用电池放哪儿了？”她抿了抿嘴，指尖轻轻蜷起，目光落在窗外昏黄的灯影里。/ “工具箱第二层。”他喉结滚动了一下，缓缓移开视线。`
+- *After (ZH):* `“备用电池放哪儿了？”她问。/ “工具箱第二层。”` *(Keep a single evasion beat ONLY if the character is actually hiding something established by the plot.)*
+- *Before (EN):* `"Where did you put the spare key?" she asked, letting out a breath she didn't know she'd been holding as her knuckles turned white. / "Second drawer," he replied, his jaw clenching as a faint smile tugged at the corner of his mouth.`
+- *After (EN):* `"Where did you put the spare key?" she asked. / "Second drawer," he said without looking up from the ledger.`
 
 ### 5. Decision Friction vs. SOP-Bot Characters (真实决策摩擦，拒绝工具人流程表)
 - **Symptom:** Right after a shock or crisis, a character methodically runs a spotless 5-step protocol (*check injuries → inventory gear → analyze system rules → list 3 options → select optimal plan*) with zero hesitation, bias, or interruption.
@@ -81,8 +83,10 @@ Empirical narrative studies (e.g., StoryScope, `arXiv:2604.03136`; QUDsim) show 
 ### 2. Pressure-Driven Turns vs. FAQ / Manual Exposition (回应压力，拒绝客服科普腔)
 - Every spoken turn should react to the immediate pressure, offer, threat, or physical change in the prior beat—by answering, pushing back, raising a condition, deflecting, dodging, interrupting, or acting.
 - Cut **"As you know, Bob" exposition** where characters recite world rules or job specs they both already know solely to educate the reader. In multi-character scenes, let only characters with a real stake in the active dispute speak—never give every teammate a mandatory roll-call line.
-- *Before:* `“今晚八点前能交稿吗？”编辑问。 / “稿件质量往往取决于充足的校对周期与稳定的状态。”作者回答。`
-- *After:* `“今晚八点前能交稿吗？”编辑问。 / 作者把刚标红的两页推过去。“第三章的采访录音你还没发我，发过来我熬夜赶。”`
+- *Before (ZH):* `“今晚八点前能交稿吗？”编辑问。 / “稿件质量往往取决于充足的校对周期与稳定的状态。”作者回答。`
+- *After (ZH):* `“今晚八点前能交稿吗？”编辑问。 / 作者把刚标红的两页推过去。“第三章的采访录音你还没发我，发过来我熬夜赶。”`
+- *Before (EN):* `"Can we ship the fix before noon?" Maya asked. / "Reliable software delivery generally requires thorough regression testing and careful risk mitigation," Evan replied.`
+- *After (EN):* `"Can we ship the fix before noon?" Maya asked. / Evan turned his monitor toward her. "Not unless you sign off on skipping the billing migration check."`
 
 ### 3. Emotion Through Choices & Phrasing, Not Tag-Swapping (情绪进措辞与选择)
 - Show reluctance, guilt, anger, or leverage through **what the character protects, concedes, asks first, or leaves unsaid** (e.g., someone afraid of blame asks who signs off; someone guilty admits half the mistake)—not by keeping bland textbook lines and swapping `怒道` / `冷笑道` / `沉声道`.
@@ -102,9 +106,13 @@ Empirical narrative studies (e.g., StoryScope, `arXiv:2604.03136`; QUDsim) show 
 
 ---
 
-## Part 3: Narrative Audit Cues (配合 `--profile narrative` 离线复查)
+## Part 3: Bilingual Narrative Audit Cues (配合 `--profile narrative` 中英双语离线复查)
 
-When auditing Chinese fiction or narrative drafts locally with `stylometry_audit.py --lang zh --profile narrative`:
-- **Scored high-signal narrative tells:** negative-beat templates (`没有立刻…而是`, `第一反应不是`), clustered stock micro-action clichés (`喉结滚动` / `指尖蜷起` / `抿了抿嘴` / `瞳孔一缩` / `呼吸一滞` / `昏黄灯影`), and clustered overt omniscient mental-restate tags (`他知道/明白/意识到`).
-- **Review-Only diagnostic locators (0 hard score penalty — never rewrite mechanically for numbers!):** consecutive short **non-dialogue** paragraph runs (`<=20字`), short-paragraph ratios, repeated 4-character paragraph leads (`>=3` times), repeated short sentences (`>=3` times), and dense filler cues (`突然/忽然`, `于是/因此/随后`, `至少`). Dialogue exchanges are intentionally excluded from short-sentence staccato penalties.
+When auditing Chinese or English fiction/narrative drafts locally with `stylometry_audit.py --profile narrative` (`--lang zh` or `--lang en`):
+- **Chinese (`--lang zh --profile narrative`):**
+  - *Scored high-signal tells:* negative-beat templates (`没有立刻…而是`, `第一反应不是`), clustered stock micro-action clichés (`喉结滚动` / `指尖蜷起` / `抿了抿嘴` / `瞳孔一缩` / `呼吸一滞` / `昏黄灯影`), and clustered overt omniscient mental-restate tags (`他知道/明白/意识到`).
+  - *Review-Only locators (0 hard penalty):* consecutive short **non-dialogue** narration runs (`<=20字`), short-paragraph ratios, repeated 4-character paragraph leads (`>=3`), repeated short sentences (`>=3`), and dense filler cues (`突然/忽然`, `于是/因此/随后`, `至少`).
+- **English (`--lang en --profile narrative`):**
+  - *Scored high-signal tells:* negative-beat narration templates (`didn't immediately ...; instead`, `first instinct wasn't`), clustered stock micro-action clichés (`let out a breath ... didn't know`, `eyes widened`, `jaw clenched`, `swallowed hard`, `knuckles turned white`, `smile tugged at`, `air felt thick/heavy`), and clustered omniscient mental-restate tags (`couldn't shake the feeling`, `a wave of ... washed over`, `he/she realized that`).
+  - *Protection & Review-Only locators (0 hard penalty):* skips academic-only rules (`plain` C2 vocabulary, mid-prose bolding, uncited thesis chains, formal contrast caps, non-citation parentheticals), **exempts `"..."` dialogue turns from short-sentence staccato penalties**, and reports consecutive short non-dialogue narration runs (`<=12w`).
 - Always compare before/after on the **same text range and layout**, and validate against the author's own best frozen paragraphs rather than chasing a generic numerical target.

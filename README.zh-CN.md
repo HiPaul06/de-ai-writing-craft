@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.8.0-teal.svg" alt="Version 3.8.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.8.1-teal.svg" alt="Version 3.8.1" /></a>
 </p>
 
 一套面向 **AI Agents**（Antigravity / Claude Code / Codex / Cursor / Gemini CLI）以及原生支持 **`SKILL.md` 的桌面与网页应用**（Claude、Gemini、ChatGPT）的中英双语自然写作套件。全套采用**四文体严格隔离架构**（学术 / 报告 / 文学随笔 / 叙事小说与对白），覆盖反防御性写作（去叠甲）、中英学术去 AI 腔、叙事对白去模板、Style DNA 抽取与学术原创性审计。仓库内置 **100% 离线双语 Python 审计脚本**（支持 GB18030、单换行 `.txt` 与目录批量扫描），并提供无原生 Skills 时的兜底通用提示词。
@@ -105,7 +105,7 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity 插件清单 (v3.8.0)
+├── plugin.json                                     # Antigravity 插件清单 (v3.8.1)
 ├── CHANGELOG.md                                    # 版本更新日志
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／简体中文／繁体中文说明
 ├── assets/logo.svg                                 # 插件图标
@@ -146,9 +146,10 @@ de-ai-writing-craft/
 # 1. 自动识别中英文（英文默认 plain 平实学术档，中文默认 academic 学术专项档）
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. 切换档位（中文通用 / 中文叙事小说与对白 / 英文正式期刊）
+# 2. 切换档位（中文通用 / 中英文叙事小说与对白 / 英文正式期刊）
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapter.txt --lang zh --profile narrative
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/story.md --lang en --profile narrative
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
 
 # 3. 仅审计指定章节区间，或对整个章节目录做批量扫描

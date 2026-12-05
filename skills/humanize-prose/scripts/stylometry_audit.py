@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.8).
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.8.1).
 Python standard library only. Zero network calls. Zero external uploads.
 
 Usage:
@@ -27,7 +27,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-VERSION = "3.8.0"
+VERSION = "3.8.1"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -109,13 +109,52 @@ EN_LIMITATION_BLEED_RE = re.compile(
 )
 
 STRICT_ING_TAIL_RE = re.compile(
-    r",\s+(reaching|finding|showing|confirming|supporting|reflecting|matching|edging|trailing|scoring|"
+    r",\s+(reaching|finding|showing|confirming|supporting|reflecting|matching|edging|scoring|"
     r"averaging|holding|sustaining|narrowing|conflicting|limiting|leaving|creating|triggering|resulting|"
     r"causing|forcing|enabling|allowing|providing|offering|placing|locking|pairing|combining|separating|"
     r"distinguishing|citing|noting|warning|suggesting|indicating|demonstrating|highlighting|underscoring|"
     r"ensuring|maintaining|achieving|yielding|producing|generating|improving|reducing|increasing|raising|"
     r"lowering|pushing|dragging|dropping|taking|giving|making|adding|turning)\b"
 )
+
+# English weak-verb / nominalization shells (penalized when clustered in plain/narrative; Review-Only in formal)
+EN_WEAK_VERB_SHELL_RE = re.compile(
+    r"\b(?:perform(?:s|ed|ing)?|conduct(?:s|ed|ing)?)\s+an?\s+"
+    r"(?:analysis|evaluation|assessment|review|investigation|examination)\s+of\b|"
+    r"\b(?:make(?:s)?|made)\s+a\s+(?:decision|determination|modification|adjustment)\b|"
+    r"\bdue\s+to\s+the\s+fact\s+that\b|\bin\s+order\s+to\b",
+    re.I,
+)
+
+# English narrative & dialogue diagnostics (strictly scoped to --profile narrative; zero academic leakage)
+EN_NARRATIVE_CONTRAST_RE = re.compile(
+    r"\b(?:did\s+not|didn't)\s+(?:immediately|rush\s+to)\b[^.?!]{0,60}[,;]\s*instead\b|"
+    r"\bfirst\s+(?:instinct|reaction)\s+(?:was\s+not|wasn't)\b",
+    re.I,
+)
+
+EN_MICRO_ACTION_RE = re.compile(
+    r"\blet\s+out\s+a\s+breath\s+(?:he|she|they)\s+(?:didn't|did\s+not)\s+know\b|"
+    r"\beyes?\s+widened\b|\bjaw\s+clenched\b|\bswallowed\s+hard\b|"
+    r"\bknuckles?\s+(?:turned|went)\s+white\b|\bsmile\s+tugged\s+at\b|"
+    r"\bair\s+(?:felt|grew|turned)\s+(?:thick|heavy)\b|\bsilence\s+stretched\b",
+    re.I,
+)
+
+EN_MENTAL_RESTATE_RE = re.compile(
+    r"\bcouldn't\s+shake\s+the\s+feeling\b|"
+    r"\ba\s+wave\s+of\s+[a-z]+\s+washed\s+over\b|"
+    r"\b(?:he|she)\s+(?:knew|realized|understood)\s+(?:that\s+)?(?:he|she|it|this)\b",
+    re.I,
+)
+
+# Review-only unattributed claim locator (0 hard penalty; reminds editor never to drop attribution into bare fact)
+EN_UNATTRIBUTED_CLAIM_RE = re.compile(
+    r"\b(?:many\s+studies|previous\s+studies|several\s+studies|research|experts|scholars)\s+"
+    r"(?:show|shows|suggest|suggests|argue|argues|indicate|indicates|claim|claims)\b",
+    re.I,
+)
+EN_INLINE_CITE_RE = re.compile(r"\([^)]*(?:19|20)\d{2}[^)]*\)|\[\^?\d+\]")
 
 # Requires explicit wrap-up adverb OR moralizing/verdict verb so plain empirical closers
 # ('These results show that latency fell by 14%.') are NEVER falsely penalized.
@@ -349,6 +388,50 @@ ZH_WEAK_VERB_SHELL_RE = re.compile(
 
 # Explicit conjunctions for Review-Only parataxis density check (0 hard score penalty)
 ZH_CONJUNCTION_RE = re.compile(r"以及|并且|並且|同时|同時|此外|因此|然而|而且|但是|(?<=[\u4e00-\u9fff])和(?=[\u4e00-\u9fff])")
+
+# Chinese same-paragraph synonym cycling groups (>=3 distinct concepts in one paragraph)
+ZH_SYN_GROUPS: list[tuple[tuple[str, re.Pattern[str]], ...]] = [
+    (
+        ("公司", re.compile(r"公司")),
+        ("企业", re.compile(r"企业|企業")),
+        ("机构", re.compile(r"机构|機構")),
+        ("实体", re.compile(r"实体|實體")),
+    ),
+    (
+        ("提升", re.compile(r"提升")),
+        ("提高", re.compile(r"提高")),
+        ("增强", re.compile(r"增强|增強")),
+        ("改善", re.compile(r"改善")),
+        ("优化", re.compile(r"优化|優化")),
+    ),
+    (
+        ("表明", re.compile(r"表明")),
+        ("显示", re.compile(r"显示|顯示")),
+        ("揭示", re.compile(r"揭示")),
+        ("反映", re.compile(r"反映")),
+        ("凸显", re.compile(r"凸显|凸顯")),
+    ),
+    (
+        ("局限", re.compile(r"局限")),
+        ("不足", re.compile(r"不足")),
+        ("短板", re.compile(r"短板")),
+        ("瓶颈", re.compile(r"瓶颈|瓶頸")),
+        ("制约", re.compile(r"制约|制約")),
+    ),
+    (
+        ("系统", re.compile(r"系统|系統")),
+        ("平台", re.compile(r"平台")),
+        ("架构", re.compile(r"架构|架構")),
+        ("引擎", re.compile(r"引擎")),
+        ("框架", re.compile(r"框架")),
+    ),
+]
+
+# Review-only Chinese unattributed claim locator (0 hard penalty)
+ZH_UNATTRIBUTED_CLAIM_RE = re.compile(
+    r"(?:研究表明|研究显示|研究顯示|有研究指出|专家认为|專家認為|业内人士指出|業內人士指出|学者指出|學者指出)"
+)
+ZH_INLINE_CITE_RE = re.compile(r"[（(](?:[^）)\n]{0,20})?(?:19|20)\d{2}[）)]|\[\^?\d+\]")
 
 # Review-only narrative cue counters (0 hard score penalty; never penalized as blacklists)
 ZH_NARRATIVE_CUE_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -672,10 +755,10 @@ def detect_language(text: str) -> str:
 
 
 def resolve_profile(lang: str, requested: str) -> str:
-    if lang == "en":
-        return "formal" if requested == "formal" else "plain"
     if requested == "narrative":
         return "narrative"
+    if lang == "en":
+        return "formal" if requested == "formal" else "plain"
     return "general" if requested == "general" else "academic"
 
 
@@ -755,6 +838,15 @@ def sent_skeleton_en(sent: str) -> tuple[Any, ...]:
     return (opener_cat, min(commas, 3), min(nums, 3), has_cite, n_words // 8)
 
 
+def is_dialogue_en(text: str) -> bool:
+    s = text.strip()
+    if not s:
+        return False
+    if s.startswith(('"', "“")):
+        return True
+    return bool(re.search(r'["“][^"”\n]{2,}["”]', s))
+
+
 def audit_english(
     path: str,
     paragraphs: list[tuple[str, str, bool, bool]],
@@ -764,11 +856,18 @@ def audit_english(
     all_sents: list[str] = []
     all_word_tokens: list[str] = []
     para_lengths: list[int] = []
+    narr_short_12_flags: list[bool] = []
+    dialogue_para_count = 0
     flags: list[str] = []
 
     glossy_hits: list[tuple[int, str, str, str]] = []
     formal_signpost_hits: list[tuple[int, str, str, str]] = []
     plain_c2_hits: list[tuple[int, str, str]] = []
+    weak_verb_hits: list[tuple[int, str, str]] = []
+    unattributed_claim_hits: list[tuple[int, str, str]] = []
+    narrative_contrast_hits: list[tuple[int, str, str]] = []
+    micro_action_hits: list[tuple[int, str, str]] = []
+    mental_restate_hits: list[tuple[int, str, str]] = []
     false_contrast_hits: list[tuple[int, str, str, str]] = []
     cue_colon_hits: list[tuple[int, str, str, str]] = []
     defensive_hits: list[tuple[int, str, str, str]] = []
@@ -810,6 +909,10 @@ def audit_english(
 
         if not is_bullet:
             para_lengths.append(len(words))
+            is_dial_p = is_dialogue_en(clean_p)
+            if is_dial_p:
+                dialogue_para_count += 1
+            narr_short_12_flags.append(len(words) <= 12 and not is_dial_p)
             if profile == "plain":
                 for bm in re.findall(r"\*\*[^*]+\*\*", p_no_code):
                     mid_prose_bolds.append((idx, heading, bm))
@@ -817,7 +920,7 @@ def audit_english(
         sents = split_sentences_en(p_no_code)
         all_sents.extend(sents)
 
-        if not is_bullet and len(sents) >= 3:
+        if profile != "narrative" and not is_bullet and len(sents) >= 3:
             first_s = sents[0]
             has_cite_or_num = bool(re.search(r"\b(?:19|20)\d{2}\b|no date|Appendix [A-Z]|Section \d|\b\d+", first_s))
             if not has_cite_or_num and len(first_s.split()) <= 20:
@@ -826,7 +929,7 @@ def audit_english(
                     thesis_chain_hits.append((idx, heading, first_s[:95]))
             else:
                 thesis_opener_run = 0
-        elif is_bullet:
+        elif is_bullet or profile == "narrative":
             thesis_opener_run = 0
 
         p_no_parens = re.sub(r"\([^)]*\)", "", p_no_code)
@@ -847,7 +950,7 @@ def audit_english(
         if len(non_cite) >= 3:
             flags.append(f"[P{idx} | {heading}] {len(non_cite)} non-citation parentheticals: {non_cite}")
 
-        if not is_bullet and len(words) >= 60:
+        if profile != "narrative" and not is_bullet and len(words) >= 60:
             p_no_years = re.sub(r"\([^)]*(?:19|20)\d{2}[^)]*\)", "", clean_p)
             num_toks = re.findall(r"\b\d+(?:\.\d+)?(?:%|°|ms|FPS|MB|GB|cm|m|s|kg)?\b", p_no_years)
             num_rate = len(num_toks) * 100.0 / len(words)
@@ -869,7 +972,8 @@ def audit_english(
             sw = len(re.sub(r"[*_]", "", s).split())
             if sw >= 38 and not is_bullet:
                 wall_sents.append((idx, heading, sw, s[:95]))
-            if sw <= 7 and not is_bullet:
+            is_dial_s = profile == "narrative" and is_dialogue_en(s)
+            if sw <= 7 and not is_bullet and not is_dial_s:
                 short_stub_run += 1
                 if short_stub_run >= 2:
                     staccato_hits.append((idx, heading, f"{sents[s_i - 1]} // {s}"))
@@ -887,6 +991,14 @@ def audit_english(
                     formal_signpost_hits.append((idx, heading, m.group(0), s[:95]))
                     para_signposts += 1
 
+            for m_wv in EN_WEAK_VERB_SHELL_RE.finditer(s):
+                weak_verb_hits.append((idx, heading, m_wv.group(0)))
+
+            if not EN_INLINE_CITE_RE.search(s):
+                m_ua = EN_UNATTRIBUTED_CLAIM_RE.search(s)
+                if m_ua:
+                    unattributed_claim_hits.append((idx, heading, s[:95]))
+
             if profile == "plain":
                 for pat in PLAIN_C2_WORDS:
                     m = re.search(pat, s, re.I)
@@ -896,6 +1008,14 @@ def audit_english(
             m_fc = EN_FALSE_CONTRAST_RE.search(s)
             if m_fc:
                 false_contrast_hits.append((idx, heading, m_fc.group(0)[:60], s[:95]))
+
+            if profile == "narrative":
+                for m_nc in EN_NARRATIVE_CONTRAST_RE.finditer(s):
+                    narrative_contrast_hits.append((idx, heading, m_nc.group(0)[:60]))
+                for m_ma in EN_MICRO_ACTION_RE.finditer(s):
+                    micro_action_hits.append((idx, heading, m_ma.group(0)))
+                for m_mr in EN_MENTAL_RESTATE_RE.finditer(s):
+                    mental_restate_hits.append((idx, heading, s[max(0, m_mr.start() - 10) : m_mr.end() + 25]))
 
             m_cc = EN_CUE_COLON_RE.search(s)
             if m_cc:
@@ -981,12 +1101,23 @@ def audit_english(
     else:
         signpost_penalty = (max(0, len(formal_signpost_hits) - 3) + para_signpost_clusters) * 2
 
+    weak_verb_penalty = max(0, len(weak_verb_hits) - 1) * 2 if profile in ("plain", "narrative") else 0
+    en_mental_cap = max(1, round(total_words / 800))
+    en_narrative_penalty = (
+        len(narrative_contrast_hits) * 3
+        + max(0, len(micro_action_hits) - 1) * 2
+        + max(0, len(mental_restate_hits) - en_mental_cap) * 2
+    ) if profile == "narrative" else 0
+    longest_narration_short_run = longest_true_run(narr_short_12_flags)
+
     score_issues = (
         len(false_contrast_hits) * 3
         + len(cue_colon_hits) * 3
         + len(defensive_hits) * 2
         + len(glossy_hits) * 2
         + signpost_penalty
+        + weak_verb_penalty
+        + en_narrative_penalty
         + len(ing_tail_hits) * 2
         + (max(0, len(plain_c2_hits) - c2_cap) if profile == "plain" else 0)
         + (4 if formal_contrast_warn and profile == "plain" else 0)
@@ -1004,8 +1135,9 @@ def audit_english(
         + len(thesis_chain_hits) * 3
         + (max(0, len(non_cite_parens_all) - paren_cap) if profile == "plain" else 0)
     )
+    pass_label = "PASS (Clean natural narrative prose)" if profile == "narrative" else "PASS (Clean natural academic prose)"
     verdict = (
-        "PASS (Clean natural academic prose)"
+        pass_label
         if score_issues <= 6
         else ("BORDERLINE (Fix flagged items)" if score_issues <= 16 else "FAIL (High density of synthetic patterns)")
     )
@@ -1020,6 +1152,8 @@ def audit_english(
         "para_mean_w": round(safe_mean(para_lengths), 1),
         "para_sd_w": round(safe_stdev(para_lengths), 1),
         "para_cv": round(safe_cv(para_lengths), 2),
+        "dialogue_para_count": dialogue_para_count,
+        "longest_narration_short_run": longest_narration_short_run,
         "sentences": len(slens),
         "sent_mean_w": round(safe_mean(slens), 1),
         "sent_sd_w": round(safe_stdev(slens), 1),
@@ -1048,6 +1182,11 @@ def audit_english(
         },
         "plain_c2_hits": plain_c2_hits,
         "formal_signpost_hits": formal_signpost_hits,
+        "weak_verb_hits": weak_verb_hits,
+        "unattributed_claim_hits": unattributed_claim_hits,
+        "narrative_contrast_hits": narrative_contrast_hits,
+        "micro_action_hits": micro_action_hits,
+        "mental_restate_hits": mental_restate_hits,
         "wall_sents": wall_sents,
         "mid_prose_bolds": mid_prose_bolds,
         "setext_traps": setext_traps,
@@ -1122,11 +1261,27 @@ def print_english_report(r: dict[str, Any]) -> None:
         print(f"  - [Line {ln_no}] Missing blank line before '---' after: {prev_txt}...")
     print(f"[Punctuation] Prose semicolons: {r['prose_semicolons']} | Em dashes (—): {r['em_dashes']}")
     print(f"[Structure] Non-citation parentheticals: {r['non_cite_parens']}")
+    if r["profile"] == "narrative":
+        print(
+            f"[EN Narrative] Narrative contrasts: {len(r['narrative_contrast_hits'])} "
+            f"| Micro-action stamps: {len(r['micro_action_hits'])} "
+            f"| Mental restates: {len(r['mental_restate_hits'])} "
+            f"| Dialogue paras: {r['dialogue_para_count']}"
+        )
+        for idx, h, kw in r["narrative_contrast_hits"][:8]:
+            print(f"  - narrative-contrast [P{idx} | {h}] {kw}")
+        for idx, h, kw in r["micro_action_hits"][:8]:
+            print(f"  - micro-action [P{idx} | {h}] {kw}")
+        for idx, h, kw in r["mental_restate_hits"][:8]:
+            print(f"  - mental-restate [P{idx} | {h}] {kw}")
     print(
         f"[Priority 1] False contrasts: {len(r['false_contrast_hits'])} | Cue colons: {len(r['cue_colon_hits'])} "
         f"| Defensive hedging/bleed: {len(r['defensive_hits'])} | Glossy AI phrases: {len(r['glossy_hits'])} "
-        f"| Formal signposts: {len(r['formal_signpost_hits'])} | Trailing ', -ing': {len(r['ing_tail_hits'])}"
+        f"| Formal signposts: {len(r['formal_signpost_hits'])} | Weak-verb shells: {len(r['weak_verb_hits'])} "
+        f"| Trailing ', -ing': {len(r['ing_tail_hits'])}"
     )
+    if r["weak_verb_hits"] and r["profile"] in ("plain", "narrative"):
+        print(f"  -> weak-verb shells (clustered penalty): {[f'P{i}:{w}' for i, _, w in r['weak_verb_hits'][:12]]}")
     for idx, h, kw, sn in r["false_contrast_hits"][:10]:
         print(f"  - false-contrast [P{idx} | {h}] '{kw}' in: {sn}...")
     for idx, h, kw, sn in r["cue_colon_hits"][:10]:
@@ -1164,6 +1319,17 @@ def print_english_report(r: dict[str, Any]) -> None:
         print(f"  - stat-cannon [P{idx} | {h}] {n_num} nums / {n_w}w ({rate}/100w)")
     for idx, h, sn in r["fronted_ing_chains"][:6]:
         print(f"  - fronted-ing-chain [P{idx} | {h}] {sn}...")
+
+    show_formal_wv = r["profile"] == "formal" and len(r.get("weak_verb_hits", [])) >= 3
+    show_en_narr_run = r["profile"] == "narrative" and r.get("longest_narration_short_run", 0) >= 3
+    if r.get("unattributed_claim_hits") or show_formal_wv or show_en_narr_run:
+        print("[Review-Only Human Checks (0 score penalty)]")
+        for idx, h, sn in r.get("unattributed_claim_hits", [])[:6]:
+            print(f"  - unattributed claim [P{idx} | {h}] (verify source; never strip attribution into bare fact): {sn}...")
+        if show_formal_wv:
+            print(f"  - formal weak-verb shells (0 penalty): {[f'P{i}:{w}' for i, _, w in r['weak_verb_hits'][:10]]}")
+        if show_en_narr_run:
+            print(f"  - consecutive short non-dialogue paragraphs (<=12w): {r['longest_narration_short_run']}")
     for idx, h, sn in r["thesis_chain_hits"][:6]:
         print(f"  - thesis-chain [P{idx} | {h}] {sn}...")
 
@@ -1304,6 +1470,10 @@ def audit_chinese(
     micro_action_hits: list[tuple[int, str, str]] = []
     mental_restate_hits: list[tuple[int, str, str]] = []
     weak_verb_hits: list[tuple[int, str, str]] = []
+    syn_cycle_hits: list[tuple[int, str, str]] = []
+    mid_prose_bolds: list[tuple[int, str, str]] = []
+    stat_cannon_hits: list[tuple[int, str, int, int]] = []
+    unattributed_claim_hits: list[tuple[int, str, str]] = []
     conj_count = 0
     narrative_cue_counts: dict[str, int] = {k: 0 for k in ZH_NARRATIVE_CUE_PATTERNS}
     iso2_count = 0
@@ -1336,6 +1506,18 @@ def audit_chinese(
             short_12_flags.append(plen <= 12)
             short_20_flags.append(plen <= 20)
             narr_short_20_flags.append(plen <= 20 and not is_dial_p)
+            if profile == "academic":
+                for bm in re.findall(r"\*\*[^*]+\*\*", p_no_code):
+                    mid_prose_bolds.append((idx, heading, bm))
+                if plen >= 120:
+                    p_no_years = re.sub(r"[（(][^）)\n]*(?:19|20)\d{2}[^）)\n]*[）)]", "", clean_p)
+                    num_toks = re.findall(r"\d+(?:\.\d+)?(?:%|ms|GB|MB|KB|FPS|倍|个)?", p_no_years)
+                    if len(num_toks) >= 12 and (len(num_toks) * 150.0 / plen) >= 10.0:
+                        stat_cannon_hits.append((idx, heading, len(num_toks), plen))
+            for grp in ZH_SYN_GROUPS:
+                matched = [label for label, pat in grp if pat.search(clean_p)]
+                if len(matched) >= 3:
+                    syn_cycle_hits.append((idx, heading, "/".join(matched)))
 
         curly_quotes += len(re.findall(r"[“”]", clean_p))
         corner_quotes += len(re.findall(r"[「」『』]", clean_p))
@@ -1409,6 +1591,11 @@ def audit_chinese(
 
             for m in ZH_WEAK_VERB_SHELL_RE.finditer(s):
                 weak_verb_hits.append((idx, heading, m.group(0)))
+
+            if not ZH_INLINE_CITE_RE.search(s):
+                m_ua = ZH_UNATTRIBUTED_CLAIM_RE.search(s)
+                if m_ua:
+                    unattributed_claim_hits.append((idx, heading, s[:55]))
 
             conj_count += len(ZH_CONJUNCTION_RE.findall(s))
 
@@ -1534,6 +1721,9 @@ def audit_chinese(
         + len(wrapup_hits) * 2
         + gloss_penalty
         + weak_verb_penalty
+        + len(syn_cycle_hits) * 2
+        + len(mid_prose_bolds) * 2
+        + len(stat_cannon_hits) * 2
         + narrative_penalty
         + len(causal_slide_hits) * 3
         + len(academic_shell_hits) * 2
@@ -1606,6 +1796,10 @@ def audit_chinese(
         "micro_action_hits": micro_action_hits,
         "mental_restate_hits": mental_restate_hits,
         "weak_verb_hits": weak_verb_hits,
+        "syn_cycle_hits": syn_cycle_hits,
+        "mid_prose_bolds": mid_prose_bolds,
+        "stat_cannon_hits": stat_cannon_hits,
+        "unattributed_claim_hits": unattributed_claim_hits,
         "conj_count": conj_count,
         "conj_per_k": conj_per_k,
         "conj_dense_warn": conj_dense_warn,
@@ -1740,8 +1934,15 @@ def print_chinese_report(r: dict[str, Any]) -> None:
     )
     print(
         f"[Structure] 超长壁垒句(>=95字): {len(r['wall_sents'])} | 伪参差短句连发(<=12字): {len(r['staccato_hits'])} "
-        f"| 相邻2句同构: {r['iso2_count']} | 相邻3句同构: {len(r['iso3_hits'])}"
+        f"| 同段同义轮换: {len(r['syn_cycle_hits'])} | 学术段中加粗: {len(r['mid_prose_bolds'])} "
+        f"| 数据炮弹段: {len(r['stat_cannon_hits'])} | 相邻2句同构: {r['iso2_count']} | 相邻3句同构: {len(r['iso3_hits'])}"
     )
+    for idx, h, sy in r["syn_cycle_hits"][:6]:
+        print(f"  - 同义轮换 [P{idx} | {h}] {sy}")
+    for idx, h, bm in r["mid_prose_bolds"][:6]:
+        print(f"  - 段中加粗 [P{idx} | {h}] {bm}")
+    for idx, h, n_num, plen in r["stat_cannon_hits"][:5]:
+        print(f"  - 数据炮弹段 [P{idx} | {h}] ({n_num}个数值 / {plen}字，建议拆分至表格)")
     for idx, h, sl, sn in r["wall_sents"][:5]:
         print(f"  - 超长壁垒句 [P{idx} | {h}] ({sl}字) {sn}...")
     for idx, h, sn in r["staccato_hits"][:5]:
@@ -1763,9 +1964,12 @@ def print_chinese_report(r: dict[str, Any]) -> None:
 
     show_acad_weak_verbs = r["profile"] == "academic" and len(r.get("weak_verb_hits", [])) >= 3
     show_conj_warn = bool(r.get("conj_dense_warn"))
+    show_unattr = bool(r.get("unattributed_claim_hits"))
 
-    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep or show_acad_weak_verbs or show_conj_warn:
+    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep or show_acad_weak_verbs or show_conj_warn or show_unattr:
         print("[Review-Only 人工复核提示 (不计硬分)]")
+        for idx, h, sn in r.get("unattributed_claim_hits", [])[:6]:
+            print(f"  - 疑似无来源归属 [P{idx} | {h}] (请核实出处，切勿只删“研究表明”留裸事实): {sn}...")
         for idx, h, sn in r["strawman_opener_hits"][:5]:
             print(f"  - 疑似无名氏稻草人起手 [P{idx} | {h}] {sn}...")
         if show_acad_weak_verbs:
@@ -1848,6 +2052,9 @@ def build_compare_summary(before: dict[str, Any], after: dict[str, Any]) -> dict
             ("Mental Restate (心理复读)", _cnt(before, "mental_restate_hits"), _cnt(after, "mental_restate_hits")),
             ("Buzzwords (AI热词)", _cnt(before, "buzzword_hits"), _cnt(after, "buzzword_hits")),
             ("Weak-Verb Shells (虚动词)", _cnt(before, "weak_verb_hits"), _cnt(after, "weak_verb_hits")),
+            ("Synonym Cycling (同义轮换)", _cnt(before, "syn_cycle_hits"), _cnt(after, "syn_cycle_hits")),
+            ("Mid-prose Bolds (段中加粗)", _cnt(before, "mid_prose_bolds"), _cnt(after, "mid_prose_bolds")),
+            ("Stat-Cannon Paras (数据炮)", _cnt(before, "stat_cannon_hits"), _cnt(after, "stat_cannon_hits")),
             ("Signposts (路标词)", _cnt(before, "signpost_hits"), _cnt(after, "signpost_hits")),
             ("Stacked '的'", _cnt(before, "de_stack_hits"), _cnt(after, "de_stack_hits")),
             ("Dense '、' Lists", _cnt(before, "dunhao_dense_hits"), _cnt(after, "dunhao_dense_hits")),
@@ -1858,6 +2065,10 @@ def build_compare_summary(before: dict[str, Any], after: dict[str, Any]) -> dict
         metrics.extend([
             ("Glossy AI Phrases", _cnt(before, "glossy_hits"), _cnt(after, "glossy_hits")),
             ("Formal Signposts", _cnt(before, "formal_signpost_hits"), _cnt(after, "formal_signpost_hits")),
+            ("Weak-Verb Shells", _cnt(before, "weak_verb_hits"), _cnt(after, "weak_verb_hits")),
+            ("Narrative Contrasts", _cnt(before, "narrative_contrast_hits"), _cnt(after, "narrative_contrast_hits")),
+            ("Micro-Action Stamps", _cnt(before, "micro_action_hits"), _cnt(after, "micro_action_hits")),
+            ("Mental Restatements", _cnt(before, "mental_restate_hits"), _cnt(after, "mental_restate_hits")),
             ("Trailing ', -ing'", _cnt(before, "ing_tail_hits"), _cnt(after, "ing_tail_hits")),
             ("Plain C2 Words", _cnt(before, "plain_c2_hits"), _cnt(after, "plain_c2_hits")),
             ("Mid-prose Bolds", _cnt(before, "mid_prose_bolds"), _cnt(after, "mid_prose_bolds")),
@@ -2087,7 +2298,7 @@ if __name__ == "__main__":
         "--profile",
         choices=["auto", "plain", "formal", "general", "academic", "narrative"],
         default="auto",
-        help="Register profile: EN uses 'plain' (default ESL-friendly) or 'formal'; ZH uses 'academic' (default), 'general', or 'narrative'.",
+        help="Register profile: EN uses 'plain' (default ESL-friendly), 'formal', or 'narrative'; ZH uses 'academic' (default), 'general', or 'narrative'.",
     )
     ap.add_argument(
         "--layout",
