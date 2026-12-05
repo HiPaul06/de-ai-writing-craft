@@ -98,14 +98,16 @@ Synthesized from community writing guides (including Wikipedia's *Signs of AI wr
 
 ### 16. Borrowed Authority & Fake Scope
 - **Watch for:** `experts argue`, `research shows`, `many studies suggest`, `a wide range of`, `comprehensive analysis`, `significant improvement` (without statistical support or numbers).
-- **Fix:** Name the source, count, range, or test if present in the draft. If missing, keep the claim modest and flag the gap for the author rather than inventing citations or metrics.
+- **Fix:** Name the source, count, range, or test if present in the draft. **Never silently delete `research shows` and leave an unverified claim standing as bare fact**—keep the attribution intact and flag `[citation needed]` outside the text unless the user explicitly authorizes removing the claim.
 
-### 17. Decorative Formatting
-- **Watch for:** Bold labels on every bullet (`- **Speed:** Speed improved...`), Title Case on casual headings, decorative emojis (`🚀`, `💡`), horizontal rules between every section.
-- **Fix:** Convert redundant labeled bullets into clean prose or direct bullets; reserve bold for genuine scannable anchors.
+### 17. Decorative Formatting & Discourse Monotony
+- **Formatting:** Watch for bold labels on every bullet (`- **Speed:** Speed improved...`), Title Case on casual headings, decorative emojis (`🚀`, `💡`), horizontal rules between every section, and opening a section by repeating its heading verbatim. Convert redundant labeled bullets into clean prose or direct bullets; reserve bold for genuine scannable anchors.
+- **Discourse flow (Outline Test & Middle-Body Choke Point):** On essays, discussions, and literature reviews, read only the first sentence of each paragraph in order—if they form a sterile administrative summary (*background → cause → effect → moral*), reorder or introduce genuine comparison/verification moves, and inspect the **middle third** hardest where LLM prose tends to sag into predictable filler.
 
 ## Protection Rules (Do Not Overcorrect)
 
+- **Calibration & human-draft slack:** Aim at the natural human band rather than inverting every AI habit into an opposite extreme. Leave ordinary linking sentences intact; if a passage is already clean, return it unchanged (clean No-Op). When polishing a human-written draft, preserve the author's linear phrasing and deliberate abstraction level, avoid inventing symmetrical aphorisms, and audit only the spans you edited.
+- **Separate cleanup from tone-down:** Do not flatten explicit commitments (`zero downtime`), verifiable scale, author criticism, or *quoted/reported promotional claims* unless the user explicitly asks to tone down hype.
 - **Plain / ESL-friendly register (`plain`, default):** Prefer everyday B1–B2 verbs and nouns over obscure C2/GRE words (`marginally`, `solely`, `wholly`, `equate`, `diverge`, `erode`, `scrutiny`, `contenders`). Use plain `but` naturally instead of overusing `while`/`whereas`/`yet`, keep sentences comfortable (avoid 38+ word walls), and skip mid-paragraph bolding inside academic prose. Switch to `formal` register when the user requests journal-level C1–C2 prose.
 - **Domain terms:** Never replace genuine technical terms (`robust estimator`, `gating mechanism`, `real-time pipeline`, `significant at p < 0.01`).
 - **Human signals to keep:** Concrete specifics, honest caveats, uneven detail distribution, natural short-and-long sentence variation, and deliberate voice in personal or analytical writing.

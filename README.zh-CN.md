@@ -10,22 +10,22 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.7.0-teal.svg" alt="Version 3.7.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.8.0-teal.svg" alt="Version 3.8.0" /></a>
 </p>
 
-一套面向 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）以及原生支持 **`SKILL.md` 的桌面/网页应用（Claude、Gemini、ChatGPT）** 的中英双语自然写作套件，采用**四文体严格隔离与协同架构（学术 / 报告 / 文学随笔 / 叙事小说与对白）**，覆盖**反防御性写作（去叠甲）**、中文学术去 AI 腔、中文叙事与对白去模板、Style DNA 风格抽取与学术原创性审计，附带 **100% 离线双语 Python 审计脚本（支持 GB18030、单换行 `.txt` 与目录批量扫描）** 与 **无原生 Skills 时的兜底通用提示词**。
+一套面向 **AI Agents**（Antigravity / Claude Code / Codex / Cursor / Gemini CLI）以及原生支持 **`SKILL.md` 的桌面与网页应用**（Claude、Gemini、ChatGPT）的中英双语自然写作套件。全套采用**四文体严格隔离架构**（学术 / 报告 / 文学随笔 / 叙事小说与对白），覆盖反防御性写作（去叠甲）、中英学术去 AI 腔、叙事对白去模板、Style DNA 抽取与学术原创性审计。仓库内置 **100% 离线双语 Python 审计脚本**（支持 GB18030、单换行 `.txt` 与目录批量扫描），并提供无原生 Skills 时的兜底通用提示词。
 
 ---
 
 ## 为什么做这个套件？
 
-市面上大多数“降 AI 味 / 降重”工具走入了三个误区：**机械词表洗稿**（把术语洗成机翻腔）、**伪参差改写**（把顺畅句子硬砍成 4–7 词短句装人味）、或**盲目口语化 / 全段重生成**（把严肃学术论文改成口水话，或用另一个模型整段重写导致 AI 率反弹）。
+市面上大多数“降 AI 味 / 降重”工具容易踩进三个坑。机械词表洗稿会把专业术语改坏；伪参差改写把顺畅句子硬砍成四五个词的短句装人味；盲目口语化或全段重生成，则把论文改成口水话，或换一套机器分布引发反弹。
 
-**Writing Craft v3.7** 采用**“通用外科内核 + 四文体硬防火墙 + 按需专家模块”三层架构**，既实现跨文体补强，又确保零文体串味：
-1. **结构级去 AI 味（中英对等）+ 通用外科内核与中文叙事/对白模块**：
-   - **跨文体通用外科内核（四文体全补强）**：内置**删除测试与具体性测试（删冗双检）**、**反“同义多连证”**与**冻结区四步改稿序**（冻结好段落并锁定单位/比较基准 → 先修因果/指代/引文作用域硬伤 → 局部拆解模板 → 连读改动处前后未动句验收接口）。
-   - **英文**：直击假对比（含 `Far from being merely X, ...` 等语域伪装变体）、同段同义词轮换、相邻句同构与双节段首同模、段尾训诫与全段和谐收尾、前置 `-ing` 链与生僻 C2/GRE 炫技词；默认 `plain` 科技/非母语友好档，`formal` 档充分保护高阶人文/法学期刊的自然连词与括号。
-   - **中文（学术 + 通用 + 叙事对白）**：覆盖通用去味、**知网 / 维普 / 万方高危学术腔专项**（三段式因果滑梯、学术万能套壳、主位固化、综述点名含 GB/T 7714 与 `[^1]` 脚注、低信息熵空话段、语域伪装逃逸与局部拆解防反弹），以及独立按需加载的 **`narrative-dialogue.md`**（视角知识边界、反动作-心理-旁白三连复读、清摆拍微动作、物理动作核查与压力驱动自然对白）——**仅在小说/网文/故事/对白或场景型人物特写时加载，写论文或工作报告 0 干扰**；同时自动跟随简体/繁体。
+**Writing Craft v3.8** 采用**“精简主内核 + 编辑契约与四任务分轨 + 四文体硬防火墙 + 按需专家模块”架构**，既防止规则膨胀稀释指令，又确保零文体串味：
+1. **结构级去 AI 味（中英对等）、真人初稿保手迹与宏观/场景叙事模块**：
+   - **编辑契约与四任务分轨（四文体通用）**：内置**防文稿内指令注入边界**、4 档编辑范围（`audit-only` / `in-place` / `bounded` / `structural`）、零改动合法（No-Op）与 ≤2 轮打磨封顶；显式区分**真人初稿轻润色**（保手迹与自然语气词、绝不乱写金句、只复核 AI 改动句）、**AI 草稿外科手术**（删冗双检、反同义多连证、冻结区四步改稿序）、**从零起稿材料门禁**（防空洞注水与伪真实戏服）以及按需加载的**交互式修订模式（`revision-mode.md`）**（`不动:` 锁定 + `【等义】/【猜的】` 标签 + 一键撤销）。
+   - **英文**：直击假对比（含 `Far from being merely X, ...` 等语域伪装变体）、同段同义词轮换、相邻句同构与双节段首同模、段尾训诫与全段和谐收尾、首句提纲单调与中段塌陷、前置 `-ing` 链与生僻 C2/GRE 炫技词；默认 `plain` 科技/非母语友好档，`formal` 档充分保护高阶人文/法学期刊的自然连词与括号；技术操作文档（`report`）附带 3 条精炼清晰度规则而不引入僵化词数限制。
+   - **中文（学术 + 通用 + 叙事对白）**：覆盖通用去味（含双音节虚动词壳与连词意合检测）、**知网 / 维普 / 万方高危学术腔专项**（三段式因果滑梯、学术万能套壳、主位固化、综述点名含 GB/T 7714 与 `[^1]` 脚注、低信息熵空话段、语域伪装逃逸与局部拆解防反弹），以及按需加载的 **`narrative-dialogue.md`**（含仅在从零创作/剧情大修时启用的 Part 0 宏观叙事骨架 + Parts 1–2 视角知识边界、反动作-心理-旁白三连复读、清摆拍微动作、物理动作核查与压力驱动自然对白）——**仅在小说/网文/故事/对白或场景型人物特写时加载，写论文或工作报告 0 干扰**；同时自动跟随简体/繁体（含繁体出版级标点与数字规范）。
 2. **中英双语反防御性写作（Anti-Defensive Writing / 去叠甲）**：
    - 落实四大支柱：**论断前置（守住摘要“问题 → 本文方法 → 实测结果”弧线与成果归属）**、**正向界定范围**、**局限性归位专节（篇章解耦）**与**双向信息守恒**；离线脚本在 `## Limitations` / `## 局限性` 及其嵌套子标题内 0 误报，也不误杀正常实证因果句（`这表明…` / `These results show…`）。
 3. **正向 Style DNA 风格基因抽取（语体迁移 ≠ 照搬他题骨架）**：
@@ -63,7 +63,7 @@ Sentence CV: 0.44 -> 0.33 (-0.11) | Opener Diversity: 86.6% -> 100.0% (+13.4%)
 
 ### 方式 1：直接发给你的 AI Agent（最省事）
 
-把下面这句话复制发给 **Antigravity / Claude Code / Cursor / Codex / Gemini CLI**，Agent 会自动完成下载安装，之后**随便开一个新对话，只要提到去 AI 味、降 AI 率、去叠甲、润色、提取 Style DNA、查重改写就会自动按需调用**（日常写代码不占上下文）：
+把下面这句话复制发给 **Antigravity / Claude Code / Cursor / Codex / Gemini CLI**，Agent 会自动完成下载安装。之后随便开一个新对话，只要提到去 AI 味、去叠甲、润色改稿或查重审计就会按需调用，日常写代码不占上下文：
 
 > 请帮我把 `https://github.com/HiPaul06/de-ai-writing-craft` 安装到我当前工具的全局 plugins/skills 目录：
 > - 如果你是 **Antigravity**：直接 `git clone` 到 `~/.gemini/config/plugins/writing-craft`；
@@ -92,7 +92,7 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ## 🌐 Claude / Gemini / ChatGPT 网页版与桌面端怎么用？
 
-三家主流聊天应用现在都已支持开放标准 **`SKILL.md`（Agent Skills）**。直接前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下载两个 **100% 纯 Markdown（无脚本）全平台通用 ZIP 包**（[`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 和 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)，均保留标准顶层目录 `<skill-name>/SKILL.md` 且不含任何 `.py` 可执行脚本，绝不会触发网页端“包含脚本无法加载”的拦截）：
+三家主流聊天应用现在都已支持开放标准 **`SKILL.md`（Agent Skills）**。前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下载两个 **100% 纯 Markdown（无脚本）全平台通用 ZIP 包**：[`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 和 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)。压缩包保留标准顶层目录 `<skill-name>/SKILL.md`，且不含任何 `.py` 可执行脚本，不会触发网页端安全拦截：
 
 - **Gemini App（Mac / 网页版）**：打开菜单 **`Customize > Skills`** 上传 **`humanize-prose.zip`** 和 **`academic-originality.zip`**，对话中用 `/` 或 `@` 唤起，或让 Gemini 按描述自动触发。*（在 Mac 版 Gemini App 里切到内置 Antigravity 模式的话，直接按上方“方式 1”一句话安装即可。）*
 - **Claude（`claude.ai` 网页版 / 桌面端）**：在 **Customize → Skills**（或 **Settings → Capabilities**）上传 **`humanize-prose.zip`** 和 **`academic-originality.zip`** 并开启开关即可自动按需触发。*（可选：如果你已在 **Settings → Capabilities** 开启 **Code execution and file creation** 且希望在对话沙盒内直接运行 Python 审计脚本，可用 [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip) 替代 `humanize-prose.zip`。）*
@@ -105,7 +105,7 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity 插件清单 (v3.7.0)
+├── plugin.json                                     # Antigravity 插件清单 (v3.8.0)
 ├── CHANGELOG.md                                    # 版本更新日志
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／简体中文／繁体中文说明
 ├── assets/logo.svg                                 # 插件图标
@@ -117,9 +117,10 @@ de-ai-writing-craft/
 │   │   ├── references/
 │   │   │   ├── author-voice-profile.md             # 可切换英文语域（plain 默认 / formal 期刊）
 │   │   │   ├── genre-playbooks.md                  # 学术 / 报告 / 文学非虚构 / 叙事小说四文体指南
-│   │   │   ├── narrative-dialogue.md               # 按需加载的中文叙事与对白专项模块
+│   │   │   ├── narrative-dialogue.md               # 按需加载的宏观叙事骨架、场景与对白专项模块
 │   │   │   ├── patterns-en.md                      # 英文 AI 写作模式与反防御性修复指南
 │   │   │   ├── patterns-zh.md                      # 中文通用 + 中文学术论文（知网/维普）专项指南
+│   │   │   ├── revision-mode.md                    # 按需加载的交互式修订模式（等义/猜的分级与撤销）
 │   │   │   └── style-dna.md                        # 8 维风格基因抽取器 + 4 档非学术文风预设
 │   │   └── scripts/
 │   │       └── stylometry_audit.py                 # 100% 离线中英文体审计（academic/general/narrative）
@@ -139,7 +140,7 @@ de-ai-writing-craft/
 
 ## 🔍 离线文体审计脚本用法
 
-`stylometry_audit.py` 零第三方依赖（Python 3.8+；macOS/Linux 使用 `python3`，Windows 使用 `python`），支持 UTF-8 / UTF-16/32 BOM / GB18030 `.txt` 编码、自动识别单换行 `.txt` 与 Markdown（`--layout auto|markdown|lines`）、支持单文件或整目录批量扫描，并自动忽略 YAML frontmatter、代码块、LaTeX 公式、直接引语块、脚注与图表标题：
+`stylometry_audit.py` 零第三方依赖（Python 3.8+；macOS/Linux 用 `python3`，Windows 用 `python`）。脚本支持 UTF-8 / UTF-16/32 BOM / GB18030 `.txt` 编码，自动识别单换行 `.txt` 与 Markdown（`--layout auto|markdown|lines`），支持单文件或整目录批量扫描。审计时会自动跳过 YAML frontmatter、代码块、LaTeX 公式、直接引语块与图表标题：
 
 ```bash
 # 1. 自动识别中英文（英文默认 plain 平实学术档，中文默认 academic 学术专项档）

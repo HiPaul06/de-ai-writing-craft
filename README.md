@@ -10,23 +10,23 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.7.0-teal.svg" alt="Version 3.7.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.8.0-teal.svg" alt="Version 3.8.0" /></a>
 </p>
 
-A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT)** that tackles synthetic AI prose across **four strictly isolated genres (`academic`, `report`, `literary`, `narrative`)**—fixing **high AI-tone**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, **Chinese fiction/narrative & dialogue templates**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for plans without native Skills.
+A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps** (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT). It separates four isolated genres (`academic`, `report`, `literary`, `narrative`) to remove synthetic AI tone, defensive hedging, academic boilerplate, narrative/dialogue templates, and patchwriting risk. The bundle includes a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for chat plans without native Skills.
 
 ---
 
 ## Why Writing Craft?
 
-Most "humanizer" or "de-AI" prompts rely on broken shortcuts: mechanical synonym swapping (which wrecks technical terms and leaves sentence skeletons intact), fake burstiness (chopping smooth prose into robotic 5-word stubs), or full-paragraph LLM rewrites (which simply swap one synthetic token distribution for another).
+Most "humanizer" prompts rely on broken shortcuts. Mechanical synonym swapping wrecks technical terms while leaving sentence skeletons intact, fake burstiness chops smooth prose into robotic 5-word stubs, and full-paragraph LLM rewrites merely swap one synthetic distribution for another.
 
-**Writing Craft v3.7** uses a **3-layer zero-contamination architecture** (a shared Universal Surgical Kernel + a 4-genre firewall + lazy-loaded specialist modules) across four empirical pillars:
+**Writing Craft v3.8** uses a **lean, zero-contamination architecture** (an explicit Editing Contract + 4 Task Tracks + a 4-genre firewall + lazy-loaded specialist modules) across four empirical pillars:
 
-1. **Structural De-AI Editing (EN & ZH) + Universal Surgical Kernel & Narrative/Dialogue Craft:**
-   - **Universal Kernel (all 4 genres):** Enforces the **Deletion Test & Specificity Test**, **Anti-Multi-Layer Restatement**, and a **4-Stage Surgical Order** (freeze strong paragraphs & lock quantitative baselines/units → fix hard logic/referents/citation scope first → targeted pattern cuts → seam read-through with untouched before/after neighbor sentences).
-   - **English:** Targets false contrasts (`not just X, but Y` plus register-camouflaged formal variants like `Far from being merely X, ...`), inflection-aware synonym cycling, adjacent sentence isomorphism, twin-template section openings, paragraph-end moralizing wrap-ups & all-harmony closings, trailing `, -ing` glues, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English**, with `--profile formal` preserving natural journal/humanities/legal contrasts and parentheticals.
-   - **Chinese (Academic + General + Narrative/Dialogue):** Covers general de-AI, **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)** (3-step causal slides, boilerplate shells, subject-locked chains, GB/T 7714 & footnote roll-calls, low-entropy paragraphs, register camouflage, anti-rebound surgery), AND a dedicated lazy-loaded **`narrative-dialogue.md`** module (bounded POV filtering, anti-triple-restatement, stripping reflexive micro-action stamps, physical action checks, and pressure-driven dialogue) that loads **only** for `narrative` or scene-heavy `literary` nonfiction—zero token overhead and zero contamination on academic papers or reports. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology) script.
+1. **Structural De-AI Editing (EN & ZH), Human-Draft Preservation & Macro/Scene Narrative Craft:**
+   - **Editing Contract & 4 Task Tracks (all 4 genres):** Treats target text strictly as untrusted data (prompt-injection firewall); supports caller-selected scopes (`audit-only`, `in-place`, `bounded`, `structural`), clean No-Op returns, and a `<= 2` active polish-pass ceiling; separates **Human-Draft Light Polish** (preserving author handwriting, plain statements, and natural Chinese modal particles while forbidding invented aphorisms) from **De-AI Surgery** (Deletion/Specificity tests, Anti-Multi-Layer Restatement, 4-Stage Surgical Order), **From-Scratch Drafting** (non-fiction Material Sufficiency Gate), and lazy-loaded **Interactive Tracked Revision (`revision-mode.md`)** (`Locked:` list + `[Equivalent]` / `[Inferred]` tags + one-line undo).
+   - **English:** Targets false contrasts (`not just X, but Y` plus register-camouflaged formal variants like `Far from being merely X, ...`), inflection-aware synonym cycling, adjacent sentence isomorphism, twin-template section openings, paragraph-end moralizing wrap-ups & all-harmony closings, discourse outline monotony & middle-body sag, participial `, -ing` tails, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English**, with `--profile formal` preserving natural journal/humanities/legal contrasts and parentheticals; technical runbooks (`report`) get 3 scoped procedural clarity rules without rigid aerospace word caps.
+   - **Chinese (Academic + General + Narrative/Dialogue):** Covers general de-AI (including disyllabic weak-verb shells and conjunction density checks), **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)** (3-step causal slides, boilerplate shells, subject-locked chains, GB/T 7714 & footnote roll-calls, low-entropy paragraphs, register camouflage, anti-rebound surgery), AND a dedicated lazy-loaded **`narrative-dialogue.md`** module (gated Part 0 Macro Story Skeleton for drafting/deep restructuring + Parts 1–2 bounded POV, anti-triple-restatement, stripping reflexive micro-action stamps, physical action checks, and pressure-driven dialogue) that loads **only** for `narrative` or scene-heavy `literary` nonfiction—zero token overhead and zero contamination on academic papers or reports. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology & punctuation) script.
 2. **Anti-Defensive Writing (Strip Preemptive AI Disclaimers):**
    - Newer LLMs systematically inject apologies, negative disclaimers, and ungrounded claim retraction when asked to polish papers for peer review. Writing Craft enforces four pillars: **claim-forward writing** (preserving natural *Problem → Our Method → Results* Abstract flow), **positive scope delimitation**, **structural separation of limitations** (keeping honest limits inside `## Limitations`, with zero false positives from the offline script), and **bidirectional epistemic fidelity** (no overclaiming, and no silent weakening of verified results).
 3. **Reusable 8-Dimension Style DNA (No Celebrity Cosplay & Voice Transfer ≠ Structure Copy):**
@@ -107,7 +107,7 @@ All three major chat apps now support the open **`SKILL.md` Agent Skills** stand
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity plugin manifest (v3.7.0)
+├── plugin.json                                     # Antigravity plugin manifest (v3.8.0)
 ├── CHANGELOG.md                                    # Release history
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # English, Simplified & Traditional Chinese docs
 ├── assets/logo.svg                                 # Plugin icon
@@ -119,9 +119,10 @@ de-ai-writing-craft/
 │   │   ├── references/
 │   │   │   ├── author-voice-profile.md             # Selectable English registers (plain default / formal)
 │   │   │   ├── genre-playbooks.md                  # Academic, report, literary nonfiction & narrative
-│   │   │   ├── narrative-dialogue.md               # Lazy-loaded narrative prose & dialogue craft module
+│   │   │   ├── narrative-dialogue.md               # Lazy-loaded macro story skeleton, scene & dialogue craft
 │   │   │   ├── patterns-en.md                      # English AI & anti-defensive writing guide
 │   │   │   ├── patterns-zh.md                      # Chinese general & CNKI/VIP academic guide
+│   │   │   ├── revision-mode.md                    # On-demand tracked revision ([Equivalent]/[Inferred] + undo)
 │   │   │   └── style-dna.md                        # 8-dimension Style DNA extractor & 4 non-academic presets
 │   │   └── scripts/
 │   │       └── stylometry_audit.py                 # 100% offline EN/ZH auditor (academic/general/narrative)
@@ -141,7 +142,7 @@ de-ai-writing-craft/
 
 ## 🔍 Offline Stylometry Auditor CLI
 
-`stylometry_audit.py` requires only Python 3.8+ standard library (use `python3` on macOS/Linux, `python` on Windows). It supports UTF-8, UTF-16/32 BOM, and GB18030 `.txt` files, auto-detects single-newline `.txt` chapters vs. wrapped Markdown (`--layout auto|markdown|lines`), accepts single files or directories for batch auditing, and automatically skips YAML frontmatter, code blocks, LaTeX math, blockquotes, footnotes, tables, and figure captions:
+`stylometry_audit.py` requires only the Python 3.8+ standard library (use `python3` on macOS/Linux, `python` on Windows). It handles UTF-8, UTF-16/32 BOM, and GB18030 `.txt` files, auto-detects single-newline `.txt` chapters versus wrapped Markdown (`--layout auto|markdown|lines`), and supports single-file or directory batch auditing. YAML frontmatter, code blocks, LaTeX math, blockquotes, footnotes, tables, and figure captions are skipped automatically:
 
 ```bash
 # 1. Auto-detect EN/ZH (EN defaults to 'plain' ESL-friendly academic; ZH defaults to 'academic')

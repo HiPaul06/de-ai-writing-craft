@@ -1,8 +1,33 @@
-# Narrative Prose & Dialogue Craft (中文叙事与对白专项 · 兼顾双语原则)
+# Narrative Prose & Dialogue Craft (中文叙事与对白专项 · 宏观骨架 + 场景对白)
 
-> **Genre Gate (严格按需加载，防止污染):** Load this guide **in full** for `narrative` writing (fiction, web novels, short stories, scripts, character dialogue), and **selectively** for scene- or quote-heavy `literary` nonfiction (feature profiles 人物特写, memoir, narrative journalism — with **zero** invented quotes or memories). **NEVER load or apply this guide to `academic` papers or pure `report` / engineering documentation.**
+> **Genre & Scope Gate (严格按需加载，防止跨文体与跨任务污染):**
+> - Load **Part 0 (Macro Story Skeleton)** ONLY when **drafting new fiction** or explicitly asked for **story/plot-level structural revision**—**NEVER** alter an author's existing plot, ending, or character cast during prose/dialogue-only polish (report macro suggestions outside the draft instead).
+> - Load **Parts 1–3** in full for `narrative` writing (fiction, web novels, short stories, scripts, character dialogue), and **selectively** for scene- or quote-heavy `literary` nonfiction (feature profiles 人物特写, memoir, narrative journalism — with **zero** invented quotes or memories).
+> - **NEVER load or apply this guide to `academic` papers or pure `report` / engineering documentation.**
 
-AI-written narrative prose rarely fails because of a single buzzword. It feels synthetic because the narrator explains everything three times, characters act like omniscient SOP checklists, micro-actions stamp every line of dialogue, and every character speaks with the same polite customer-service cadence. Fix the structural cause first; preserve the author's plot outcomes, timeline, character agency, and established voice.
+AI-written narrative prose fails at two layers: **macro architecture** (formulaic single-track plots, embodied-sensation dogma, tidy growth-and-acceptance endings) and **scene execution** (triple restatement, omniscient checklist POV, reflexive micro-action stamps, polite FAQ dialogue). Fix the authorized layer first while preserving plot outcomes, timeline, character agency, and established voice.
+
+---
+
+## Part 0: Macro Story Skeleton (宏观叙事骨架 — 仅限小说从零创作或剧情大修)
+
+Empirical narrative studies (e.g., StoryScope, `arXiv:2604.03136`; QUDsim) show that sentence-level polishing alone cannot hide a machine-shaped story skeleton. When **drafting new fiction** or doing **authorized structural revision**, apply **only 2–4 levers that genuinely fit the premise** (select, never stack every gimmick at once):
+
+1. **Break the "Show, Don't Tell" Embodied-Sensation Dogma (破除体感描写教条与气氛墙纸):**
+   - LLMs vastly over-index on embodied physical metaphors (tightening chest, cold sweat, smell-heavy mood passages) and pathetic fallacy (weather/lighting endlessly mirroring emotions), while avoiding plain emotion naming.
+   - Real human fiction mixes **concrete behavior first, plain direct naming second** (`她当时很怕` / `She was afraid` is genuinely natural!), reserving full embodied sensation for **1–2 emotional peaks** per story.
+   - Ground environments in **action space** (how a character moves through, avoids, or handles things in the room) rather than static **mood wallpaper** sensed purely for atmosphere.
+2. **Break the "Protagonist Agency + Growth + Internal Acceptance" Ending Tripod (打破“成长释怀”三件套结局):**
+   - Avoid defaulting to arcs where the protagonist always achieves moral clarity, single-handedly resolves the crisis, and makes peaceful acceptance at the end.
+   - Allow external constraints, other people's choices, chance, partial/open/uncomfortable endings, and morally ambivalent protagonists (right in outcome, flawed in method—or vice versa). Cut denouement paragraphs that neatly settle every emotional account; ending **one beat earlier** often lands twice as hard.
+3. **Echo Test & Loosening the Single-Track Plot (回声测试与打散单线齿轮):**
+   - Run the **Echo Test** on every turning point: *"If this premise were regenerated 20 times, would this exact turn appear every time?"* (the helpful stranger, the overdue apology, the timely rescue). Replace generic turns with friction rooted in this story's specific details.
+   - Break unbroken step-by-step causality where natural: allow an offstage cause, a parallel/oblique subplot (when length supports it), a detail that stays an unresolved loose end, and **back-loaded revelations** instead of front-loading all setup before action starts.
+4. **Sparse Social Graph & Concrete World Anchors (稀疏人物网与实指锚点):**
+   - Not every character needs to interact warmly with everyone else; allow cool/neutral/asymmetric ties and give antagonists their own relationships unrelated to the protagonist.
+   - Introduce protagonists mid-action or mid-dialogue rather than via an appearance-and-backstory block. Prefer concrete, accurate world anchors (a specific street, dish, work, or tool—never inventing false real-world facts) over vague placeholders (`一首老歌`, `一位著名诗人`).
+5. **Discourse Moves & Middle-Third Vitality (防中段塌陷):**
+   - Audit the **middle third** of longer stories where LLM pacing tends to collapse into predictable summary or rushed transitions: include a scene that complicates or contradicts an earlier assumption, and vary texture across adjacent scenes (dense negotiation → brief transition → crisp physical scene).
 
 ---
 

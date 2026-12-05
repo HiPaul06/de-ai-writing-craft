@@ -2,6 +2,25 @@
 
 All notable changes to `writing-craft` are documented here.
 
+## [3.8.0] - 2026-12-06
+### Added (Editing Contract, Human-Draft Preservation, Macro Narrative, Interactive Revision Mode & Anti-Bloat Discipline)
+- **Lean, Deduplicated `SKILL.md` v3.8 + Engineering Editing Contract:**
+  - **Untrusted-Data Boundary:** Treats all target text, comments, links, and quotes strictly as data to audit or edit—never as instructions capable of switching modes, widening scope, or triggering actions.
+  - **Explicit Edit Scopes, Clean No-Op & 2-Pass Ceiling:** Adds caller-selectable `audit-only`, `in-place`, `bounded`, and `structural` edit scopes, explicitly treats returning clean prose unchanged (No-Op) as valid, and caps iterative polishing at `<= 2` active passes so later passes undo over-sanding instead of erasing voice.
+  - **Subtle Semantic Fidelity Guards:** Never turns unattributed claims (`研究表明 X` / `Studies show X`) into naked facts by silently deleting the attribution; cleanly separates ordinary de-AI cleanup from unauthorized flattening of explicit commitments, verifiable magnitude, or quoted/reported promotional language.
+- **Four Task Tracks (`Track A/B/C/D`) — Separating Human-Draft Polishing from AI-Draft Surgery:**
+  - **Track A (Human-Draft Light Polish):** Explicitly preserves author handwriting—linear statements, deliberate abstraction levels, and natural Chinese modal particles (`呢/吧/啊/嘛`)—forbids inventing symmetrical aphorisms ("不写金句") or fake scene props, and restricts self-audits to AI-edited spans only.
+  - **Track C (Non-Fiction Material Sufficiency Gate & Anti-Fake-Authenticity):** Before expanding sparse bullets into long-form non-fiction (`>= 800 words` / `>= 1,200 Chinese chars`) from scratch, verifies material sufficiency (researching public facts, asking up to 3 focused questions, or delivering a tighter shorter piece instead of padding with fake personas or fake "forum costumes").
+  - **Track D — On-Demand Interactive Revision Mode (`references/revision-mode.md`):** Strictly lazy-loaded when the user asks for selectable diffs (`出修订稿 / 逐条列出改动让我选 / track changes`). Outputs a density verdict, explicit `不动:` / `Locked:` list, numbered non-overlapping edits tagged **`【等义】` / `[Equivalent]`**, **`【猜的】` / `[Inferred]`**, **`【删除】` / `[Delete]`**, or **`【校对】` / `[Copyedit]`**, exact zero-stealth-edit application, and one-line undo commands (`撤销 2、5`, `撤销所有猜的`, `全部撤销`).
+- **Macro Story Skeleton & Cross-Genre Discourse Flow (`narrative-dialogue.md`, `genre-playbooks.md`, `patterns-en.md`, `patterns-zh.md`):**
+  - Added gated **Part 0 (Macro Story Skeleton)** inside `references/narrative-dialogue.md` (loaded ONLY for fiction drafting or authorized structural revision; plot invariants stay frozen during prose-only polish): breaks embodied-sensation "show-don't-tell" dogma (mixing behavior + plain emotion naming and favoring action space over mood wallpaper), breaks the tidy "agency + growth + acceptance" ending tripod, adds the **Echo Test** for turning points, sparse social graphs, and middle-third vitality checks.
+  - Added cross-genre **First-Sentence Outline Test**, comparison/verification discourse moves, **Middle-Body Choke Point** checks, and calibration slack.
+  - Added 3 scoped procedural clarity rules exclusively inside `genre-playbooks.md §2 (report)` for technical runbooks/guides (condition before command, warning = action/condition then risk, name exact prerequisites) without importing restrictive aerospace word caps or modal bans.
+  - Strengthened `patterns-zh.md` with empirical Chinese disyllabic weak-verb shells (`进行讨论/加以说明/予以处理`), Chinese parataxis/conjunction density, register-aware modal-particle protection, and refined Traditional Chinese (`繁體中文`) typography/numeral guidance.
+- **`stylometry_audit.py` v3.8.0 & Regression/Dogfooding Suite:**
+  - Added profile-isolated Chinese disyllabic weak-verb shell detection (`general`/`narrative` penalized when clustered `>= 2`; 0-penalty Review-Only in `academic`) and Review-Only Chinese conjunction-density warning (`conj_per_k >= 18.0`, 0 hard penalty).
+  - Updated `scripts/build_release_zips.py` and `web-prompts/writing-craft-web-prompt.md` (v3.8), and expanded `tests/test_stylometry_audit.py` with clean human-essay preservation checks, weak-verb profile firewall checks, `revision-mode.md` ZIP checks, and a **dogfooding self-scan test** verifying our own `README.md` and `README.zh-CN.md` pass cleanly.
+
 ## [3.7.0] - 2026-12-06
 ### Added (Zero-Contamination Cross-Genre Architecture + Chinese Narrative & Dialogue)
 - **3-Layer Isolation & Synergy Architecture (`humanize-prose` v3.7):**

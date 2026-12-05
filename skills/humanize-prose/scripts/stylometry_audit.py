@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.7).
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.8).
 Python standard library only. Zero network calls. Zero external uploads.
 
 Usage:
@@ -27,7 +27,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-VERSION = "3.7.0"
+VERSION = "3.8.0"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -339,6 +339,17 @@ ZH_MENTAL_RESTATE_RE = re.compile(
     r"心中涌起一阵|心中湧起一陣|一种难以言喻的|一種難以言喻的"
 )
 
+# Disyllabic weak-verb shells (penalized when clustered in general/narrative; Review-Only in academic)
+ZH_WEAK_VERB_SHELL_RE = re.compile(
+    r"(?:进行|進行)(?:讨论|討論|分析|测试|測試|评估|評估|优化|優化|处理|處理|说明|說明|修改|调整|調整|梳理|沟通|溝通)|"
+    r"(?:加以)(?:说明|說明|改进|改進|分析|处理|處理|完善|解决|解決)|"
+    r"(?:予以)(?:处理|處理|解决|解決|回应|回應|说明|說明|调整|調整)|"
+    r"(?:作出|做出)(?:决定|決定|调整|調整|回应|回應|判断|判斷|贡献|貢獻)"
+)
+
+# Explicit conjunctions for Review-Only parataxis density check (0 hard score penalty)
+ZH_CONJUNCTION_RE = re.compile(r"以及|并且|並且|同时|同時|此外|因此|然而|而且|但是|(?<=[\u4e00-\u9fff])和(?=[\u4e00-\u9fff])")
+
 # Review-only narrative cue counters (0 hard score penalty; never penalized as blacklists)
 ZH_NARRATIVE_CUE_PATTERNS: dict[str, re.Pattern[str]] = {
     "忽然/突然": re.compile(r"忽然|突然"),
@@ -502,7 +513,7 @@ def strip_inline_code_and_math(text: str) -> str:
 def clean_markdown_inline(text: str) -> str:
     """Strip images and replace Markdown links [label](url) (with 1-level balanced parens) by label."""
     text = re.sub(r"!\[[^\]]*\]\((?:[^()\s]+|\([^()\s]*\))*\)", "", text)
-    text = re.sub(r"\[([^\]]+)\]\((?:[^()\s]+|\([^()\s]*\))*\)", r"\1", text)
+    text = re.sub(r"\[([^\]]*)\]\((?:[^()\s]+|\([^()\s]*\))*\)", r"\1", text)
     return text
 
 
@@ -1292,6 +1303,8 @@ def audit_chinese(
     narrative_contrast_hits: list[tuple[int, str, str]] = []
     micro_action_hits: list[tuple[int, str, str]] = []
     mental_restate_hits: list[tuple[int, str, str]] = []
+    weak_verb_hits: list[tuple[int, str, str]] = []
+    conj_count = 0
     narrative_cue_counts: dict[str, int] = {k: 0 for k in ZH_NARRATIVE_CUE_PATTERNS}
     iso2_count = 0
     iso3_hits: list[tuple[int, str, str]] = []
@@ -1394,6 +1407,11 @@ def audit_chinese(
             for m in ZH_SIGNPOST_RE.finditer(s):
                 signpost_hits.append((idx, heading, m.group(0)))
 
+            for m in ZH_WEAK_VERB_SHELL_RE.finditer(s):
+                weak_verb_hits.append((idx, heading, m.group(0)))
+
+            conj_count += len(ZH_CONJUNCTION_RE.findall(s))
+
             for m in ZH_HALFWIDTH_PUNCT_RE.finditer(s):
                 halfwidth_hits.append((idx, heading, m.group(0)))
 
@@ -1470,6 +1488,8 @@ def audit_chinese(
 
     k_chars = max(total_chars / 1000.0, 0.25)
     signpost_per_k = round(len(signpost_hits) / k_chars, 2)
+    conj_per_k = round(conj_count / k_chars, 2)
+    conj_dense_warn = total_chars >= 200 and conj_per_k >= 18.0
     em_dash_per_k = round(em_dashes / k_chars, 2)
     mixed_quotes = curly_quotes > 0 and corner_quotes > 0
 
@@ -1477,6 +1497,7 @@ def audit_chinese(
     signpost_penalty = max(0, len(signpost_hits) - 2) + (2 if signpost_per_k > 3.5 and len(signpost_hits) >= 4 else 0)
     buzz_cap = max(2, round(total_chars / 1500))
     gloss_penalty = max(0, len(gloss_explainer_hits) - 1) * 2
+    weak_verb_penalty = max(0, len(weak_verb_hits) - 1) * 2 if profile in ("general", "narrative") else 0
     mental_cap = max(1, round(total_chars / 1200))
     narrative_penalty = (
         len(narrative_contrast_hits) * 3
@@ -1512,6 +1533,7 @@ def audit_chinese(
         + len(elevation_hits) * 3
         + len(wrapup_hits) * 2
         + gloss_penalty
+        + weak_verb_penalty
         + narrative_penalty
         + len(causal_slide_hits) * 3
         + len(academic_shell_hits) * 2
@@ -1583,6 +1605,10 @@ def audit_chinese(
         "narrative_contrast_hits": narrative_contrast_hits,
         "micro_action_hits": micro_action_hits,
         "mental_restate_hits": mental_restate_hits,
+        "weak_verb_hits": weak_verb_hits,
+        "conj_count": conj_count,
+        "conj_per_k": conj_per_k,
+        "conj_dense_warn": conj_dense_warn,
         "narrative_cue_counts": narrative_cue_counts if profile == "narrative" else {},
         "metronome_warn": metronome_warn,
         "causal_slide_hits": causal_slide_hits,
@@ -1682,11 +1708,14 @@ def print_chinese_report(r: dict[str, Any]) -> None:
     print(
         f"[Priority 2] AI热词/黑话: {len(r['buzzword_hits'])} "
         f"| 路标词: {len(r['signpost_hits'])} ({r['signpost_per_k']}/千字) "
+        f"| 虚动词壳: {len(r['weak_verb_hits'])} "
         f"| 序数连环: {len(r['ordinal_chain_hits'])} | 层叠「的」: {len(r['de_stack_hits'])} "
         f"| 顿号过密: {len(r['dunhao_dense_hits'])} | 引文保姆直译: {len(r['gloss_explainer_hits'])}"
     )
     for idx, h, kw in r["gloss_explainer_hits"][:6]:
         print(f"  - 引文直译 [P{idx} | {h}] {kw}")
+    if r["weak_verb_hits"] and r["profile"] in ("general", "narrative"):
+        print(f"  -> 虚动词壳命中(成簇扣分): {[f'P{i}:{w}' for i, _, w in r['weak_verb_hits'][:12]]}")
     if r["buzzword_hits"]:
         print(f"  -> 热词命中: {[f'P{i}:{w}' for i, _, w in r['buzzword_hits'][:20]]}")
     if r["signpost_hits"]:
@@ -1732,10 +1761,23 @@ def print_chinese_report(r: dict[str, Any]) -> None:
     )
     show_general_rep = r["profile"] == "general" and (r["repeated_para_leads"] or r["repeated_short_sents"])
 
-    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep:
+    show_acad_weak_verbs = r["profile"] == "academic" and len(r.get("weak_verb_hits", [])) >= 3
+    show_conj_warn = bool(r.get("conj_dense_warn"))
+
+    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep or show_acad_weak_verbs or show_conj_warn:
         print("[Review-Only 人工复核提示 (不计硬分)]")
         for idx, h, sn in r["strawman_opener_hits"][:5]:
             print(f"  - 疑似无名氏稻草人起手 [P{idx} | {h}] {sn}...")
+        if show_acad_weak_verbs:
+            print(
+                f"  - 学术虚动词壳复查(不扣分): {[f'P{i}:{w}' for i, _, w in r['weak_verb_hits'][:10]]} "
+                "（学术公文适量使用合法，仅在单句冗余时精简）"
+            )
+        if show_conj_warn:
+            print(
+                f"  - 显性连词密度偏高 ({r['conj_per_k']}/千字, 共 {r['conj_count']} 处)，"
+                "建议默读检查能否用中文意合并置替代多余连词"
+            )
         if r["metronome_warn"]:
             print(
                 f"  - 句长分布偏均匀居中 (21-55字占 {sp['21_55_pct']}%, CV={r['sent_cv']})，"
@@ -1805,6 +1847,7 @@ def build_compare_summary(before: dict[str, Any], after: dict[str, Any]) -> dict
             ("Micro-Actions (微动作)", _cnt(before, "micro_action_hits"), _cnt(after, "micro_action_hits")),
             ("Mental Restate (心理复读)", _cnt(before, "mental_restate_hits"), _cnt(after, "mental_restate_hits")),
             ("Buzzwords (AI热词)", _cnt(before, "buzzword_hits"), _cnt(after, "buzzword_hits")),
+            ("Weak-Verb Shells (虚动词)", _cnt(before, "weak_verb_hits"), _cnt(after, "weak_verb_hits")),
             ("Signposts (路标词)", _cnt(before, "signpost_hits"), _cnt(after, "signpost_hits")),
             ("Stacked '的'", _cnt(before, "de_stack_hits"), _cnt(after, "de_stack_hits")),
             ("Dense '、' Lists", _cnt(before, "dunhao_dense_hits"), _cnt(after, "dunhao_dense_hits")),

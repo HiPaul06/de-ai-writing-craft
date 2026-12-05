@@ -54,8 +54,9 @@ Chinese academic papers (theses, CSSCI/CSCD journals, CNKI/VIP/Wanfang review) h
   - *Depth & source discipline:* Prioritize analytical dwell-time on core texts, archival records, or datasets over high-density single-sentence footnote parades; engage named scholars' reasoning substantively rather than hanging silent ornamental citations on textbook truisms; preserve sharp primary wording; avoid robotic takeaway closers (`这清楚说明……`) and all-harmony broadcast endings on every paragraph; skip patronizing layperson glosses (`，意思是……`) when addressing instructors or domain peers (while keeping normal concept definitions intact when introducing unfamiliar technical or policy terms).
 - **Spelling & Terminology:** Follow the user's preferred spelling convention and never distort standard domain terms just to vary wording.
 
-### Integrity Guardrails
-- Never invent citations, sample sizes, metrics, or literature claims to make a vague paragraph look specific. If a paragraph makes an unsupported claim (e.g., "Many studies show..." / "研究表明……"), narrow it to what the text actually supports or flag `[需要核实出处 / citation needed]` outside the revised text.
+### Integrity & Discourse Guardrails
+- Never invent citations, sample sizes, metrics, or literature claims to make a vague paragraph look specific. If a paragraph contains an unattributed claim (`Many studies show...` / `研究表明……`), **never silently delete the attribution to turn it into a naked fact**—keep the attribution intact and flag `[需要核实出处 / citation needed]` outside the text unless the user explicitly authorizes removing the claim.
+- **Middle-body & discourse check (Introduction / Literature Review / Discussion):** Audit the middle third hardest where LLM prose tends to sag into predictable consequence-and-summary filler. Check whether adjacent paragraphs include genuine comparison, boundary testing, or counter-evidence rather than repeating *statement → consequence → takeaway* (keep Methods/Results scannably structured as normal).
 
 ---
 
@@ -72,7 +73,12 @@ Chinese academic papers (theses, CSSCI/CSCD journals, CNKI/VIP/Wanfang review) h
   - Use bullets or tables when readers compare options, track milestones, or scan specs.
   - Convert padded `- **Label:** Label does X...` lists into direct prose or tighter bullets without redundant labels.
   - Strip decorative emojis, clickbait headings, and empty motivational closers.
-- **Preserve technical artifacts:** Keep commands, version numbers, API names, parameters, file paths, and dates exact.
+- **Preserve technical artifacts & procedural clarity (for runbooks, API guides & technical procedures):**
+  - Keep commands, version numbers, API names, parameters, file paths, and dates exact. Never repeat a heading verbatim in the opening sentence (`## Latency` → skip `Latency matters.`).
+  - **Condition before command:** Put the triggering condition first (`If the migration fails, inspect logs/migrate.log` / `若迁移失败，先查 logs/migrate.log`), never bury a critical condition after an irreversible step.
+  - **Warning = action/condition first, risk immediately after:** (`Do not run this against production. The command drops existing tables.` / `切勿在生产环境执行：该命令会清空现有表。`)
+  - **Name exact prerequisites before the step that needs them:** Identify the host, service, flag, or prior state explicitly (`Restart the sync worker on the job host` rather than vague `Restart the service`).
+  - *(Do NOT import strict aerospace word caps or ban normal modals like `may/should` into general reports or academic writing.)*
 - **Optional voice preset:** Only the `first-principles-essay` preset in `style-dna.md` fits technical memos/engineering narratives; avoid literary presets in business/status reports.
 
 ---
@@ -87,15 +93,19 @@ Chinese academic papers (theses, CSSCI/CSCD journals, CNKI/VIP/Wanfang review) h
 - **Cut post-scene lecturing & redundant multi-layer restatement:** After an image, dialogue, or anecdote, stop—do not append a sentence explaining what it symbolizes (`This moment reminded me that...`, `这一刻我明白了，原来……`).
 - **Break symmetrical cadence:** Avoid paragraph after paragraph of balanced antitheses, tricolons, or aphoristic punchlines. Let sentences breathe unevenly—a meandering reflection followed by a plain short observation, or ending a paragraph quietly without a grand summary.
 - **Preserve authentic tension & voice:** Keep genuine hesitation, mixed feelings, dry humor, contradiction, or understatement. Never smooth an honest opinion into "both sides have merit" (`各有利弊/见仁见智`).
-- **Selective narrative synergy (人物特写 / 纪实非虚构 / 场景化随笔):** When a nonfiction essay or feature profile includes live scenes or real interview quotes, selectively load `references/narrative-dialogue.md` for scene restraint, speaker anchoring, and cutting decorative micro-actions—while enforcing **strict non-fiction factuality**.
+- **Human-draft preservation & anti-fake-authenticity (真人初稿保手迹 + 拒绝“伪真实戏服”):**
+  - When polishing a user's **own** essay or column (Track A), treat plain linear statements, modest roughness, the author's chosen abstraction level, and natural Chinese modal particles (`呢/吧/啊/嘛`) as handwriting—not defects to polish away. Never manufacture symmetrical aphorisms ("不写金句"), and self-audit **only the spans you changed**.
+  - Never cosplay "human grit" by sprinkling fake internet slang (`老铁/谢邀/讲真`) or invented atmospheric props (`凌晨三点的屏幕/冷掉的咖啡/窗外下着雨`) into non-fiction. Real human presence comes from concrete material provenance (what happened, what surprised you, what evidence shifted your view, what remains unsettled).
+- **Discourse flow & first-sentence outline check:** Read only the first sentence of each paragraph in order—if they form a sterile administrative outline (*background → cause → effect → moral*), break the lockstep sequence, vary paragraph texture across the middle third, and let at least one paragraph compare, question, or complicate an earlier assumption.
+- **Selective narrative synergy (人物特写 / 纪实非虚构 / 场景化随笔):** When a nonfiction essay or feature profile includes live scenes or real interview quotes, selectively load `references/narrative-dialogue.md` **Parts 1–2** for scene restraint, speaker anchoring, and cutting decorative micro-actions—while enforcing **strict non-fiction factuality** (never load Part 0 fiction plot invention).
 - **Optional Style DNA & presets:** Load `references/style-dna.md` if the user wants to extract their own writing Style DNA from 2–5 past essays or opt into one of the four de-caricatured presets (`plainspoken-observational`, `lucid-skeptical`, `austere-incisive`, `first-principles-essay`).
-- **Strict non-fiction fact boundary:** In non-fiction essays, feature profiles, book/film reviews, or personal reflections, NEVER invent personal anecdotes, childhood memories, unrecorded quotes, or fake sensory experiences the author did not provide. Work strictly from the author's real materials.
+- **Strict non-fiction fact boundary & Material Sufficiency Gate:** In non-fiction essays, feature profiles, book/film reviews, or personal reflections, NEVER invent personal anecdotes, childhood memories, unrecorded quotes, or fake sensory experiences. When drafting a long-form non-fiction piece from scratch (`>= 800 words` / `>= 1,200 Chinese chars`) from sparse bullets, verify materials first—research public facts or ask up to 3 focused questions; if told to write directly with thin material, deliver a tighter, shorter real draft instead of padding.
 
 ---
 
 ## 4. Fiction, Novels, Scripts & Character Dialogue (`narrative` — 小说 / 网文 / 故事 / 剧本 / 对白)
 
-> **Module Routing:** Always pair this section with `references/narrative-dialogue.md` (and `stylometry_audit.py --lang zh --profile narrative` when auditing locally). **Never** apply academic paper rules, citation-density checks, or short-dialogue staccato penalties here.
+> **Module Routing:** Always pair this section with `references/narrative-dialogue.md` (and `stylometry_audit.py --lang zh --profile narrative` when auditing locally). Load **Part 0 (Macro Story Skeleton)** ONLY when drafting new fiction or explicitly authorized to restructure plot/endings; for prose/dialogue-only polish on an existing draft, freeze plot invariants and apply **Parts 1–2** only. **Never** apply academic paper rules, citation-density checks, or short-dialogue staccato penalties here.
 
 ### Core Standard
 **Clear perspective, honest cause-and-effect, pressure-driven turns, and task-driven rhythm.** Let readers immediately see who is acting, what they want, what constrains them, and what actually changed—without the narrator hovering overhead explaining every beat.

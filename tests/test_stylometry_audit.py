@@ -90,6 +90,7 @@ class TestPackagingAndSpec(unittest.TestCase):
                 self.assertIn("humanize-prose/references/patterns-en.md", names)
                 self.assertIn("humanize-prose/references/patterns-zh.md", names)
                 self.assertIn("humanize-prose/references/narrative-dialogue.md", names)
+                self.assertIn("humanize-prose/references/revision-mode.md", names)
                 for n in names:
                     self.assertNotIn("\\", n)
                     self.assertTrue(n.startswith("humanize-prose/"), f"Bad root dir: {n}")
@@ -107,6 +108,7 @@ class TestPackagingAndSpec(unittest.TestCase):
                 names = zf.namelist()
                 self.assertIn("humanize-prose/SKILL.md", names)
                 self.assertIn("humanize-prose/references/narrative-dialogue.md", names)
+                self.assertIn("humanize-prose/references/revision-mode.md", names)
                 self.assertIn("humanize-prose/scripts/stylometry_audit.py", names)
                 for n in names:
                     self.assertNotIn("__pycache__", n)
@@ -493,6 +495,75 @@ class TestV37NarrativeTxtEncodingAndBatch(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(res_bad_flag.returncode, 2)
+
+
+class TestV38HumanPreservationWeakVerbsAndDogfood(unittest.TestCase):
+    def test_clean_human_essay_with_modal_particles_passes_cleanly(self) -> None:
+        human_essay = (
+            "## 凌晨五点记事\n\n"
+            "昨晚写完接口已经一点多了吧，倒在沙发上本来想眯十分钟，结果直接睡到了天亮。"
+            "桌上那杯茶早凉透了呢，喝一口怪涩的，但总算把脑子叫醒了。\n\n"
+            "其实做小工具就是这样啊，平时看起来全是琐碎活儿，真跑顺了又觉得省心。"
+            "此外，把边界条件提前写进测试里，后来返工少了一大半。\n"
+        )
+        r = run_json(human_essay, ["--lang", "zh", "--profile", "general"])
+        self.assertEqual(r["score"], 0, f"Clean human essay falsely penalized: {r}")
+
+    def test_weak_verb_shells_profile_isolation_and_conjunction_review(self) -> None:
+        padded_doc = (
+            "## 项目复盘\n\n"
+            "团队先对历史日志进行讨论，再对旧流程进行优化，并对异常单据加以说明，最后由值班组予以处理并作出决定。\n"
+        )
+        r_gen = run_json(padded_doc, ["--lang", "zh", "--profile", "general"])
+        self.assertGreaterEqual(len(r_gen["weak_verb_hits"]), 4)
+        self.assertGreaterEqual(r_gen["score"], 6)
+
+        # Academic profile keeps weak-verb shells as 0-penalty Review-Only so formal Chinese papers are not over-penalized
+        r_acad = run_json(padded_doc, ["--lang", "zh", "--profile", "academic"])
+        self.assertGreaterEqual(len(r_acad["weak_verb_hits"]), 4)
+        self.assertEqual(r_acad["score"], 0, f"Academic profile should not hard-penalize weak verbs: {r_acad}")
+
+        # Dense explicit conjunctions trigger Review-Only warning (0 hard penalty)
+        conj_doc = (
+            "## 说明\n\n"
+            + (
+                "小张和小李整理了文档，并且补充了案例，同时核对了接口，但是时间较紧，因此先发初稿，而且明天继续更新，然而部分细节仍待确认，以及还要补截图。"
+                * 3
+            )
+            + "\n"
+        )
+        r_conj = run_json(conj_doc, ["--lang", "zh", "--profile", "general"])
+        self.assertTrue(r_conj["conj_dense_warn"], f"Expected conj_dense_warn on dense conjunctions: {r_conj}")
+
+    def test_dogfooding_self_scan_on_repo_readmes(self) -> None:
+        # Strip illustrative quoted examples, code spans, tables, and HTML blocks before scanning our own docs
+        def _strip_illustrative(md: str) -> str:
+            lines: list[str] = []
+            in_fence = False
+            for raw in md.splitlines():
+                s = raw.strip()
+                if s.startswith("```"):
+                    in_fence = not in_fence
+                    continue
+                if in_fence or s.startswith("|") or s.startswith("<") or s.startswith(">"):
+                    continue
+                cleaned = re.sub(r"`[^`]+`", "", raw)
+                cleaned = re.sub(r'"[^"\n]{1,120}"', "", cleaned)
+                cleaned = re.sub(r"“[^”\n]{1,120}”|「[^」\n]{1,120}」", "", cleaned)
+                lines.append(cleaned)
+            return "\n".join(lines) + "\n"
+
+        en_readme = _strip_illustrative((REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+        r_en = run_json(en_readme, ["--lang", "en", "--profile", "formal"])
+        self.assertLessEqual(r_en["score"], 6, f"README.md failed dogfooding self-scan: {r_en}")
+
+        zh_readme = _strip_illustrative((REPO_ROOT / "README.zh-CN.md").read_text(encoding="utf-8"))
+        r_zh = run_json(zh_readme, ["--lang", "zh", "--profile", "general"])
+        self.assertLessEqual(r_zh["score"], 6, f"README.zh-CN.md failed dogfooding self-scan: {r_zh}")
+
+        tw_readme = _strip_illustrative((REPO_ROOT / "README.zh-TW.md").read_text(encoding="utf-8"))
+        r_tw = run_json(tw_readme, ["--lang", "zh", "--profile", "general"])
+        self.assertLessEqual(r_tw["score"], 6, f"README.zh-TW.md failed dogfooding self-scan: {r_tw}")
 
 
 if __name__ == "__main__":

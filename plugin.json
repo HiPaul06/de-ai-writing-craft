@@ -1,12 +1,12 @@
 {
   "name": "writing-craft",
   "displayName": "Writing Craft (Humanize, Anti-Defensive, Style DNA & Originality)",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "author": {
     "name": "HiPaul",
     "url": "https://github.com/HiPaul06"
   },
-  "description": "Bilingual (English & Chinese) natural writing (humanize-prose), anti-defensive writing, Style DNA extraction, Chinese/English academic de-AI rules, Chinese narrative & dialogue de-templating, and academic originality / safe paraphrasing (academic-originality). Loads on demand without polluting coding sessions.",
+  "description": "Bilingual (English & Chinese) natural writing (humanize-prose), anti-defensive writing, human-draft preservation, Style DNA extraction, Chinese/English academic de-AI rules, macro & scene narrative/dialogue craft, interactive tracked revision mode, and academic originality / safe paraphrasing (academic-originality). Loads on demand without polluting coding sessions.",
   "logo": "assets/logo.svg",
   "homepage": "https://github.com/HiPaul06/de-ai-writing-craft",
   "repository": "https://github.com/HiPaul06/de-ai-writing-craft",
