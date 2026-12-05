@@ -1,6 +1,6 @@
-# Genre Playbooks (学术 · 普通报告 · 文学随笔)
+# Genre Playbooks (学术 · 普通报告 · 文学随笔 · 叙事小说与对白)
 
-"说人话" / sounding human depends on who is reading and why. Apply the matching playbook below before drafting or rewriting.
+"说人话" / sounding human depends on who is reading and why. Apply the matching playbook below before drafting or rewriting—and keep strict boundaries between genres so one craft's rules never pollute another.
 
 ---
 
@@ -77,17 +77,33 @@ Chinese academic papers (theses, CSSCI/CSCD journals, CNKI/VIP/Wanfang review) h
 
 ---
 
-## 3. Literary, Essays & Reflective Writing (`literary` — 文学写作 / 随笔 / 书评影评 / 观点文章)
+## 3. Literary, Essays, Reviews & Narrative Nonfiction (`literary` — 文学随笔 / 书评影评 / 观点文章 / 人物特写与纪实非虚构)
 
 ### Core Standard
-**Specificity over abstraction, restraint over melodrama, showing over lecturing.** Good human essays and literary prose trust the reader instead of underlining the moral after every scene.
+**Specificity over abstraction, restraint over melodrama, showing over lecturing.** Good human essays and narrative nonfiction trust the reader instead of underlining the moral after every scene.
 
 ### Anti-AI Traps Specific to Literary & Essay Prose
 - **Cut stock "poetic AI" imagery:** Overused atmospheric clichés (`tapestries of light`, `echoes of`, `symphony of`, `silent witness`; 中文里的 `光影交错`, `泛起涟漪`, `齿轮/青苔/霓虹` 万能意象, 堆砌四字抒情词). Keep concrete, grounded details from the original.
-- **Cut post-scene lecturing:** After an image, dialogue, or anecdote, stop—do not append a sentence explaining what it symbolizes (`This moment reminded me that...`, `这一刻我明白了，原来……`).
+- **Cut post-scene lecturing & redundant multi-layer restatement:** After an image, dialogue, or anecdote, stop—do not append a sentence explaining what it symbolizes (`This moment reminded me that...`, `这一刻我明白了，原来……`).
 - **Break symmetrical cadence:** Avoid paragraph after paragraph of balanced antitheses, tricolons, or aphoristic punchlines. Let sentences breathe unevenly—a meandering reflection followed by a plain short observation, or ending a paragraph quietly without a grand summary.
 - **Preserve authentic tension & voice:** Keep genuine hesitation, mixed feelings, dry humor, contradiction, or understatement. Never smooth an honest opinion into "both sides have merit" (`各有利弊/见仁见智`).
+- **Selective narrative synergy (人物特写 / 纪实非虚构 / 场景化随笔):** When a nonfiction essay or feature profile includes live scenes or real interview quotes, selectively load `references/narrative-dialogue.md` for scene restraint, speaker anchoring, and cutting decorative micro-actions—while enforcing **strict non-fiction factuality**.
 - **Optional Style DNA & presets:** Load `references/style-dna.md` if the user wants to extract their own writing Style DNA from 2–5 past essays or opt into one of the four de-caricatured presets (`plainspoken-observational`, `lucid-skeptical`, `austere-incisive`, `first-principles-essay`).
-- **Strict fact/fiction boundary:**
-  - In **fiction/creative writing**, inventing sensory detail or dialogue is part of the craft when requested.
-  - In **non-fiction essays, book/film reviews, or personal reflections**, NEVER invent personal anecdotes, childhood memories, or fake sensory experiences the author did not provide. Work strictly from the author's real thoughts and materials.
+- **Strict non-fiction fact boundary:** In non-fiction essays, feature profiles, book/film reviews, or personal reflections, NEVER invent personal anecdotes, childhood memories, unrecorded quotes, or fake sensory experiences the author did not provide. Work strictly from the author's real materials.
+
+---
+
+## 4. Fiction, Novels, Scripts & Character Dialogue (`narrative` — 小说 / 网文 / 故事 / 剧本 / 对白)
+
+> **Module Routing:** Always pair this section with `references/narrative-dialogue.md` (and `stylometry_audit.py --lang zh --profile narrative` when auditing locally). **Never** apply academic paper rules, citation-density checks, or short-dialogue staccato penalties here.
+
+### Core Standard
+**Clear perspective, honest cause-and-effect, pressure-driven turns, and task-driven rhythm.** Let readers immediately see who is acting, what they want, what constrains them, and what actually changed—without the narrator hovering overhead explaining every beat.
+
+### Key Moves
+- **Lock plot invariants first:** Before revising style, freeze plot outcomes, character choices, relationship stages, timeline order, quantitative baselines, and what each character knows vs does not know. Never smuggle in unauthorized secrets or new plot deals when asked only to polish prose/dialogue.
+- **Filter scenes through bounded POV:** Show what matters to the viewpoint character's current goal and pressure instead of running an omniscient room-and-risk inventory.
+- **Cut triple restatement & reflexive micro-action stamps:** Do not pair a clear action with an explicit mental restatement (`他知道/明白/意识到……`) and a narrator verdict; strip mechanical micro-actions (`抿嘴`/`喉结滚动`/`指尖蜷起`/`缓缓移开视线`) appended to ordinary exchanges, and trust plain `说`/`问`.
+- **Keep dialogue anchored and reactive:** Clarify the contested object, units/baselines, and speaker anchors first; make each reply answer the active pressure (pushback, bargain, dodge, interruption, or action) rather than reciting textbook exposition.
+- **Match paragraph rhythm to narrative task:** Break both monotonous *observe → explain → summarize* blocks and long cascades of `<=20`-char one-line narration paragraphs—while keeping snappy short dialogue exchanges untouched.
+- **Verify physical logic & seam continuity:** Confirm every physical action works on a mental camera (grip, distance, prop ownership) and read revised passages together with untouched before/after paragraphs.

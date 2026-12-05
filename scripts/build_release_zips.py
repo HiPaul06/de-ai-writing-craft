@@ -25,12 +25,12 @@ FORBIDDEN_EXTS = {".py", ".pyc", ".pyo", ".sh", ".bash", ".zsh", ".ps1", ".bat",
 
 WEB_WORKFLOW_REPLACEMENT = """## Detection-Before-Edit Audit Workflow (For Existing Drafts)
 
-1. **Structural & semantic scan first:** Load the matching reference guide(s) (`patterns-en.md` / `patterns-zh.md`, `genre-playbooks.md`, `author-voice-profile.md`) and audit the draft paragraph by paragraph against the 4-tier triage (Priority 1 structural tells, Priority 2 register/cohesion clusters, Review-Only human judgment, Protected false-positive guard).
-2. **Apply localized surgical edits** (or present a concise audit report before editing when the user asked for a review first), preserving every fact, number, citation scope, authorship cue, and markdown structure.
+1. **Structural & semantic scan first:** Load only the references matching your genre (`patterns-en.md` / `patterns-zh.md`, `genre-playbooks.md`, `author-voice-profile.md`, and `narrative-dialogue.md` strictly for `narrative` or scene-heavy `literary` nonfiction—never for `academic` or pure `report`), and audit the draft paragraph by paragraph against the 4-tier triage (Priority 1 structural tells, Priority 2 register/cohesion clusters, Review-Only human judgment, Protected false-positive guard).
+2. **Apply the 4-Stage Surgical Order (Freeze → Hard Logic/Units/Referents → Surgical Pattern & Deletion/Specificity Cuts → Seam Read-Through)**—or present a concise audit report before editing when the user asked for a review first—preserving every invariant fact, number, unit/denominator, citation scope, authorship cue, plot outcome, and markdown structure.
 3. **Final 3-Question Self-Check:**
-   - *(a)* Read aloud mentally—does any sentence still sound like officialese, translationese, defensive disclaimers, chopped bullet prose, or an awkward splice?
-   - *(b)* Bidirectional fidelity & attribution—can every fact, number, hedge, term, figure/table label, ownership cue (`our / 本文提出`), and citation scope be traced 100% to the original draft, with neither overclaiming nor silent claim retraction?
-   - *(c)* Register & structural discipline—does the Abstract follow a natural Problem → Method → Result arc, are limitations consolidated in their dedicated section, and did the edit avoid both fake staccato and casual dumbing-down?
+   - *(a)* Read edited spans **with their untouched before/after neighbor sentences**—does any sentence still sound like officialese, translationese, defensive disclaimers, redundant action/mental restatement, chopped bullet prose, or an awkward splice?
+   - *(b)* Bidirectional fidelity & attribution—can every fact, number, unit/denominator, hedge, term, figure/table label, ownership cue (`our / 本文提出`), citation scope, and character/plot state be traced 100% to the original draft, with neither overclaiming nor silent claim retraction?
+   - *(c)* Genre & structural discipline—does the Abstract follow a natural Problem → Method → Result arc with limitations consolidated (academic), does the report stay BLUF (report), or do perspective/dialogue/pacing hold cleanly (narrative), avoiding both fake staccato and casual dumbing-down?
 """
 
 

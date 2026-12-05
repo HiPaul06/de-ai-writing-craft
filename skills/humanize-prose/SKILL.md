@@ -3,17 +3,18 @@ name: humanize-prose
 description: >-
   Make Chinese and English prose sound naturally human ("说人话"), strip defensive AI hedging
   ("叠甲"), and remove structural AI writing tells across academic papers, technical/business
-  reports, and literary essays while preserving facts, citations, epistemic certainty, and author
-  voice—including Chinese academic AIGC pattern fixes and optional Style DNA extraction. Auto-use
-  when the user asks to draft, polish, humanize, unslop, fix defensive writing, extract writing
-  Style DNA, or remove AI tone from prose
-  (去AI率、去AI味、降AI率、降AIGC、降AI痕迹、反防御性写作、去叠甲、润色、潤色、说人话、說人話、自然改写、自然改寫、作家风格/文风提取).
+  reports, literary essays, and Chinese fiction/narrative dialogue while preserving facts,
+  citations, epistemic certainty, and author voice—including Chinese academic AIGC pattern fixes,
+  narrative/dialogue de-templating, and optional Style DNA extraction. Auto-use when the user asks
+  to draft, polish, humanize, unslop, fix defensive writing, extract writing Style DNA, or remove
+  AI tone from prose
+  (去AI率、去AI味、降AI率、降AIGC、降AI痕迹、反防御性写作、去叠甲、润色、潤色、说人话、說人話、自然改写、自然改寫、作家风格/文风提取、小说去AI味、网文改写、对白润色、叙事自然化).
   Do NOT activate for routine code comments, commit messages, short bug tickets, or pure
   programming Q&A unless the user explicitly asks to polish prose.
 license: MIT
 ---
 
-# Humanize Prose v3.6 (中英双语 · 去 AI 味、反防御性写作、多文体隔离、中文学术专项与 Style DNA)
+# Humanize Prose v3.7 (中英双语 · 去 AI 味、反防御性写作、四文体隔离与协同、叙事对白、中文学术专项与 Style DNA)
 
 Write and edit Chinese and English prose so it reads like a real human reasoning for a specific reader—grounded in empirical stylistics rather than folklore word blacklists, mechanical staccato rewriting, dumbing down academic register, or destructive sampler tricks.
 
@@ -56,43 +57,56 @@ Write and edit Chinese and English prose so it reads like a real human reasoning
      - Normal numbered subheadings, genuine causal explanations (`this means / 这意味着`, plain `，说明……`), natural list lead-ins (`原因如下：`), accurate domain definitions, in-body questions, blockquotes, code blocks, LaTeX math, citations, figure/table captions, and confirmed author habits.
 8. **Zero fabricated references:** Never invent citations, DOIs, arXiv IDs, or URLs. Verify references live whenever network access is available; mark any unverified claim explicitly as `[需要核实出处 / citation needed]`.
 
-## Non-Negotiable Priority Order
+## Non-Negotiable Priority Order & Universal Surgical Kernel (跨文体通用外科内核)
 
-1. **Preserve truth, precision, authorship, and citation scope (`信息守恒`).** Never fabricate facts, numbers, dates, citations, data, mechanisms, or first-person experiences. Every substantive claim, hedge, and attribution after editing must trace directly to source facts.
-2. **Respect genre, register, and scope.** Academic writing stays disciplined and evidence-bound; technical/business reports stay direct; literary essays keep nuance.
+1. **Preserve truth, precision, authorship, and citation scope (`信息守恒`).** Never fabricate facts, numbers, dates, citations, data, mechanisms, plot deals, or first-person experiences. Every substantive claim, hedge, and attribution after editing must trace directly to source facts.
+2. **Respect genre, register, and scope.** Academic writing stays disciplined and evidence-bound; technical/business reports stay direct; literary essays keep nuance; fiction/narrative dialogue preserves plot outcomes, timeline, and character agency.
 3. **Match real author voice or Style DNA when provided.** A genuine user-written sample (or project-local `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` Style DNA card) overrides generic defaults.
-4. **Minimal localized surgery on good/existing drafts; atomic-fact rebuild only on heavily templated AI drafts.**
+4. **Two Universal Pruning Tests + Anti-Multi-Layer Restatement (删冗双检与反“同义多连证”):**
+   - **Deletion Test (删除测试):** Mentally remove a candidate sentence or clause—if factual accuracy, evidence, causal chain, register, rhythm, and discourse continuity remain intact, cut it.
+   - **Specificity Test (具体性测试):** Ask what concrete action, mechanism, variable, condition, or consequence an abstract phrase maps to. Replace vague abstraction with the draft's real evidence; if missing, flag the gap instead of inventing details.
+   - **Anti-Multi-Layer Restatement (反多连证):** LLMs routinely prove the same point 2–3 times in layered wraps (*Academic/Report:* metric → paraphrased restatement → hollow significance tail; *Narrative/Essay:* action → inner realization → narrator explanation). Keep the single layer that carries the sharpest information or tension.
+5. **Strict 4-Stage Surgical Order with Frozen Zones & Seam Read-Through (冻结区四步改稿序与接口连读):**
+   - **Step A — Freeze & Lock:** Keep strong, unflagged paragraphs frozen; lock invariant facts, units/denominators (single vs cumulative, individual vs group, % vs percentage points), citations, authorship, timeline/knowledge bounds, and boundary links into adjacent untouched text.
+   - **Step B — Fix Hard Logic First:** Repair causal gaps, ambiguous referents/pronouns, unit/baseline mismatches, citation-scope drift, and physically/logically impossible wording *before* touching prose polish.
+   - **Step C — Surgical Pattern Cuts:** Apply Deletion/Specificity tests and genre-matched AI fixes—localized surgery on solid drafts, atomic-fact rebuilding only on heavily templated AI drafts.
+   - **Step D — Seam & Cadence Read-Through:** Read edited spans *together with the 1–2 untouched sentences immediately before and after them* to verify voice, register, transition, and cadence match seamlessly—restoring any connective particle or pause whose removal broke flow.
 
 ## Language, Script & Register Defaults
 
 - **Mirror the user's Chinese script:** Keep **Simplified Chinese (`简体中文`, `“”`)** when the input or target file is Simplified; keep **Traditional Chinese (`繁體中文`, `「」`/`『』`, consistent HK or TW terminology)** when the input or target file is Traditional. Only convert between Simplified and Traditional when the user asks.
 - **English register default (`plain`):** Use clear, everyday B1–B2 academic English with exact domain terminology and crisp scholarly verbs—avoiding obscure C2/GRE show-off words. Switch to `formal` register when the user requests journal-level C1–C2 prose or supplies a formal native writing sample.
 - **Chinese academic register (`academic`):** Keep rigorous scholarly Chinese while breaking rigid templates via topic-fronting, conditional framing, concrete study anchors, and natural voice variation—never casual slang.
+- **Chinese narrative / fiction register (`narrative`):** Keep natural scene perspective, plain functional verbs (`说`/`问` are healthy), and task-driven rhythm without importing academic formality or penalizing crisp dialogue exchanges.
 
-## Routing: Load Only What Matches
+## Routing: Load Only What Matches (四文体隔离与协同矩阵)
 
-Before drafting or editing, identify language, genre, and goal and load the relevant references (paths relative to `<skill-dir>`, the parent directory containing this `SKILL.md`):
-- **English text**: `references/patterns-en.md` and `references/author-voice-profile.md`
-- **Chinese text**: `references/patterns-zh.md`
-- **Genre rules**: `references/genre-playbooks.md` (`academic`, `report`, `literary`)
-- **Style DNA extraction or optional non-academic voice presets**: `references/style-dna.md` (load ONLY when user asks for voice matching, sample Style DNA extraction, or an essay/report voice preset)
-- Pair with `academic-originality` whenever similarity/plagiarism risk, paraphrasing, citation auditing, or CNKI/VIP/Turnitin report triage is involved.
+Before drafting or editing, identify language, genre (`academic`, `report`, `literary`, or `narrative`), and goal, and load **only** the matching references (paths relative to `<skill-dir>`, the parent directory containing this `SKILL.md`):
+
+| Genre / Task | Load These References | Contamination Firewall (Do NOT Load / Apply) |
+|---|---|---|
+| **`academic`** (EN/ZH papers, theses, lit reviews) | `patterns-en.md` + `author-voice-profile.md` (EN) or `patterns-zh.md` (ZH); `genre-playbooks.md` §1; pair `academic-originality` for similarity/citations | **NEVER** load `narrative-dialogue.md` or literary presets in `style-dna.md` |
+| **`report`** (work updates, tech docs, RFCs, business memos) | `patterns-en.md` or `patterns-zh.md`; `genre-playbooks.md` §2 | **NEVER** load fiction POV / micro-action rules (rely on Universal Surgical Kernel + BLUF) |
+| **`literary`** (essays, columns, reviews, feature profiles / 人物特写与纪实非虚构) | `patterns-en.md` or `patterns-zh.md`; `genre-playbooks.md` §3; **selectively** load `narrative-dialogue.md` ONLY when scenes or dialogue appear (strict non-fiction factuality: zero invented quotes/memories) | **NEVER** apply academic boilerplate rules or invent personal anecdotes |
+| **`narrative`** (fiction, novels / 网文, short stories, scripts, character dialogue) | `patterns-zh.md` (or `patterns-en.md`); `genre-playbooks.md` §4; **full `narrative-dialogue.md`** | **NEVER** apply academic register/citation rules or treat short dialogue turns as fake staccato |
+| **Style DNA / Voice Presets** | `style-dna.md` (ONLY when user asks for voice matching, sample Style DNA extraction, or an optional non-academic preset) | Never copy another topic's macro-skeleton; never apply literary presets to academic papers |
 
 ## Detection-Before-Edit Audit Workflow (For Existing Drafts)
 
-Here `<skill-dir>` refers to the directory containing this `SKILL.md` (use `python3` on macOS/Linux, `python` on Windows). For `.docx` manuscripts, convert to Markdown first (`pandoc draft.docx -t markdown -o draft.md`); raw LaTeX `.tex` macros are not natively stripped by the auditor.
+Here `<skill-dir>` refers to the directory containing this `SKILL.md` (use `python3` on macOS/Linux, `python` on Windows). For `.docx` manuscripts, convert to Markdown first (`pandoc draft.docx -t markdown -o draft.md`); raw LaTeX `.tex` macros are not natively stripped by the auditor. Supports UTF-8, UTF-16/32 BOM, GB18030 `.txt`, auto single-newline `.txt` paragraphs, and multi-file/directory batch scanning.
 
-1. **Run offline scan first (optional — when a local file and Python/shell execution are available; otherwise skip directly to Step 2):**
+1. **Run offline scan first (optional — when local file(s) and Python/shell execution are available; otherwise skip directly to Step 2):**
    - English: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang en --profile plain --out before.json` (or `--profile formal`)
-   - Chinese: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang zh --profile academic --out before.json` (or `--profile general`)
+   - Chinese Academic / General: `python <skill-dir>/scripts/stylometry_audit.py <file.md> --lang zh --profile academic --out before.json` (or `--profile general`)
+   - Chinese Narrative / Fiction / Dialogue: `python <skill-dir>/scripts/stylometry_audit.py <chapter.txt> --lang zh --profile narrative --out before.json`
    - Always prefer `--out before.json` over shell redirection `>` so Windows PowerShell never writes UTF-16 BOM files.
 2. **Semantic triage:** Check hits against the 4-tier triage (Priority 1 structural tells, Priority 2 register/cohesion clusters, Review-Only human judgment, Protected false-positive guard).
-3. **Apply localized surgical edits** (or present a concise audit report before editing when the user asked for a review first), preserving every fact, number, citation scope, authorship cue, and markdown structure.
+3. **Apply the 4-Stage Surgical Order (Freeze → Hard Logic/Units/Referents → Surgical Pattern & Deletion/Specificity Cuts → Seam Read-Through)**—or present a concise audit report before editing when the user asked for a review first—preserving every invariant fact, number, citation scope, authorship cue, plot outcome, and markdown structure.
 4. **Final 3-Question Self-Check & Re-Audit:**
-   - *(a)* Read aloud mentally—does any sentence still sound like officialese, translationese, defensive disclaimers, chopped bullet prose, or an awkward splice?
-   - *(b)* Bidirectional fidelity & attribution—can every fact, number, hedge, term, figure/table label, ownership cue (`our / 本文提出`), and citation scope be traced 100% to the original draft, with neither overclaiming nor silent claim retraction?
-   - *(c)* Register & structural discipline—does the Abstract follow a natural Problem → Method → Result arc, are limitations consolidated in their dedicated section, and did the edit avoid both fake staccato and casual dumbing-down?
-   - Re-run `stylometry_audit.py <revised.md> --compare before.json` (when local) to confirm structural metrics improved without artificial distortion.
+   - *(a)* Read edited spans **with their untouched before/after neighbor sentences**—does any sentence still sound like officialese, translationese, defensive disclaimers, redundant action/mental restatement, chopped bullet prose, or an awkward splice?
+   - *(b)* Bidirectional fidelity & attribution—can every fact, number, unit/denominator, hedge, term, figure/table label, ownership cue (`our / 本文提出`), citation scope, and character/plot state be traced 100% to the original draft, with neither overclaiming nor silent claim retraction?
+   - *(c)* Genre & structural discipline—does the Abstract follow a natural Problem → Method → Result arc with limitations consolidated (academic), does the report stay BLUF (report), or do perspective/dialogue/pacing hold cleanly (narrative), avoiding both fake staccato and casual dumbing-down?
+   - Re-run `stylometry_audit.py <revised.md> --compare before.json` (when auditing a single local file) to confirm structural metrics improved without artificial distortion.
 
 ## Long-Document Pipeline (> 800 English Words / > 1,500 Chinese Characters)
 

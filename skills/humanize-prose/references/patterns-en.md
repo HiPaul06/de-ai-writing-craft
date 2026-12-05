@@ -1,6 +1,6 @@
 # English AI Writing Patterns & Fixes
 
-Synthesized from community writing guides (including Wikipedia's *Signs of AI writing*) and academic stylistics. Patterns are ordered strongest-first. Treat them as diagnostic signals, not mechanical blacklists.
+Synthesized from community writing guides (including Wikipedia's *Signs of AI writing*) and academic stylistics. Patterns are ordered strongest-first. Treat them as diagnostic signals, not mechanical blacklists. Before editing existing drafts, apply the **Universal Surgical Kernel** (`SKILL.md`): freeze strong paragraphs, fix causal/referent/unit errors before style, run the **Deletion Test** and **Specificity Test** to cut multi-layer restatement, and read revised spans together with adjacent untouched sentences to confirm seam continuity.
 
 ## Tier 1: Staging Instead of Stating (Act on One Sighting)
 

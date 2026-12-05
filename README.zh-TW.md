@@ -10,10 +10,10 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.1-teal.svg" alt="Version 3.6.1" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.7.0-teal.svg" alt="Version 3.7.0" /></a>
 </p>
 
-一套專為 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）與原生支援 **`SKILL.md` 的網頁／桌面應用（Claude、Gemini、ChatGPT）** 打造的中英雙語自然寫作、**反防禦性寫作（去疊甲）**、中文學術去 AI 腔、Style DNA 風格抽取與學術原創性技能套件，隨附 **100% 離線雙語 Python 審計腳本（含改寫前後對比與單元測試）** 與 **無原生 Skills 時的備用通用提示詞**。
+一套專為 **AI Coding / Writing Agents**（Antigravity、Claude Code、Codex、Cursor、Gemini CLI 等）與原生支援 **`SKILL.md` 的網頁／桌面應用（Claude、Gemini、ChatGPT）** 打造的中英雙語自然寫作套件，採**四文體嚴格隔離與協同架構（學術／報告／文學隨筆／敘事小說與對白）**，涵蓋**反防禦性寫作（去疊甲）**、中文學術去 AI 腔、中文敘事與對白去模板、Style DNA 風格抽取與學術原創性審計，隨附 **100% 離線雙語 Python 審計腳本（支援 GB18030、單換行 `.txt` 與目錄批次掃描）** 與 **無原生 Skills 時的備用通用提示詞**。
 
 ---
 
@@ -21,10 +21,11 @@
 
 市面上多數「降 AI 味 / 降重」工具常掉入三個陷阱：**機械同義詞替換**（把專業術語改得支離破碎）、**偽參差改寫**（把順暢的句子硬拆成 4–7 字短句裝自然），或**盲目口語化 / 整段重寫**（讓嚴謹論文變口水帳，或交給另一個模型整段重生成反而引發 AI 率反彈）。
 
-**Writing Craft v3.6** 堅持**多文體中性與題意優先**，同時整合四條實證路線：
-1. **結構級去 AI 味（中英對等）+ 多文體隔離**：
+**Writing Craft v3.7** 採**「通用外科核心 + 四文體硬防火牆 + 按需專家模組」三層架構**，兼顧跨文體補強與零文體串味：
+1. **結構級去 AI 味（中英對等）+ 通用外科核心與中文敘事／對白模組**：
+   - **跨文體通用外科核心（四文體全補強）**：內建**刪除測試與具體性測試（刪冗雙檢）**、**反「同義多連證」**與**凍結區四步改稿序**（凍結好段落並鎖定單位／比較基準 → 先修因果／指代／引用作用域硬傷 → 局部拆解模板 → 連讀改動處前後未動句驗收銜接）。
    - **英文**：直擊假對比（含 `Far from being merely X, ...` 等語域偽裝變體）、支援詞形變化的同段同義詞輪換、相鄰句同構與雙節段首同模、段尾訓誡與全段和諧收尾、前置 `-ing` 連環與生僻 C2/GRE 炫技詞；預設 `plain` 科技／非母語友善檔，`formal` 檔充分保護高階人文／法學期刊的自然連詞與括號。
-   - **中文**：涵蓋通用去 AI 味與**中文碩博論文／期刊高風險模板**（三段式因果滑梯、學術套殼、主位固化、文獻回顧點名含 GB/T 7714 與 `[^1]` 註腳、低資訊熵空話段、語域偽裝逃逸與局部拆解防反彈），自動跟隨簡體／繁體，並嚴防將單一子文體偏好（如港台半文白或強論戰腔）套用到所有中文寫作或劫持分述題意。
+   - **中文（學術 + 通用 + 敘事對白）**：涵蓋通用去 AI 味、**中文碩博論文／期刊高風險模板**（三段式因果滑梯、學術套殼、主位固化、文獻回顧點名含 GB/T 7714 與 `[^1]` 註腳、低資訊熵空話段、語域偽裝逃逸與局部拆解防反彈），以及獨立按需載入的 **`narrative-dialogue.md`**（視角知識邊界、反動作—心理—旁白三連複讀、清除擺拍微動作、物理動作核查與壓力驅動自然對白）——**僅於小說／網文／故事／對白或場景型人物特寫時載入，撰寫論文或工作報告零干擾**；同時自動跟隨簡體／繁體。
 2. **中英雙語反防禦性寫作（Anti-Defensive Writing / 去疊甲）**：
    - 落實四大支柱：**論斷前置（守住摘要「問題 → 本文方法 → 實測結果」自然結構與成果歸屬）**、**正向界定範圍**、**研究限制歸位專節（篇章解耦）**與**雙向資訊守恆**；離線腳本在 `## Limitations` / `## 局限性` 與巢狀子標題內 0 誤報，亦不誤傷正常實證因果句（`這表明…` / `These results show…`）。
 3. **正向 Style DNA 風格基因抽取（語體遷移 ≠ 照搬他題骨架）**：
@@ -104,23 +105,24 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity 套件清單 (v3.6.1)
+├── plugin.json                                     # Antigravity 套件清單 (v3.7.0)
 ├── CHANGELOG.md                                    # 版本更新紀錄
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／簡體中文／繁體中文說明文件
 ├── assets/logo.svg                                 # 套件圖示
 ├── scripts/
 │   └── build_release_zips.py                       # 一鍵建置無腳本通用 ZIP 與含腳本完整 ZIP
 ├── skills/
-│   ├── humanize-prose/                             # 中英雙語去 AI 味、反防禦性寫作與 Style DNA
-│   │   ├── SKILL.md                                # 核心原則、四層分流、防反彈與引用保護規則
+│   ├── humanize-prose/                             # 中英雙語去 AI 味、反防禦性寫作、敘事對白與 Style DNA
+│   │   ├── SKILL.md                                # 通用外科核心、四文體防火牆與長文流程
 │   │   ├── references/
 │   │   │   ├── author-voice-profile.md             # 可切換英文語域（plain 預設 / formal 期刊）
-│   │   │   ├── genre-playbooks.md                  # 中英學術論文 / 商業技術報告 / 文學隨筆
+│   │   │   ├── genre-playbooks.md                  # 學術 / 報告 / 文學非虛構 / 敘事小說四文體指南
+│   │   │   ├── narrative-dialogue.md               # 按需載入的中文敘事與對白專項模組
 │   │   │   ├── patterns-en.md                      # 英文 AI 寫作模式與反防禦性修復指南
 │   │   │   ├── patterns-zh.md                      # 中文通用 + 中文學術論文專項指南（含繁中校對）
 │   │   │   └── style-dna.md                        # 8 維風格基因抽取器 + 4 檔非學術文風預設
 │   │   └── scripts/
-│   │       └── stylometry_audit.py                 # 100% 離線中英文體審計與前後對比腳本
+│   │       └── stylometry_audit.py                 # 100% 離線中英文體審計（academic/general/narrative）
 │   └── academic-originality/                       # 學術查重自檢、合規改寫與引用審計
 │       ├── SKILL.md                                # 四層原創性審計與「合書重構法」
 │       └── references/
@@ -137,18 +139,20 @@ de-ai-writing-craft/
 
 ## 🔍 離線文體審計腳本用法
 
-`stylometry_audit.py` 僅需 Python 3.8+ 標準函式庫（macOS／Linux 請用 `python3`，Windows 請用 `python`），會自動略過 YAML frontmatter、程式碼區塊、LaTeX 公式、直接引語區塊、註腳與圖表標題：
+`stylometry_audit.py` 僅需 Python 3.8+ 標準函式庫（macOS／Linux 請用 `python3`，Windows 請用 `python`），支援 UTF-8／UTF-16/32 BOM／GB18030 `.txt` 編碼、自動辨識單換行 `.txt` 與 Markdown（`--layout auto|markdown|lines`）、支援單檔或整個資料夾批次掃描，並自動略過 YAML frontmatter、程式碼區塊、LaTeX 公式、直接引語區塊、註腳與圖表標題：
 
 ```bash
 # 1. 自動偵測中英文（英文預設 plain 平實學術檔，中文預設 academic 學術專項檔）
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. 切換語域檔位（中文通用文章／英文正式期刊）
+# 2. 切換語域檔位（中文通用文章／中文敘事小說與對白／英文正式期刊）
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapter.txt --lang zh --profile narrative
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
 
-# 3. 僅審計 Abstract 與 References 之間的正文
+# 3. 僅審計指定章節區間，或批次掃描整個章節目錄
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --start "## Abstract" --end "## References"
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapters/ --lang zh --profile narrative
 
 # 4. 改前存檔 + 改後前後對比（使用 --out 可避免 Windows PowerShell 重新導向編碼問題）
 python3 skills/humanize-prose/scripts/stylometry_audit.py draft_v1.md --out before.json

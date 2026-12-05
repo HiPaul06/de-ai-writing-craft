@@ -20,8 +20,13 @@ ALLOWED_PLUGIN_KEYS = {
 ALLOWED_SKILL_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 
 
-def run_cli(md_text: str, extra_args: list[str] | None = None, encoding: str = "utf-8") -> subprocess.CompletedProcess:
-    with tempfile.NamedTemporaryFile("wb", suffix=".md", delete=False) as tf:
+def run_cli(
+    md_text: str,
+    extra_args: list[str] | None = None,
+    encoding: str = "utf-8",
+    suffix: str = ".md",
+) -> subprocess.CompletedProcess:
+    with tempfile.NamedTemporaryFile("wb", suffix=suffix, delete=False) as tf:
         tf.write(md_text.encode(encoding))
         tmp = tf.name
     try:
@@ -35,8 +40,13 @@ def run_cli(md_text: str, extra_args: list[str] | None = None, encoding: str = "
         os.unlink(tmp)
 
 
-def run_json(md_text: str, extra_args: list[str] | None = None, encoding: str = "utf-8") -> dict:
-    res = run_cli(md_text, [*(extra_args or []), "--json"], encoding=encoding)
+def run_json(
+    md_text: str,
+    extra_args: list[str] | None = None,
+    encoding: str = "utf-8",
+    suffix: str = ".md",
+) -> dict:
+    res = run_cli(md_text, [*(extra_args or []), "--json"], encoding=encoding, suffix=suffix)
     assert res.returncode == 0, f"CLI failed ({res.returncode}): {res.stderr}"
     return json.loads(res.stdout)
 
@@ -79,6 +89,7 @@ class TestPackagingAndSpec(unittest.TestCase):
                 self.assertIn("humanize-prose/SKILL.md", names)
                 self.assertIn("humanize-prose/references/patterns-en.md", names)
                 self.assertIn("humanize-prose/references/patterns-zh.md", names)
+                self.assertIn("humanize-prose/references/narrative-dialogue.md", names)
                 for n in names:
                     self.assertNotIn("\\", n)
                     self.assertTrue(n.startswith("humanize-prose/"), f"Bad root dir: {n}")
@@ -95,6 +106,7 @@ class TestPackagingAndSpec(unittest.TestCase):
             with zipfile.ZipFile(hp_full) as zf:
                 names = zf.namelist()
                 self.assertIn("humanize-prose/SKILL.md", names)
+                self.assertIn("humanize-prose/references/narrative-dialogue.md", names)
                 self.assertIn("humanize-prose/scripts/stylometry_audit.py", names)
                 for n in names:
                     self.assertNotIn("__pycache__", n)
@@ -351,6 +363,136 @@ class TestCompareOutAndEncoding(unittest.TestCase):
             # Profile mismatch warning
             r3 = run_cli(after_doc, ["--lang", "en", "--profile", "formal", "--compare", before_json])
             self.assertIn("WARNING: Profile mismatch", r3.stdout)
+
+
+class TestV37NarrativeTxtEncodingAndBatch(unittest.TestCase):
+    def test_gb18030_decoding_and_binary_nul_rejection(self) -> None:
+        gb_text = "雨停之后，值班室只亮着一盏台灯。\n老周把钥匙放到柜台上，没有多问。\n"
+        r = run_json(gb_text, ["--lang", "zh", "--profile", "narrative"], encoding="gb18030", suffix=".txt")
+        self.assertEqual(r["lang"], "zh")
+        self.assertEqual(r["profile"], "narrative")
+        self.assertEqual(r["score"], 0)
+
+        with tempfile.NamedTemporaryFile("wb", suffix=".txt", delete=False) as tf:
+            tf.write(b"abc\x00\x00\x00def\x00\x00\x00ghi")
+            tmp = tf.name
+        try:
+            res = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), tmp],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 2)
+            self.assertIn("NUL", res.stderr)
+        finally:
+            os.unlink(tmp)
+
+    def test_single_newline_txt_layout_vs_wrapped_markdown(self) -> None:
+        txt_chapter = (
+            "门廊里的感应灯灭了。\n"
+            "他停在台阶边。\n"
+            "“钥匙呢？”她问。\n"
+            "“在门卫那儿。”\n"
+            "雨点敲在铁皮棚上。\n"
+            "两人都没再说话。\n"
+        )
+        r_txt = run_json(txt_chapter, ["--lang", "zh", "--profile", "narrative"], suffix=".txt")
+        self.assertEqual(r_txt["paragraphs"], 6, f"Single-newline TXT should split into 6 paragraphs, got {r_txt['paragraphs']}")
+        self.assertEqual(r_txt["dialogue_para_count"], 2)
+
+        wrapped_md = "## Intro\nThis is a long sentence that wraps across\ntwo physical lines in Markdown.\n"
+        r_md = run_json(wrapped_md, ["--lang", "en"], suffix=".md")
+        self.assertEqual(r_md["paragraphs"], 1)
+
+    def test_narrative_profile_isolation_and_dialogue_protection(self) -> None:
+        # 1. Natural crisp dialogue must NOT trigger staccato or short-narration run warnings
+        clean_dialogue = (
+            "“钥匙呢？”她问。\n"
+            "“在门卫那儿。”\n"
+            "“现在去拿。”\n"
+            "“行。”\n"
+        )
+        r_clean = run_json(clean_dialogue, ["--lang", "zh", "--profile", "narrative"], suffix=".txt")
+        self.assertEqual(r_clean["score"], 0, f"Clean dialogue falsely penalized: {r_clean}")
+        self.assertEqual(len(r_clean["staccato_hits"]), 0)
+        self.assertEqual(r_clean["longest_narration_short_run"], 0)
+        self.assertEqual(r_clean["dialogue_para_count"], 4)
+
+        # 2. Sloppy AI fiction triggers narrative detectors & locators while skipping academic-only rules
+        sloppy_fiction = (
+            "林舟停住脚步。他知道自己不能再退。\n"
+            "林舟停住脚步。她意识到局势已经变了。\n"
+            "林舟停住脚步。他心里明白今天必须表态，心中涌起一阵酸楚。\n"
+            "他没有立刻回话，而是抿了抿嘴，喉结微微滚动，指尖轻轻蜷起，缓缓移开视线。\n"
+            "他的第一反应不是躲开。风吹过来。\n"
+            "巷口很静。\n"
+            "灯没亮。\n"
+            "门锁着。\n"
+            "门后没人。\n"
+            "该方案通过引入自适应机制，从而降低了损耗，进而显著提升了效能，实现了深度融合。\n"
+        )
+        r_narr = run_json(sloppy_fiction, ["--lang", "zh", "--profile", "narrative"], suffix=".txt")
+        self.assertGreaterEqual(len(r_narr["narrative_contrast_hits"]), 2)
+        self.assertGreaterEqual(len(r_narr["micro_action_hits"]), 4)
+        self.assertGreaterEqual(len(r_narr["mental_restate_hits"]), 4)
+        self.assertGreaterEqual(r_narr["longest_narration_short_run"], 4)
+        self.assertTrue(any(lead == "林舟停住" for lead, _ in r_narr["repeated_para_leads"]))
+        self.assertTrue(any(st == "林舟停住脚步。" for st, _ in r_narr["repeated_short_sents"]))
+        # Academic-only detectors must stay silent in narrative profile
+        self.assertEqual(len(r_narr["causal_slide_hits"]), 0)
+        self.assertEqual(len(r_narr["academic_shell_hits"]), 0)
+        self.assertGreater(r_narr["score"], 16)
+
+        # 3. Reverse firewall: Academic profile must NOT trigger narrative detectors
+        r_acad = run_json(sloppy_fiction, ["--lang", "zh", "--profile", "academic"], suffix=".txt")
+        self.assertEqual(len(r_acad["narrative_contrast_hits"]), 0)
+        self.assertEqual(len(r_acad["micro_action_hits"]), 0)
+        self.assertEqual(len(r_acad["mental_restate_hits"]), 0)
+        self.assertGreaterEqual(len(r_acad["causal_slide_hits"]), 1)
+
+    def test_directory_batch_audit_and_guardrails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "ch01.txt").write_text("雨停之后，老周推开库房铁门检查封条。\n", encoding="utf-8")
+            (root / "ch02.md").write_text("## 第二章\n\n他站在柜台前核对清单。\n", encoding="utf-8")
+            (root / "ch03_bad.txt").write_text(
+                "他没有立刻说话，而是抿了抿嘴，喉结动了动，指尖微微蜷起，瞳孔骤然一缩，呼吸一滞，缓缓移开视线。\n"
+                "他的第一反应不是反驳，而是沉默。他知道自己输了，她明白没退路，他意识到一切晚了，心中涌起一阵寒意。\n",
+                encoding="utf-8",
+            )
+            git_dir = root / ".git"
+            git_dir.mkdir()
+            (git_dir / "ignored.md").write_text("delve pivotal tapestry\n", encoding="utf-8")
+
+            res = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(root), "--lang", "zh", "--profile", "narrative", "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 0, f"Batch JSON failed: {res.stderr}")
+            data = json.loads(res.stdout)
+            self.assertTrue(data["batch"])
+            self.assertEqual(len(data["files"]), 3)
+            self.assertFalse(any(".git" in f["file"] for f in data["files"]))
+
+            res_fail = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(root), "--lang", "zh", "--profile", "narrative", "--fail-on", "fail"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res_fail.returncode, 1)
+            self.assertIn("BATCH STYLOMETRY AUDIT", res_fail.stdout)
+
+            res_bad_flag = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(root), "--out", str(root / "out.json")],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res_bad_flag.returncode, 2)
 
 
 if __name__ == "__main__":

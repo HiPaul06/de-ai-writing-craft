@@ -10,10 +10,10 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.6.1-teal.svg" alt="Version 3.6.1" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.7.0-teal.svg" alt="Version 3.7.0" /></a>
 </p>
 
-A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT)** that tackles four recurring AI-writing problems at once: **high AI-tone / synthetic prose**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for plans without native Skills.
+A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT)** that tackles synthetic AI prose across **four strictly isolated genres (`academic`, `report`, `literary`, `narrative`)**—fixing **high AI-tone**, **defensive AI hedging ("preemptive disclaimers")**, **Chinese & English academic boilerplate**, **Chinese fiction/narrative & dialogue templates**, and **patchwriting / citation risk**—bundled with a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for plans without native Skills.
 
 ---
 
@@ -21,11 +21,12 @@ A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claud
 
 Most "humanizer" or "de-AI" prompts rely on broken shortcuts: mechanical synonym swapping (which wrecks technical terms and leaves sentence skeletons intact), fake burstiness (chopping smooth prose into robotic 5-word stubs), or full-paragraph LLM rewrites (which simply swap one synthetic token distribution for another).
 
-**Writing Craft v3.6** takes an empirically grounded, multi-genre neutral, four-pillar approach:
+**Writing Craft v3.7** uses a **3-layer zero-contamination architecture** (a shared Universal Surgical Kernel + a 4-genre firewall + lazy-loaded specialist modules) across four empirical pillars:
 
-1. **Structural De-AI Editing (EN & ZH) + Multi-Genre Neutrality:**
-   - **English:** Targets false contrasts (`not just X, but Y` plus register-camouflaged formal variants like `Far from being merely X, ...`), inflection-aware synonym cycling, adjacent sentence isomorphism, twin-template section openings, paragraph-end moralizing wrap-ups & all-harmony closings, trailing `, -ing` glues, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English** (keeping crisp scholarly verbs and exact domain nouns), with `--profile formal` preserving natural journal/humanities/legal contrasts and parentheticals.
-   - **Chinese:** Covers general de-AI plus **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)**—3-step causal slides (`通过…从而…进而…`), academic boilerplate shells, subject-locked sentence chains, GB/T 7714 & footnote literature roll-calls, low-entropy textbook paragraphs, register-camouflaged AI frames, and localized surgery to prevent full-rewrite rebound. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology) script while strictly preventing any single sub-genre aesthetic (e.g., semi-classical humanities or combative polemics) from overriding other genres or hijacking separate-example prompts.
+1. **Structural De-AI Editing (EN & ZH) + Universal Surgical Kernel & Narrative/Dialogue Craft:**
+   - **Universal Kernel (all 4 genres):** Enforces the **Deletion Test & Specificity Test**, **Anti-Multi-Layer Restatement**, and a **4-Stage Surgical Order** (freeze strong paragraphs & lock quantitative baselines/units → fix hard logic/referents/citation scope first → targeted pattern cuts → seam read-through with untouched before/after neighbor sentences).
+   - **English:** Targets false contrasts (`not just X, but Y` plus register-camouflaged formal variants like `Far from being merely X, ...`), inflection-aware synonym cycling, adjacent sentence isomorphism, twin-template section openings, paragraph-end moralizing wrap-ups & all-harmony closings, trailing `, -ing` glues, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English**, with `--profile formal` preserving natural journal/humanities/legal contrasts and parentheticals.
+   - **Chinese (Academic + General + Narrative/Dialogue):** Covers general de-AI, **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)** (3-step causal slides, boilerplate shells, subject-locked chains, GB/T 7714 & footnote roll-calls, low-entropy paragraphs, register camouflage, anti-rebound surgery), AND a dedicated lazy-loaded **`narrative-dialogue.md`** module (bounded POV filtering, anti-triple-restatement, stripping reflexive micro-action stamps, physical action checks, and pressure-driven dialogue) that loads **only** for `narrative` or scene-heavy `literary` nonfiction—zero token overhead and zero contamination on academic papers or reports. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology) script.
 2. **Anti-Defensive Writing (Strip Preemptive AI Disclaimers):**
    - Newer LLMs systematically inject apologies, negative disclaimers, and ungrounded claim retraction when asked to polish papers for peer review. Writing Craft enforces four pillars: **claim-forward writing** (preserving natural *Problem → Our Method → Results* Abstract flow), **positive scope delimitation**, **structural separation of limitations** (keeping honest limits inside `## Limitations`, with zero false positives from the offline script), and **bidirectional epistemic fidelity** (no overclaiming, and no silent weakening of verified results).
 3. **Reusable 8-Dimension Style DNA (No Celebrity Cosplay & Voice Transfer ≠ Structure Copy):**
@@ -106,23 +107,24 @@ All three major chat apps now support the open **`SKILL.md` Agent Skills** stand
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity plugin manifest (v3.6.1)
+├── plugin.json                                     # Antigravity plugin manifest (v3.7.0)
 ├── CHANGELOG.md                                    # Release history
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # English, Simplified & Traditional Chinese docs
 ├── assets/logo.svg                                 # Plugin icon
 ├── scripts/
 │   └── build_release_zips.py                       # Builds script-free Web ZIPs & full sandbox ZIPs
 ├── skills/
-│   ├── humanize-prose/                             # Bilingual de-AI, anti-defensive & Style DNA skill
-│   │   ├── SKILL.md                                # Core principles, 4-tier triage & long-doc pipeline
+│   ├── humanize-prose/                             # Bilingual de-AI, anti-defensive, narrative & Style DNA
+│   │   ├── SKILL.md                                # Universal surgical kernel, 4-genre firewall & pipeline
 │   │   ├── references/
 │   │   │   ├── author-voice-profile.md             # Selectable English registers (plain default / formal)
-│   │   │   ├── genre-playbooks.md                  # Academic (EN/ZH), technical/business report & literary
+│   │   │   ├── genre-playbooks.md                  # Academic, report, literary nonfiction & narrative
+│   │   │   ├── narrative-dialogue.md               # Lazy-loaded narrative prose & dialogue craft module
 │   │   │   ├── patterns-en.md                      # English AI & anti-defensive writing guide
 │   │   │   ├── patterns-zh.md                      # Chinese general & CNKI/VIP academic guide
 │   │   │   └── style-dna.md                        # 8-dimension Style DNA extractor & 4 non-academic presets
 │   │   └── scripts/
-│   │       └── stylometry_audit.py                 # 100% offline EN/ZH auditor with --out & --compare
+│   │       └── stylometry_audit.py                 # 100% offline EN/ZH auditor (academic/general/narrative)
 │   └── academic-originality/                       # Safe paraphrasing, synthesis & citation hygiene skill
 │       ├── SKILL.md                                # 4-layer originality audit & Close-the-Source method
 │       └── references/
@@ -139,18 +141,20 @@ de-ai-writing-craft/
 
 ## 🔍 Offline Stylometry Auditor CLI
 
-`stylometry_audit.py` requires only Python 3.8+ standard library (use `python3` on macOS/Linux, `python` on Windows). It automatically skips YAML frontmatter, code blocks, LaTeX math, blockquotes, footnotes, tables, and figure captions:
+`stylometry_audit.py` requires only Python 3.8+ standard library (use `python3` on macOS/Linux, `python` on Windows). It supports UTF-8, UTF-16/32 BOM, and GB18030 `.txt` files, auto-detects single-newline `.txt` chapters vs. wrapped Markdown (`--layout auto|markdown|lines`), accepts single files or directories for batch auditing, and automatically skips YAML frontmatter, code blocks, LaTeX math, blockquotes, footnotes, tables, and figure captions:
 
 ```bash
 # 1. Auto-detect EN/ZH (EN defaults to 'plain' ESL-friendly academic; ZH defaults to 'academic')
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. Switch register profiles
+# 2. Switch register profiles (formal English / general Chinese / Chinese fiction & dialogue)
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapter.txt --lang zh --profile narrative
 
-# 3. Audit only the body between two headings
+# 3. Audit only the body between two headings, or batch-audit a folder of .md/.txt files
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --start "## Abstract" --end "## References"
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapters/ --lang zh --profile narrative
 
 # 4. Save a UTF-8 baseline snapshot and compare after editing (safe on Windows PowerShell)
 python3 skills/humanize-prose/scripts/stylometry_audit.py draft_v1.md --out before.json

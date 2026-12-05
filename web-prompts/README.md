@@ -44,6 +44,7 @@ Gemini has upgraded legacy Gems to open-standard **Skills**. Because Gemini Web 
    - `skills/humanize-prose/references/patterns-en.md`
    - `skills/humanize-prose/references/patterns-zh.md`
    - `skills/humanize-prose/references/genre-playbooks.md`
+   - `skills/humanize-prose/references/narrative-dialogue.md` *(optional — only if you also write Chinese/English fiction, stories, or dialogue)*
    - `skills/humanize-prose/references/style-dna.md`
    - `skills/academic-originality/references/paraphrase-synthesis.md`
    - `skills/academic-originality/references/citation-integrity.md`
@@ -53,7 +54,8 @@ Gemini has upgraded legacy Gems to open-standard **Skills**. Because Gemini Web 
 
 ## Quick Usage Tips
 
-- Tell the assistant your **genre** (`academic`, `report`, or `literary`) and whether you want a **review first** or a **direct rewrite**.
+- Tell the assistant your **genre** (`academic`, `report`, `literary`, or `narrative`) and whether you want a **review first** or a **direct rewrite**.
 - For English academic writing, it defaults to **Plain / ESL-friendly academic English** (clear scholarly prose without obscure GRE/C2 show-off words). Say `"use formal journal register"` if you want C1–C2 journal prose.
 - For Chinese academic papers, say `"按中文学术论文标准做局部去模板化润色/重构，去叠甲并保留严谨学术语体"` to avoid casual dumbing-down and full-paragraph rewrite rebound.
+- For Chinese fiction, novels, or dialogue, say `"按 narrative 叙事与对白规则做局部改稿：保留剧情结果和人物设定，先修视角与指代，再去微动作复读和客服腔对白"`.
 - To match your own natural voice (or align with a target journal), paste 2–3 human-written sample paragraphs and say `"先提取 Style DNA 再改写"`.

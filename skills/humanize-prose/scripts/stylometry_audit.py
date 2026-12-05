@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.6).
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.7).
 Python standard library only. Zero network calls. Zero external uploads.
 
 Usage:
-  python stylometry_audit.py <path-to-markdown> [--lang auto|en|zh]
-                             [--profile auto|plain|formal|general|academic]
+  python stylometry_audit.py <path-or-dir>... [--lang auto|en|zh]
+                             [--profile auto|plain|formal|general|academic|narrative]
+                             [--layout auto|markdown|lines]
                              [--start "## Abstract"] [--end "## References"]
                              [--out before.json] [--compare before.json]
                              [--json] [--fail-on none|fail|borderline] [--version]
@@ -14,16 +15,19 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import codecs
 import json
 import math
+import os
 import re
 import statistics
 import sys
 import unicodedata
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
-VERSION = "3.6.1"
+VERSION = "3.7.0"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -312,34 +316,91 @@ ZH_STRAWMAN_OPENER_RE = re.compile(
     r"(?:谈起|談起|说起|說起|认为|認為|以为|以為|往往)"
 )
 
+# Chinese narrative & dialogue diagnostics (strictly scoped to --profile narrative; zero academic contamination)
+ZH_NARRATIVE_CONTRAST_RE = re.compile(
+    r"(?:没有立刻|沒有立刻|并没有立刻|並沒有立刻|没有急着|沒有急著|并没有急着|並沒有急著)"
+    r"[^，。！？\n]{0,24}[，,]?\s*而是|"
+    r"第一反应不是|第一反應不是"
+)
+
+ZH_MICRO_ACTION_RE = re.compile(
+    r"喉结(?:微微|轻轻)?(?:动了动|滚动|上下滚动)|喉結(?:微微|輕輕)?(?:動了動|滾動|上下滾動)|"
+    r"指尖(?:微微|轻轻|輕輕)?(?:蜷起|发白|發白|收紧|收緊)|"
+    r"抿了抿(?:嘴|唇)|"
+    r"瞳孔(?:骤然|驟然|猛地|微微)?(?:一缩|一縮|收缩|收縮)|"
+    r"呼吸(?:微微|猛地)?一滞|呼吸(?:微微|猛地)?一滯|"
+    r"缓缓移开视线|緩緩移開視線|"
+    r"嘴角勾起一抹|空气仿佛凝固|空氣彷彿凝固|"
+    r"昏黄的灯影|昏黃的燈影"
+)
+
+ZH_MENTAL_RESTATE_RE = re.compile(
+    r"(?:他|她)(?:心里|心裡)?(?:知道|明白|意识到|意識到)(?:自己)?|"
+    r"心中涌起一阵|心中湧起一陣|一种难以言喻的|一種難以言喻的"
+)
+
+# Review-only narrative cue counters (0 hard score penalty; never penalized as blacklists)
+ZH_NARRATIVE_CUE_PATTERNS: dict[str, re.Pattern[str]] = {
+    "忽然/突然": re.compile(r"忽然|突然"),
+    "于是/因此/随后": re.compile(r"于是|於是|因此|随后|隨後"),
+    "至少": re.compile(r"至少"),
+}
+
+ZH_PARA_LEAD_TRIM_RE = re.compile(
+    r"^[\s\u3000‘’“”\"'「」『』《》〈〉【】\[\]（）()—…·，。！？!?：:；;、]+"
+)
+
+BOM_ENCODINGS: tuple[tuple[bytes, str], ...] = (
+    (codecs.BOM_UTF32_LE, "utf-32-le"),
+    (codecs.BOM_UTF32_BE, "utf-32-be"),
+    (codecs.BOM_UTF8, "utf-8-sig"),
+    (codecs.BOM_UTF16_LE, "utf-16-le"),
+    (codecs.BOM_UTF16_BE, "utf-16-be"),
+)
+
+BATCH_SUPPORTED_SUFFIXES = {".md", ".txt"}
+BATCH_SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv"}
+
 # ---------------------------------------------------------------------------
 # Shared IO, formatting & Markdown parsing helpers
 # ---------------------------------------------------------------------------
 
 
+def _reject_abnormal_nuls(text: str, path: str) -> None:
+    nul_count = text.count("\x00")
+    if nul_count and nul_count / max(len(text), 1) >= 0.001:
+        raise ValueError(f"Abnormal NUL bytes detected in '{path}' (binary file?)")
+
+
 def read_text_auto(path: str) -> str:
-    """Read UTF-8, UTF-8-BOM, or UTF-16 (Windows PowerShell redirection) files safely."""
+    """Read UTF-8, UTF-8/16/32 BOM, or GB18030 plain-text/Markdown files safely."""
     try:
         raw_bytes = open(path, "rb").read()
     except OSError as exc:
         raise ValueError(f"Cannot read file '{path}': {exc}") from exc
 
-    if raw_bytes.startswith((b"\xff\xfe", b"\xfe\xff")):
+    for bom, encoding in BOM_ENCODINGS:
+        if raw_bytes.startswith(bom):
+            try:
+                text = raw_bytes.decode(encoding)
+            except UnicodeDecodeError as exc:
+                raise ValueError(f"Failed to decode {encoding} file '{path}': {exc}") from exc
+            if text.startswith("\ufeff"):
+                text = text[1:]
+            _reject_abnormal_nuls(text, path)
+            return text
+
+    for encoding in ("utf-8", "gb18030"):
         try:
-            return raw_bytes.decode("utf-16")
-        except UnicodeDecodeError as exc:
-            raise ValueError(f"Failed to decode UTF-16 file '{path}': {exc}") from exc
-    if raw_bytes.startswith(b"\xef\xbb\xbf"):
-        try:
-            return raw_bytes.decode("utf-8-sig")
-        except UnicodeDecodeError as exc:
-            raise ValueError(f"Failed to decode UTF-8 BOM file '{path}': {exc}") from exc
-    try:
-        return raw_bytes.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError(
-            f"File '{path}' is not valid UTF-8/UTF-16 (convert GBK/ANSI files to UTF-8 first): {exc}"
-        ) from exc
+            text = raw_bytes.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+        _reject_abnormal_nuls(text, path)
+        return text
+
+    raise ValueError(
+        f"File '{path}' is not valid UTF-8, UTF-16/32 BOM, or GB18030 text"
+    )
 
 
 def display_width(text: str) -> int:
@@ -451,13 +512,48 @@ BULLET_LINE_RE = re.compile(r"^(?:[-*+]|\d+\.)\s+(.*)$")
 FOOTNOTE_DEF_RE = re.compile(r"^\[\^[^\]]+\]:")
 
 
-def extract_paragraphs(section: str) -> list[tuple[str, str, bool, bool]]:
+def detect_single_newline_layout(section: str, is_plain_txt: bool) -> bool:
+    """Heuristically detect single-newline paragraph TXT layouts without breaking wrapped Markdown."""
+    has_md_structure = bool(
+        re.search(r"^(?:#{1,6}\s+|`{3,}|~{3,}|\||\s*[-*+]\s+|\[\^[^\]]+\]:)", section, re.M)
+    )
+    if has_md_structure and not is_plain_txt:
+        return False
+    if is_plain_txt and re.search(r"^(?:#{1,6}\s+|`{3,}|~{3,}|\|)", section, re.M):
+        return False
+
+    nonempty = [ln.strip() for ln in section.splitlines() if ln.strip()]
+    if len(nonempty) < 3:
+        return False
+    blocks = [b.strip() for b in re.split(r"\n\s*\n+", section) if b.strip()]
+    if not (len(blocks) <= 1 or len(blocks) < max(2, len(nonempty) // 3)):
+        return False
+
+    para_like = sum(
+        1
+        for ln in nonempty
+        if re.search(r"[。！？!?…」”』」.?!]$", ln)
+        or ln.startswith(("\u3000", "“", "「", "『"))
+    )
+    return (para_like / len(nonempty)) >= 0.5
+
+
+def extract_paragraphs(
+    section: str,
+    layout: str = "auto",
+    is_plain_txt: bool = False,
+) -> list[tuple[str, str, bool, bool]]:
     """
-    Line-based Markdown parser returning (heading, text, is_bullet, in_limitations).
+    Line-based Markdown & plain-text parser returning (heading, text, is_bullet, in_limitations).
     Preserves tight headings, wrapped bullet lines, and nested Limitations heading hierarchy,
-    while skipping code fences, HTML comments, display math, tables, captions, blockquotes, and footnotes.
+    supports single-newline plain-text layouts, and skips code fences, HTML comments, display
+    math, tables, captions, blockquotes, and footnotes.
     """
     section = re.sub(r"<!--.*?-->", "", section, flags=re.S)
+    use_line_paras = (
+        layout == "lines"
+        or (layout == "auto" and detect_single_newline_layout(section, is_plain_txt=is_plain_txt))
+    )
     paragraphs: list[tuple[str, str, bool, bool]] = []
 
     heading_stack: list[tuple[int, str]] = []
@@ -544,6 +640,10 @@ def extract_paragraphs(section: str) -> list[tuple[str, str, bool, bool]]:
         # Wrapped continuation line of active bullet or prose paragraph
         if buf_is_bullet:
             buf_lines.append(s)
+        elif use_line_paras:
+            flush()
+            buf_lines = [s]
+            flush()
         else:
             buf_lines.append(s)
 
@@ -563,6 +663,8 @@ def detect_language(text: str) -> str:
 def resolve_profile(lang: str, requested: str) -> str:
     if lang == "en":
         return "formal" if requested == "formal" else "plain"
+    if requested == "narrative":
+        return "narrative"
     return "general" if requested == "general" else "academic"
 
 
@@ -1119,6 +1221,38 @@ def sent_skeleton_zh(sent: str) -> tuple[Any, ...]:
     return (op_cat, min(commas, 4), end_p, n_chars // 12)
 
 
+def zh_para_lead(paragraph: str, width: int = 4) -> str:
+    cleaned = ZH_PARA_LEAD_TRIM_RE.sub("", paragraph)
+    cleaned = re.sub(r"\s+", "", cleaned)
+    return cleaned[:width] if len(cleaned) >= 2 else ""
+
+
+def is_dialogue_zh(text: str) -> bool:
+    compact = re.sub(r"\s+", "", text)
+    if not compact:
+        return False
+    if compact[0] in ("“", "「", "『"):
+        return True
+    quoted = re.findall(r"“[^”]*”|「[^」]*」|『[^』]*』", compact)
+    if not quoted:
+        return False
+    quoted_len = sum(len(q) for q in quoted)
+    return quoted_len / len(compact) >= 0.45
+
+
+def longest_true_run(flags: list[bool]) -> int:
+    best = 0
+    cur = 0
+    for f in flags:
+        if f:
+            cur += 1
+            if cur > best:
+                best = cur
+        else:
+            cur = 0
+    return best
+
+
 def audit_chinese(
     path: str,
     paragraphs: list[tuple[str, str, bool, bool]],
@@ -1127,6 +1261,11 @@ def audit_chinese(
 ) -> dict[str, Any]:
     all_sents: list[str] = []
     para_lengths: list[int] = []
+    para_leads: list[str] = []
+    short_12_flags: list[bool] = []
+    short_20_flags: list[bool] = []
+    narr_short_20_flags: list[bool] = []
+    dialogue_para_count = 0
     total_chars = 0
 
     false_contrast_hits: list[tuple[int, str, str]] = []
@@ -1150,6 +1289,10 @@ def audit_chinese(
     wrapup_hits: list[tuple[int, str, str]] = []
     gloss_explainer_hits: list[tuple[int, str, str]] = []
     strawman_opener_hits: list[tuple[int, str, str]] = []
+    narrative_contrast_hits: list[tuple[int, str, str]] = []
+    micro_action_hits: list[tuple[int, str, str]] = []
+    mental_restate_hits: list[tuple[int, str, str]] = []
+    narrative_cue_counts: dict[str, int] = {k: 0 for k in ZH_NARRATIVE_CUE_PATTERNS}
     iso2_count = 0
     iso3_hits: list[tuple[int, str, str]] = []
 
@@ -1171,6 +1314,15 @@ def audit_chinese(
         total_chars += plen
         if not is_bullet and plen > 0:
             para_lengths.append(plen)
+            lead = zh_para_lead(clean_p)
+            if lead:
+                para_leads.append(lead)
+            is_dial_p = is_dialogue_zh(clean_p)
+            if is_dial_p:
+                dialogue_para_count += 1
+            short_12_flags.append(plen <= 12)
+            short_20_flags.append(plen <= 20)
+            narr_short_20_flags.append(plen <= 20 and not is_dial_p)
 
         curly_quotes += len(re.findall(r"[“”]", clean_p))
         corner_quotes += len(re.findall(r"[「」『』]", clean_p))
@@ -1190,7 +1342,8 @@ def audit_chinese(
             sl = zh_char_len(s)
             if sl >= 95 and not is_bullet:
                 wall_sents.append((idx, heading, sl, s[:65]))
-            if sl <= 12 and not is_bullet:
+            is_dial_s = profile == "narrative" and is_dialogue_zh(s)
+            if sl <= 12 and not is_bullet and not is_dial_s:
                 short_run += 1
                 if short_run >= 2:
                     staccato_hits.append((idx, heading, f"{sents[s_i - 1]} // {s}"))
@@ -1201,6 +1354,18 @@ def audit_chinese(
             for m in ZH_FALSE_CONTRAST_RE.finditer(s):
                 false_contrast_hits.append((idx, heading, m.group(0)[:50]))
                 fc_spans.append(m.span())
+
+            if profile == "narrative":
+                for m in ZH_NARRATIVE_CONTRAST_RE.finditer(s):
+                    if any(not (m.end() <= a or m.start() >= b) for a, b in fc_spans):
+                        continue
+                    narrative_contrast_hits.append((idx, heading, m.group(0)[:50]))
+                for m in ZH_MICRO_ACTION_RE.finditer(s):
+                    micro_action_hits.append((idx, heading, m.group(0)))
+                for m in ZH_MENTAL_RESTATE_RE.finditer(s):
+                    mental_restate_hits.append((idx, heading, s[max(0, m.start() - 6) : m.end() + 18]))
+                for cue_name, cue_pat in ZH_NARRATIVE_CUE_PATTERNS.items():
+                    narrative_cue_counts[cue_name] += len(cue_pat.findall(s))
 
             for m in ZH_CUE_COLON_RE.finditer(s):
                 cue_colon_hits.append((idx, heading, m.group(0)))
@@ -1312,6 +1477,28 @@ def audit_chinese(
     signpost_penalty = max(0, len(signpost_hits) - 2) + (2 if signpost_per_k > 3.5 and len(signpost_hits) >= 4 else 0)
     buzz_cap = max(2, round(total_chars / 1500))
     gloss_penalty = max(0, len(gloss_explainer_hits) - 1) * 2
+    mental_cap = max(1, round(total_chars / 1200))
+    narrative_penalty = (
+        len(narrative_contrast_hits) * 3
+        + max(0, len(micro_action_hits) - 1) * 2
+        + max(0, len(mental_restate_hits) - mental_cap) * 2
+    ) if profile == "narrative" else 0
+
+    para_median_c = round(statistics.median(para_lengths), 1) if para_lengths else 0.0
+    short_para_le12_pct = round(safe_pct(sum(short_12_flags), len(para_lengths)), 1)
+    short_para_le20_pct = round(safe_pct(sum(short_20_flags), len(para_lengths)), 1)
+    longest_narration_short_run = longest_true_run(narr_short_20_flags)
+    repeated_para_leads = [
+        [lead, cnt] for lead, cnt in Counter(para_leads).most_common(6) if cnt >= 3
+    ]
+    compact_short_sents = [
+        re.sub(r"\s+", "", s)
+        for s in all_sents
+        if 4 <= zh_char_len(s) <= 24
+    ]
+    repeated_short_sents = [
+        [st, cnt] for st, cnt in Counter(compact_short_sents).most_common(6) if cnt >= 3
+    ]
 
     med_pct = round(safe_pct(med_n, len(slens)))
     sent_cv_val = round(safe_cv(slens), 2)
@@ -1325,6 +1512,7 @@ def audit_chinese(
         + len(elevation_hits) * 3
         + len(wrapup_hits) * 2
         + gloss_penalty
+        + narrative_penalty
         + len(causal_slide_hits) * 3
         + len(academic_shell_hits) * 2
         + len(lit_rollcall_hits) * 3
@@ -1358,8 +1546,15 @@ def audit_chinese(
         "total_chars": total_chars,
         "paragraphs": len(para_lengths),
         "para_mean_c": round(safe_mean(para_lengths), 1),
+        "para_median_c": para_median_c,
         "para_sd_c": round(safe_stdev(para_lengths), 1),
         "para_cv": round(safe_cv(para_lengths), 2),
+        "short_para_le12_pct": short_para_le12_pct,
+        "short_para_le20_pct": short_para_le20_pct,
+        "longest_narration_short_run": longest_narration_short_run,
+        "dialogue_para_count": dialogue_para_count,
+        "repeated_para_leads": repeated_para_leads,
+        "repeated_short_sents": repeated_short_sents,
         "sentences": len(slens),
         "sent_mean_c": round(safe_mean(slens), 1),
         "sent_sd_c": round(safe_stdev(slens), 1),
@@ -1385,6 +1580,10 @@ def audit_chinese(
         "wrapup_hits": wrapup_hits,
         "gloss_explainer_hits": gloss_explainer_hits,
         "strawman_opener_hits": strawman_opener_hits,
+        "narrative_contrast_hits": narrative_contrast_hits,
+        "micro_action_hits": micro_action_hits,
+        "mental_restate_hits": mental_restate_hits,
+        "narrative_cue_counts": narrative_cue_counts if profile == "narrative" else {},
         "metronome_warn": metronome_warn,
         "causal_slide_hits": causal_slide_hits,
         "academic_shell_hits": academic_shell_hits,
@@ -1444,6 +1643,19 @@ def print_chinese_report(r: dict[str, Any]) -> None:
             f"| 综述点名流水账: {len(r['lit_rollcall_hits'])} | 固定主语链: {len(r['subject_lock_hits'])} "
             f"| 低信息熵空话段: {len(r['low_entropy_paras'])}"
         )
+    elif r["profile"] == "narrative":
+        print(
+            f"[ZH Narrative] 叙事否定转折: {len(r['narrative_contrast_hits'])} "
+            f"| 摆拍微动作套词: {len(r['micro_action_hits'])} "
+            f"| 心理直白复读: {len(r['mental_restate_hits'])} "
+            f"| 对白段数: {r['dialogue_para_count']}"
+        )
+        for idx, h, kw in r["narrative_contrast_hits"][:8]:
+            print(f"  - 叙事转折模板 [P{idx} | {h}] {kw}")
+        for idx, h, kw in r["micro_action_hits"][:8]:
+            print(f"  - 摆拍微动作 [P{idx} | {h}] {kw}")
+        for idx, h, kw in r["mental_restate_hits"][:8]:
+            print(f"  - 心理复读 [P{idx} | {h}] {kw}")
     for idx, h, kw in r["causal_slide_hits"][:8]:
         print(f"  - 因果滑梯 [P{idx} | {h}] {kw}")
     for idx, h, kw in r["academic_shell_hits"][:8]:
@@ -1510,7 +1722,17 @@ def print_chinese_report(r: dict[str, Any]) -> None:
     for ln_no, prev_txt in r["setext_traps"]:
         print(f"  - [Line {ln_no}] '---' 前缺少空行: {prev_txt}...")
 
-    if r["strawman_opener_hits"] or r["metronome_warn"]:
+    dense_cues = [f"{k}×{v}" for k, v in r.get("narrative_cue_counts", {}).items() if v >= 3]
+    show_narrative_review = r["profile"] == "narrative" and (
+        r["longest_narration_short_run"] >= 3
+        or r["short_para_le20_pct"] >= 30.0
+        or r["repeated_para_leads"]
+        or r["repeated_short_sents"]
+        or dense_cues
+    )
+    show_general_rep = r["profile"] == "general" and (r["repeated_para_leads"] or r["repeated_short_sents"])
+
+    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep:
         print("[Review-Only 人工复核提示 (不计硬分)]")
         for idx, h, sn in r["strawman_opener_hits"][:5]:
             print(f"  - 疑似无名氏稻草人起手 [P{idx} | {h}] {sn}...")
@@ -1519,6 +1741,19 @@ def print_chinese_report(r: dict[str, Any]) -> None:
                 f"  - 句长分布偏均匀居中 (21-55字占 {sp['21_55_pct']}%, CV={r['sent_cv']})，"
                 "建议默读确认是否呈平铺感（技术文档/方法段/商业报告句长偏均匀属正常，切勿刻意拆伪参差短句）"
             )
+        if r["profile"] == "narrative":
+            print(
+                f"  - 段落节奏定位: 中位段长={r['para_median_c']}字 | <=12字段 {r['short_para_le12_pct']}% "
+                f"| <=20字段 {r['short_para_le20_pct']}% | 最长连续非对白短段(<=20字)={r['longest_narration_short_run']}"
+            )
+        if r["repeated_para_leads"] and r["profile"] in ("narrative", "general"):
+            leads_str = "，".join(f"{t}×{c}" for t, c in r["repeated_para_leads"])
+            print(f"  - 重复段首(>=3次): {leads_str}")
+        if r["repeated_short_sents"] and r["profile"] in ("narrative", "general"):
+            sents_str = "，".join(f"{t}×{c}" for t, c in r["repeated_short_sents"])
+            print(f"  - 重复短句(>=3次): {sents_str}")
+        if dense_cues:
+            print(f"  - 叙事常见衔接词复查(非禁用词): {'，'.join(dense_cues)}")
 
     print(f"\nComposite Risk Score (v{VERSION}): {r['score']} -> {r['verdict']}")
     print("(注：离线结构与语体审计，不代表商业 AI 检测器的神经网络预测分。)")
@@ -1566,6 +1801,9 @@ def build_compare_summary(before: dict[str, Any], after: dict[str, Any]) -> dict
             ("Elevation Tails (句尾升华)", _cnt(before, "elevation_hits"), _cnt(after, "elevation_hits")),
             ("Wrap-up Closers (段尾小结)", _cnt(before, "wrapup_hits"), _cnt(after, "wrapup_hits")),
             ("Quote Glosses (引文直译)", _cnt(before, "gloss_explainer_hits"), _cnt(after, "gloss_explainer_hits")),
+            ("Narrative Contrasts (叙事)", _cnt(before, "narrative_contrast_hits"), _cnt(after, "narrative_contrast_hits")),
+            ("Micro-Actions (微动作)", _cnt(before, "micro_action_hits"), _cnt(after, "micro_action_hits")),
+            ("Mental Restate (心理复读)", _cnt(before, "mental_restate_hits"), _cnt(after, "mental_restate_hits")),
             ("Buzzwords (AI热词)", _cnt(before, "buzzword_hits"), _cnt(after, "buzzword_hits")),
             ("Signposts (路标词)", _cnt(before, "signpost_hits"), _cnt(after, "signpost_hits")),
             ("Stacked '的'", _cnt(before, "de_stack_hits"), _cnt(after, "de_stack_hits")),
@@ -1637,23 +1875,39 @@ def print_compare_summary(cmp: dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 
 
-def audit_markdown(
+def collect_input_files(raw_inputs: list[str]) -> tuple[list[str], bool]:
+    """Return (file_paths, is_batch). Preserves single-file semantics when given one non-directory path."""
+    if len(raw_inputs) == 1 and not os.path.isdir(raw_inputs[0]):
+        return [raw_inputs[0]], False
+
+    found: list[Path] = []
+    for raw in raw_inputs:
+        p = Path(raw).expanduser()
+        if p.is_file():
+            found.append(p.resolve())
+        elif p.is_dir():
+            for item in p.rglob("*"):
+                if (
+                    item.is_file()
+                    and item.suffix.lower() in BATCH_SUPPORTED_SUFFIXES
+                    and not any(part in BATCH_SKIP_DIRS for part in item.parts)
+                ):
+                    found.append(item.resolve())
+        else:
+            found.append(p)
+    unique = sorted(set(found), key=lambda x: str(x).casefold())
+    return [str(x) for x in unique], True
+
+
+def analyze_single_file(
     path: str,
     start_marker: str | None,
     end_marker: str | None,
     lang: str,
     profile: str,
-    as_json: bool,
-    out_path: str | None,
-    compare_path: str | None,
-    fail_on: str,
-) -> int:
-    try:
-        raw = read_text_auto(path)
-    except ValueError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 2
-
+    layout: str,
+) -> dict[str, Any]:
+    raw = read_text_auto(path)
     body, line_offset = strip_yaml_frontmatter(raw)
     setext_traps = find_setext_traps(body, line_offset)
 
@@ -1671,15 +1925,78 @@ def audit_markdown(
         else:
             print(f"Warning: --end marker '{end_marker}' not found; auditing through end of file.", file=sys.stderr)
 
-    paragraphs = extract_paragraphs(section)
+    is_plain_txt = Path(path).suffix.lower() == ".txt"
+    paragraphs = extract_paragraphs(section, layout=layout, is_plain_txt=is_plain_txt)
     joined_sample = "\n".join(p for _, p, _, _ in paragraphs)
     resolved_lang = detect_language(joined_sample) if lang == "auto" else lang
     resolved_profile = resolve_profile(resolved_lang, profile)
 
     if resolved_lang == "zh":
-        result = audit_chinese(path, paragraphs, setext_traps, resolved_profile)
-    else:
-        result = audit_english(path, paragraphs, setext_traps, resolved_profile)
+        return audit_chinese(path, paragraphs, setext_traps, resolved_profile)
+    return audit_english(path, paragraphs, setext_traps, resolved_profile)
+
+
+def audit_markdown(
+    paths: list[str],
+    start_marker: str | None,
+    end_marker: str | None,
+    lang: str,
+    profile: str,
+    layout: str,
+    as_json: bool,
+    out_path: str | None,
+    compare_path: str | None,
+    fail_on: str,
+) -> int:
+    files, is_batch = collect_input_files(paths)
+    if not files:
+        print("Error: No readable .md or .txt files found in input paths.", file=sys.stderr)
+        return 2
+
+    if is_batch:
+        if out_path or compare_path:
+            print("Error: --out and --compare only support single-file mode.", file=sys.stderr)
+            return 2
+
+        results: list[dict[str, Any]] = []
+        errors: list[dict[str, str]] = []
+        for fpath in files:
+            try:
+                results.append(analyze_single_file(fpath, start_marker, end_marker, lang, profile, layout))
+            except ValueError as exc:
+                errors.append({"file": fpath, "error": str(exc)})
+
+        if as_json:
+            print(json.dumps({"version": VERSION, "batch": True, "files": results, "errors": errors}, ensure_ascii=False, indent=2))
+        else:
+            print(f"=== BATCH STYLOMETRY AUDIT (v{VERSION} · {len(results)} files) ===")
+            pass_n = sum(1 for r in results if r["score"] <= 6)
+            border_n = sum(1 for r in results if 6 < r["score"] <= 16)
+            fail_n = sum(1 for r in results if r["score"] > 16)
+            for r in results:
+                size_str = f"{r['total_chars']}字" if r["lang"] == "zh" else f"{r['total_words']}w"
+                print(
+                    f"  - [{r['lang']}/{r['profile']}] score={r['score']:>3} | {size_str:>7} | "
+                    f"paras={r['paragraphs']:>3} | {r['verdict']} | {r['file']}"
+                )
+            print(f"Summary: PASS={pass_n} | BORDERLINE={border_n} | FAIL={fail_n} | ERRORS={len(errors)}")
+            for err in errors:
+                print(f"  ! Error [{err['file']}]: {err['error']}", file=sys.stderr)
+
+        if not results and errors:
+            return 2
+        if fail_on == "fail" and any(r["score"] > 16 for r in results):
+            return 1
+        if fail_on == "borderline" and any(r["score"] > 6 for r in results):
+            return 1
+        return 0
+
+    path = files[0]
+    try:
+        result = analyze_single_file(path, start_marker, end_marker, lang, profile, layout)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
 
     cmp_summary: dict[str, Any] | None = None
     if compare_path:
@@ -1703,7 +2020,7 @@ def audit_markdown(
     if as_json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        if resolved_lang == "zh":
+        if result["lang"] == "zh":
             print_chinese_report(result)
         else:
             print_english_report(result)
@@ -1721,13 +2038,19 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(
         description=f"Offline bilingual (EN/ZH) stylometry, anti-defensive & AI-pattern auditor (v{VERSION})."
     )
-    ap.add_argument("path", help="Path to Markdown or plain-text file.")
+    ap.add_argument("paths", nargs="+", help="Path(s) to Markdown/TXT file(s) or directory for batch audit.")
     ap.add_argument("--lang", choices=["auto", "en", "zh"], default="auto", help="Language mode (default: auto).")
     ap.add_argument(
         "--profile",
-        choices=["auto", "plain", "formal", "general", "academic"],
+        choices=["auto", "plain", "formal", "general", "academic", "narrative"],
         default="auto",
-        help="Register profile: EN uses 'plain' (default ESL-friendly) or 'formal'; ZH uses 'academic' (default) or 'general'.",
+        help="Register profile: EN uses 'plain' (default ESL-friendly) or 'formal'; ZH uses 'academic' (default), 'general', or 'narrative'.",
+    )
+    ap.add_argument(
+        "--layout",
+        choices=["auto", "markdown", "lines"],
+        default="auto",
+        help="Paragraph layout mode: 'auto' (detects single-newline TXT vs Markdown), 'markdown', or 'lines'.",
     )
     ap.add_argument("--start", default=None, help="Optional start marker heading (e.g. '## Abstract').")
     ap.add_argument("--end", default=None, help="Optional end marker heading (e.g. '## References').")
@@ -1744,11 +2067,12 @@ if __name__ == "__main__":
     args = ap.parse_args()
     sys.exit(
         audit_markdown(
-            args.path,
+            args.paths,
             args.start,
             args.end,
             args.lang,
             args.profile,
+            args.layout,
             args.json,
             args.out,
             args.compare,
