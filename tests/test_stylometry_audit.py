@@ -523,12 +523,12 @@ class TestV38HumanPreservationWeakVerbsAndDogfood(unittest.TestCase):
         self.assertGreaterEqual(len(r_acad["weak_verb_hits"]), 4)
         self.assertEqual(r_acad["score"], 0, f"Academic profile should not hard-penalize weak verbs: {r_acad}")
 
-        # Dense explicit conjunctions trigger Review-Only warning (0 hard penalty)
+        # Dense explicit conjunctions in long prose (>400 chars) trigger Review-Only warning (0 hard penalty)
         conj_doc = (
             "## 说明\n\n"
             + (
                 "小张和小李整理了文档，并且补充了案例，同时核对了接口，但是时间较紧，因此先发初稿，而且明天继续更新，然而部分细节仍待确认，以及还要补截图。"
-                * 3
+                * 7
             )
             + "\n"
         )
@@ -657,6 +657,53 @@ class TestV381BilingualParityCrossValidation(unittest.TestCase):
         self.assertGreaterEqual(len(r_gen["syn_cycle_hits"]), 1)
         self.assertEqual(len(r_gen["mid_prose_bolds"]), 0)
         self.assertEqual(len(r_gen["stat_cannon_hits"]), 0)
+
+
+class TestV39HumanCorpusCalibrationAndShortSummaryLock(unittest.TestCase):
+    def test_short_zh_summary_exempt_from_conjunction_warning(self) -> None:
+        short_summary = (
+            "作者借引文表達了一個觀點：機械人並非萬能的，在面對涉及價值觀的問題時總會力不從心。"
+            "因為罪犯危害治安，而警察維護穩定，因此人會優先救警察；不過機械人只依循既定規則，"
+            "所以未必能符合人類判斷。\n"
+        )
+        r = run_json(short_summary, ["--lang", "zh", "--profile", "general"])
+        self.assertFalse(r["conj_dense_warn"], f"Short summary <=400 chars must not trigger conj_dense_warn: {r}")
+        self.assertEqual(r["score"], 0)
+
+    def test_formal_en_wall_threshold_and_plain_making_not_false_positive(self) -> None:
+        formal_43w = (
+            "While the protagonist does deserve sympathy because of the prejudice he faces in Venice "
+            "and the personal losses he endures throughout the trial, he also reveals a merciless side "
+            "that puts him in a position where the audience expects some real measure of retribution.\n"
+        )
+        r_formal = run_json(formal_43w, ["--lang", "en", "--profile", "formal"])
+        self.assertEqual(len(r_formal["wall_sents"]), 0, f"43w formal sentence should pass under 48w limit: {r_formal}")
+        self.assertEqual(r_formal["score"], 0)
+
+        plain_making = (
+            "Though she is reasonably upset about her inability to choose a suitor, "
+            "her attitude toward the guests is rude and judgmental, making her imperfect.\n"
+        )
+        r_plain = run_json(plain_making, ["--lang", "en", "--profile", "plain"])
+        self.assertEqual(len(r_plain["ing_tail_hits"]), 0, f"Plain ', making' should not false-flag: {r_plain}")
+        self.assertEqual(r_plain["score"], 0)
+
+    def test_second_order_sheen_review_only_locators(self) -> None:
+        en_sheen = (
+            "The character resists reduction to a simple villain. "
+            "The play holds prejudice in unresolved tension with revenge, so judgment settles cleanly on neither side.\n"
+        )
+        r_en = run_json(en_sheen, ["--lang", "en", "--profile", "formal"])
+        self.assertGreaterEqual(len(r_en["second_order_sheen_hits"]), 2)
+        self.assertEqual(r_en["score"], 0)  # strictly 0-penalty Review-Only
+
+        zh_sheen = (
+            "春日的生機反倒成了空城荒廢的明證，孤痛也就更無處可藏。"
+            "我們不應將全面拆建視作唯一出路，唯有以樓宇復修承接其他舊樓的改善需求，問題才能真正緩解。\n"
+        )
+        r_zh = run_json(zh_sheen, ["--lang", "zh", "--profile", "general"])
+        self.assertGreaterEqual(len(r_zh["second_order_sheen_hits"]), 3)
+        self.assertEqual(r_zh["score"], 0)  # strictly 0-penalty Review-Only
 
 
 if __name__ == "__main__":

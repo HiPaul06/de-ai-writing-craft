@@ -42,7 +42,7 @@ Every proposed edit MUST carry one of four tags—never disguise an interpretive
 - **Unique verbatim anchors:** `原文` (`Original`) must be copied verbatim from the source (single line, no added backticks), including just enough neighboring characters so it matches **uniquely** once in the document. Keep spans tight—edit the flagged phrase, not the whole untouched sentence.
 - **Direct replacement:** `改为` (`Replace`) must be the exact drop-in replacement for `原文`. For pure deletions, write `（删除）` (`(delete)`); if `原文` carried context characters for uniqueness, write only the remaining context characters in `改为`.
 - **Sequential & non-overlapping:** Number items `1, 2, 3...` in document order; never overlap two items.
-- **Zero stealth edits:** The delivered revised text (or edited local file) MUST equal the exact result of applying the numbered list to the original—**not a single character changed outside the list**.
+- **Zero stealth edits & collision check:** The delivered revised text (or edited local file) MUST equal the exact result of applying the numbered list to the original—**not a single character changed outside the list**. Before outputting, read each edited sentence aloud in its applied form so your replacement never introduces an accidental same-sentence word collision (e.g., `……平台是……的基础平台`) or dangling subject.
 - **Scope respected:** Under `bounded` scope, do not delete whole sentences or merge/reorder paragraphs (place suggested whole-sentence deletions under `提示：` / `Notes:` instead). Under `in-place` scope, keep every sentence boundary intact.
 
 ### Standard Reply Template (Pasted Text / Chat Mode)

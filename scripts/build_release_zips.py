@@ -23,14 +23,10 @@ SKILLS_DIR = REPO_ROOT / "skills"
 
 FORBIDDEN_EXTS = {".py", ".pyc", ".pyo", ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd", ".exe", ".js", ".ts"}
 
-WEB_WORKFLOW_REPLACEMENT = """## Detection-Before-Edit Audit Workflow (For Existing Drafts)
+WEB_WORKFLOW_REPLACEMENT = """## 4. Audit & File Protection Workflow
 
-1. **Structural & semantic scan first:** Load only the references matching your task and genre (`patterns-en.md` / `patterns-zh.md`, `genre-playbooks.md`, `author-voice-profile.md`, `revision-mode.md` strictly for tracked interactive diffs, and `narrative-dialogue.md` strictly for `narrative` or scene-heavy `literary` nonfiction—never for `academic` or pure `report`), then pick Track A (Human-Draft Light Polish), Track B (De-AI Surgery), or Track D (`audit-only` / `revision-mode`).
-2. **Apply authorized scope & 4-Stage Surgical Order (Freeze → Hard Logic/Units/Referents → Surgical Pattern & Deletion/Specificity Cuts → Seam Read-Through)**—or stop after reporting findings in `audit-only` mode—preserving every invariant fact, number, unit, citation scope, authorship cue, plot outcome, and markdown structure. Return clean prose unchanged (clean No-Op) when zero edits are justified.
-3. **Final 3-Question Self-Check:**
-   - *(a) Seam & voice check:* Read edited spans **with their untouched before/after neighbor sentences** (on Track A human drafts, audit **only your own edits** for introduced AI clichés, aphorisms, or stripped handwriting).
-   - *(b) Bidirectional fidelity & attribution:* Can every fact, number, unit, hedge, unattributed-claim caveat, term, figure/table label, ownership cue (`our / 本文提出`), citation scope, and character/plot state be traced 100% to the original draft?
-   - *(c) Genre & calibration discipline:* Does the Abstract hold a natural Problem → Method → Result arc with limitations separated (`academic`), does the report stay BLUF (`report`), or do perspective/dialogue/pacing hold cleanly (`narrative`)—with natural slack and zero fake staccato?
+1. **Structural & semantic check first:** Load only the references matching your genre and task (`patterns-en.md` / `patterns-zh.md`, `genre-playbooks.md`, `author-voice-profile.md`, `revision-mode.md` strictly for tracked interactive diffs, `style-dna.md` strictly for voice matching, and `narrative-dialogue.md` strictly for `narrative` or scene-heavy `literary` nonfiction—never for `academic` or pure `report`). For short summaries (`<= 400 Chinese chars` / `<= 250 English words`), stay lean and enforce Prime Law #3 directly.
+2. **Cold read-aloud check before delivery:** Confirm (a) natural human voice, unbroken causality, and zero "neat AI / exam-key / PR-skeleton" sheen (never chase mechanical cuts at the cost of fluency); (b) 100% factual, numeric, epistemic, attribution, commitment, and constraint fidelity—keeping `[citation needed / 需要核实出处]` outside the text for unsourced claims and returning clean prose unchanged (No-Op); (c) untouched code blocks, inline code, commands, paths, URLs, frontmatter, LaTeX, tables, and headings (keep a blank line before `---` rules).
 """
 
 
@@ -39,24 +35,12 @@ def make_web_skill_md(raw_text: str) -> str:
     normalized = raw_text.replace("\r\n", "\n")
 
     workflow_re = re.compile(
-        r"## Detection-Before-Edit Audit Workflow \(For Existing Drafts\)\n.*?(?=\n## Long-Document Pipeline)",
+        r"## 4\. Audit & File Protection Workflow\n.*\Z",
         re.S,
     )
-    updated, count_wf = workflow_re.subn(WEB_WORKFLOW_REPLACEMENT.rstrip("\n"), normalized, count=1)
+    updated, count_wf = workflow_re.subn(WEB_WORKFLOW_REPLACEMENT.rstrip("\n") + "\n", normalized, count=1)
     if count_wf != 1:
-        raise RuntimeError("Failed to replace Detection-Before-Edit Audit Workflow section in humanize-prose/SKILL.md")
-
-    stage3_old = "**Stage 3 — Offline Structural Audit + Cold Semantic Check:** Run `stylometry_audit.py` and verify seven closed criteria:"
-    stage3_new = "**Stage 3 — Cold Structural & Semantic Audit:** Verify seven closed criteria:"
-    if stage3_old not in updated:
-        raise RuntimeError("Failed to find Stage 3 stylometry_audit.py sentence in humanize-prose/SKILL.md")
-    updated = updated.replace(stage3_old, stage3_new, 1)
-
-    stage4_old = "Fix only flagged spots, re-run `stylometry_audit.py --compare before.json`, and verify"
-    stage4_new = "Fix only flagged spots and verify"
-    if stage4_old not in updated:
-        raise RuntimeError("Failed to find Stage 4 stylometry_audit.py sentence in humanize-prose/SKILL.md")
-    updated = updated.replace(stage4_old, stage4_new, 1)
+        raise RuntimeError("Failed to replace Section 4 Audit & File Protection Workflow in humanize-prose/SKILL.md")
 
     for forbidden_token in ("stylometry_audit", "scripts/", "python ", "python3 ", "pandoc "):
         if forbidden_token in updated.lower():

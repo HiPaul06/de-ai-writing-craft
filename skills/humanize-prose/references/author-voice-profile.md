@@ -12,7 +12,16 @@ To lock in a specific personal style for a project, paste 2–3 genuinely self-w
 
 ---
 
-## 2. Default Register: Plain & ESL-Friendly Academic English (`plain`)
+## 2. Optional Register: Everyday / Modest Student Clarity (`everyday`)
+
+Activate when the user asks for an ordinary, approachable, non-native / undergraduate-realistic level (`日常平实`, `普通学生档`, `别写得太像教授或母语大师`). **Never fake typos or broken grammar**—real modest human clarity comes from structure and word choice, not artificial errors:
+- **Linear single-layer clauses:** Subject → everyday verb → plain `because` / `so` / `when` / `but` clause, avoiding nested appositives, fronted participial chains, or rhetorical inversions.
+- **Ordinary high-frequency verbs & honest noun repetition:** Use plain verbs (`helps`, `leads to`, `fixes`, `shows`, `treats`, `makes it easier`) and repeat core topic nouns directly instead of hunting for synonyms.
+- **Direct transitions & straightforward endings:** Simple links (`First,`, `However,`, `For example,`, `Also,`) are fine when logical; end plainly once the point is made, with zero literary gloss or C2/GRE flexing.
+
+---
+
+## 3. Default Register: Plain & ESL-Friendly Academic English (`plain`)
 
 Designed for clear, direct academic and technical writing—especially non-native English writers who want accurate, readable prose without unfamiliar C2/GRE "thesaurus" words or overly glossy journal-editor phrasing.
 
@@ -35,15 +44,15 @@ Designed for clear, direct academic and technical writing—especially non-nativ
 
 ---
 
-## 3. Optional Register: Formal / Senior Journal English (`formal`)
+## 4. Optional Register: Formal / Senior Journal English (`formal`)
 
-Activate when the user explicitly requests peer-reviewed journal style, dissertation-level prose, or writes as a fluent/native academic author (`stylometry_audit.py --profile formal`).
+Activate when the user explicitly requests peer-reviewed journal style, dissertation-level prose, literary criticism, or writes as a fluent/native academic author (`stylometry_audit.py --profile formal`).
 
 - Standard scholarly vocabulary, natural parentheticals, well-placed semicolons, and formal connectors (`hence`, `thereby`, `whereas`, `yet`, `cohorts`, `attrition`, `generalisability`, `diverges`, `obtain`) are fully acceptable when precise and natural for the discipline (including humanities, law, social sciences, and senior STEM journals).
-- **Structural de-AI rules STILL apply in full:** eliminate false contrasts (`not X, but Y` and formal disguises like `Far from being merely X, Y is in fact Z`), synonym cycling, adjacent sentence isomorphism, twin-template section openings, stat-cannon or citation-parade dumps, trailing `, -ing` significance glues, glossy AI buzzword clusters (`delve`, `tapestry`, `pivotal`, `multifaceted`), fronted `-ing` chains, and paragraph-end moralizing wrap-ups or all-harmony closings.
+- **Structural de-AI rules STILL apply in full—without over-correcting into casual or punchy prose:** eliminate false contrasts (`not X, but Y` and formal disguises like `Far from being merely X, Y is in fact Z`), synonym cycling, adjacent sentence isomorphism, twin-template section openings, stat-cannon or citation-parade dumps, trailing `, -ing` significance glues, glossy AI buzzword clusters (`delve`, `tapestry`, `pivotal`, `multifaceted`), fronted `-ing` chains, and paragraph-end moralizing wrap-ups. At the same time, **keep `formal` prose calm and measured**: never inject abrupt staccato topic drops, casual idioms, manicured aphorisms, or triple-repeated conclusions—say an earned analytical judgment *once* with quiet authority.
 
 ---
 
-## 4. Keeping Global Rules Clean (Per-Project Overrides)
+## 5. Keeping Global Rules Clean (Per-Project Overrides)
 
 Put assignment-specific or institutional rules—such as a required referencing style (e.g., APA 7th, IEEE, Harvard), regional spelling mandate, or project glossary—inside **that project's own instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.cursor/rules/`)** rather than modifying the global plugin.

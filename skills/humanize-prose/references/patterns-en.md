@@ -1,6 +1,8 @@
 # English AI Writing Patterns & Fixes
 
-Synthesized from community writing guides (including Wikipedia's *Signs of AI writing*) and academic stylistics. Patterns are ordered strongest-first. Treat them as diagnostic signals, not mechanical blacklists. Before editing existing drafts, apply the **Universal Surgical Kernel** (`SKILL.md`): freeze strong paragraphs, fix causal/referent/unit errors before style, run the **Deletion Test** and **Specificity Test** to cut multi-layer restatement, and read revised spans together with adjacent untouched sentences to confirm seam continuity.
+Synthesized from community writing guides (including Wikipedia's *Signs of AI writing*) and academic stylistics. Patterns are ordered strongest-first. Treat them as diagnostic signals, not mechanical blacklists. **Fluency, complete causality, and authentic speaker voice always outrank deleting words.** Before editing existing drafts, apply the **Universal Surgical Kernel** (`SKILL.md`): freeze strong paragraphs, fix causal/referent/unit errors before style, rebuild stiff passages from the real speaker's vantage point (never just run a buzzword eraser over an AI PR skeleton), and read revised spans aloud with adjacent untouched sentences.
+
+> **Short-Form & Summary Lock (`<= 250 words` or single-paragraph summaries):** Keep explicit causal links (`because`, `so`, `however`, `which means`) and reader context intact; never crush explanations into telegraphic note fragments or drop explicit constraints/commitments just to sound punchier.
 
 ## Tier 1: Staging Instead of Stating (Act on One Sighting)
 
@@ -100,9 +102,12 @@ Synthesized from community writing guides (including Wikipedia's *Signs of AI wr
 - **Watch for:** `experts argue`, `research shows`, `many studies suggest`, `a wide range of`, `comprehensive analysis`, `significant improvement` (without statistical support or numbers).
 - **Fix:** Name the source, count, range, or test if present in the draft. **Never silently delete `research shows` and leave an unverified claim standing as bare fact**—keep the attribution intact and flag `[citation needed]` outside the text unless the user explicitly authorizes removing the claim.
 
-### 17. Decorative Formatting & Discourse Monotony
+### 17. Decorative Formatting, Buzzword-Eraser Patching & Deep Essay Monotony
 - **Formatting:** Watch for bold labels on every bullet (`- **Speed:** Speed improved...`), Title Case on casual headings, decorative emojis (`🚀`, `💡`), horizontal rules between every section, and opening a section by repeating its heading verbatim. Convert redundant labeled bullets into clean prose or direct bullets; reserve bold for genuine scannable anchors.
-- **Discourse flow (Outline Test & Middle-Body Choke Point):** On essays, discussions, and literature reviews, read only the first sentence of each paragraph in order—if they form a sterile administrative summary (*background → cause → effect → moral*), reorder or introduce genuine comparison/verification moves, and inspect the **middle third** hardest where LLM prose tends to sag into predictable filler.
+- **No buzzword-eraser patching & no "punchy overcorrection":** Removing `"seamlessly"`, `"tapestry"`, and `"not merely X, but Y"` fails if you fall into *either* extreme:
+  - *PR/changelog skeleton:* `Our latest X makes... The new pipeline uses... Beyond latency, ...` → rebuild from the real practitioner's perspective (`We moved X off Y because...`) and **weave preserved unattributed claims (`Studies show...`) smoothly into the flow** rather than dropping them in as an unbridged brick (still flagging `[citation needed]` outside).
+  - *Over-corrected "punchy/epigrammatic" sheen:* Do not replace formal critical prose with abrupt staccato topic drops (`The courtroom offers no relief.`), manicured aphoristic antitheses (`X explains A, but does not excuse B`), or triple-hammer endings that repeat the same conclusion three ways in a row. In `formal` analytical writing, keep a calm, authoritative register, state the conclusion *once* with precision, and let sentence lengths vary naturally with the argument.
+- **No diplomatic 4-beat essays or unsolicited 1-2-3 prescriptions:** In commentary and analytical pieces, stop once the explanation lands—never bolt on an unasked `"First clean X, second assign Y"` prescription paragraph or a soft reconciling moral closer. On multi-paragraph essays and reviews, check the first sentence of each paragraph in order and inspect the **middle third** where LLM prose sags into predictable filler.
 
 ## Protection Rules (Do Not Overcorrect)
 

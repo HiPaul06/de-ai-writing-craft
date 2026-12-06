@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.8.1).
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.9.0).
 Python standard library only. Zero network calls. Zero external uploads.
 
 Usage:
@@ -27,7 +27,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-VERSION = "3.8.1"
+VERSION = "3.9.0"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -114,7 +114,7 @@ STRICT_ING_TAIL_RE = re.compile(
     r"causing|forcing|enabling|allowing|providing|offering|placing|locking|pairing|combining|separating|"
     r"distinguishing|citing|noting|warning|suggesting|indicating|demonstrating|highlighting|underscoring|"
     r"ensuring|maintaining|achieving|yielding|producing|generating|improving|reducing|increasing|raising|"
-    r"lowering|pushing|dragging|dropping|taking|giving|making|adding|turning)\b"
+    r"lowering|pushing|dragging|dropping|taking|giving|adding|turning)\b"
 )
 
 # English weak-verb / nominalization shells (penalized when clustered in plain/narrative; Review-Only in formal)
@@ -155,6 +155,16 @@ EN_UNATTRIBUTED_CLAIM_RE = re.compile(
     re.I,
 )
 EN_INLINE_CITE_RE = re.compile(r"\([^)]*(?:19|20)\d{2}[^)]*\)|\[\^?\d+\]")
+
+# Review-only second-order "de-slopped polish sheen" locator (0 hard penalty)
+EN_SECOND_ORDER_SHEEN_RE = re.compile(
+    r"\bresists?\s+reduction\s+to\b|"
+    r"\bholds?\b[^.?!]{1,60}\bin\s+unresolved\s+tension\s+with\b|"
+    r"\bsettles?\s+cleanly\s+on\s+neither\s+side\b|"
+    r"\bwithholds?\s+any\s+straightforward\b|"
+    r"\beclipses?\s+(?:his|her|their|its)\s+personhood\b",
+    re.I,
+)
 
 # Requires explicit wrap-up adverb OR moralizing/verdict verb so plain empirical closers
 # ('These results show that latency fell by 14%.') are NEVER falsely penalized.
@@ -432,6 +442,15 @@ ZH_UNATTRIBUTED_CLAIM_RE = re.compile(
     r"(?:研究表明|研究显示|研究顯示|有研究指出|专家认为|專家認為|业内人士指出|業內人士指出|学者指出|學者指出)"
 )
 ZH_INLINE_CITE_RE = re.compile(r"[（(](?:[^）)\n]{0,20})?(?:19|20)\d{2}[）)]|\[\^?\d+\]")
+
+# Review-only Chinese second-order "de-slopped polish sheen" locator (0 hard penalty)
+ZH_SECOND_ORDER_SHEEN_RE = re.compile(
+    r"(?:反倒|反而)成[为了爲了][^，。！？]{1,12}(?:明证|明證|注脚|註腳|写照|寫照)|"
+    r"(?:也就)?更?(?:无处可藏|無處可藏|无所遁形|無所遁形)|"
+    r"不应将[^，。！？]{1,14}视作唯一出路|不應將[^，。！？]{1,14}視作唯一出路|"
+    r"承接[^，。！？]{1,12}(?:改善)?需求|"
+    r"唯有[^，。！？]{2,28}才能真正"
+)
 
 # Review-only narrative cue counters (0 hard score penalty; never penalized as blacklists)
 ZH_NARRATIVE_CUE_PATTERNS: dict[str, re.Pattern[str]] = {
@@ -885,6 +904,8 @@ def audit_english(
     thesis_chain_hits: list[tuple[int, str, str]] = []
     mid_prose_bolds: list[tuple[int, str, str]] = []
     wall_sents: list[tuple[int, str, int, str]] = []
+    wall_limit = 48 if profile == "formal" else 38
+    second_order_sheen_hits: list[tuple[int, str, str]] = []
     non_cite_parens_all: list[str] = []
     semi_outside = 0
     em_dashes = 0
@@ -970,7 +991,7 @@ def audit_english(
 
         for s_i, s in enumerate(sents):
             sw = len(re.sub(r"[*_]", "", s).split())
-            if sw >= 38 and not is_bullet:
+            if sw >= wall_limit and not is_bullet:
                 wall_sents.append((idx, heading, sw, s[:95]))
             is_dial_s = profile == "narrative" and is_dialogue_en(s)
             if sw <= 7 and not is_bullet and not is_dial_s:
@@ -998,6 +1019,8 @@ def audit_english(
                 m_ua = EN_UNATTRIBUTED_CLAIM_RE.search(s)
                 if m_ua:
                     unattributed_claim_hits.append((idx, heading, s[:95]))
+            for m_so in EN_SECOND_ORDER_SHEEN_RE.finditer(s):
+                second_order_sheen_hits.append((idx, heading, m_so.group(0)[:60]))
 
             if profile == "plain":
                 for pat in PLAIN_C2_WORDS:
@@ -1184,6 +1207,8 @@ def audit_english(
         "formal_signpost_hits": formal_signpost_hits,
         "weak_verb_hits": weak_verb_hits,
         "unattributed_claim_hits": unattributed_claim_hits,
+        "second_order_sheen_hits": second_order_sheen_hits,
+        "wall_limit": wall_limit,
         "narrative_contrast_hits": narrative_contrast_hits,
         "micro_action_hits": micro_action_hits,
         "mental_restate_hits": mental_restate_hits,
@@ -1248,7 +1273,7 @@ def print_english_report(r: dict[str, Any]) -> None:
             print(f"  -> {[f'P{i}:{w}' for i, _, w in r['plain_c2_hits'][:20]]}")
     else:
         print("[Register] Obscure/C2 vocabulary check: skipped (formal profile)")
-    print(f"[Register] Wall sentences (>=38w, non-bullet): {len(r['wall_sents'])}")
+    print(f"[Register] Wall sentences (>={r.get('wall_limit', 38)}w, non-bullet): {len(r['wall_sents'])}")
     for idx, h, sw, sn in r["wall_sents"]:
         print(f"  - [P{idx} | {h}] ({sw}w) {sn}...")
     print(
@@ -1322,10 +1347,13 @@ def print_english_report(r: dict[str, Any]) -> None:
 
     show_formal_wv = r["profile"] == "formal" and len(r.get("weak_verb_hits", [])) >= 3
     show_en_narr_run = r["profile"] == "narrative" and r.get("longest_narration_short_run", 0) >= 3
-    if r.get("unattributed_claim_hits") or show_formal_wv or show_en_narr_run:
+    show_en_sheen = bool(r.get("second_order_sheen_hits"))
+    if r.get("unattributed_claim_hits") or show_formal_wv or show_en_narr_run or show_en_sheen:
         print("[Review-Only Human Checks (0 score penalty)]")
         for idx, h, sn in r.get("unattributed_claim_hits", [])[:6]:
             print(f"  - unattributed claim [P{idx} | {h}] (verify source; never strip attribution into bare fact): {sn}...")
+        for idx, h, kw in r.get("second_order_sheen_hits", [])[:6]:
+            print(f"  - second-order polish sheen [P{idx} | {h}] (consider plainer, committed wording): '{kw}'")
         if show_formal_wv:
             print(f"  - formal weak-verb shells (0 penalty): {[f'P{i}:{w}' for i, _, w in r['weak_verb_hits'][:10]]}")
         if show_en_narr_run:
@@ -1474,6 +1502,7 @@ def audit_chinese(
     mid_prose_bolds: list[tuple[int, str, str]] = []
     stat_cannon_hits: list[tuple[int, str, int, int]] = []
     unattributed_claim_hits: list[tuple[int, str, str]] = []
+    second_order_sheen_hits: list[tuple[int, str, str]] = []
     conj_count = 0
     narrative_cue_counts: dict[str, int] = {k: 0 for k in ZH_NARRATIVE_CUE_PATTERNS}
     iso2_count = 0
@@ -1596,6 +1625,8 @@ def audit_chinese(
                 m_ua = ZH_UNATTRIBUTED_CLAIM_RE.search(s)
                 if m_ua:
                     unattributed_claim_hits.append((idx, heading, s[:55]))
+            for m_zso in ZH_SECOND_ORDER_SHEEN_RE.finditer(s):
+                second_order_sheen_hits.append((idx, heading, m_zso.group(0)[:45]))
 
             conj_count += len(ZH_CONJUNCTION_RE.findall(s))
 
@@ -1676,7 +1707,7 @@ def audit_chinese(
     k_chars = max(total_chars / 1000.0, 0.25)
     signpost_per_k = round(len(signpost_hits) / k_chars, 2)
     conj_per_k = round(conj_count / k_chars, 2)
-    conj_dense_warn = total_chars >= 200 and conj_per_k >= 18.0
+    conj_dense_warn = total_chars > 400 and conj_per_k >= 18.0
     em_dash_per_k = round(em_dashes / k_chars, 2)
     mixed_quotes = curly_quotes > 0 and corner_quotes > 0
 
@@ -1800,6 +1831,7 @@ def audit_chinese(
         "mid_prose_bolds": mid_prose_bolds,
         "stat_cannon_hits": stat_cannon_hits,
         "unattributed_claim_hits": unattributed_claim_hits,
+        "second_order_sheen_hits": second_order_sheen_hits,
         "conj_count": conj_count,
         "conj_per_k": conj_per_k,
         "conj_dense_warn": conj_dense_warn,
@@ -1965,11 +1997,14 @@ def print_chinese_report(r: dict[str, Any]) -> None:
     show_acad_weak_verbs = r["profile"] == "academic" and len(r.get("weak_verb_hits", [])) >= 3
     show_conj_warn = bool(r.get("conj_dense_warn"))
     show_unattr = bool(r.get("unattributed_claim_hits"))
+    show_zh_sheen = bool(r.get("second_order_sheen_hits"))
 
-    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep or show_acad_weak_verbs or show_conj_warn or show_unattr:
+    if r["strawman_opener_hits"] or r["metronome_warn"] or show_narrative_review or show_general_rep or show_acad_weak_verbs or show_conj_warn or show_unattr or show_zh_sheen:
         print("[Review-Only 人工复核提示 (不计硬分)]")
         for idx, h, sn in r.get("unattributed_claim_hits", [])[:6]:
             print(f"  - 疑似无来源归属 [P{idx} | {h}] (请核实出处，切勿只删“研究表明”留裸事实): {sn}...")
+        for idx, h, kw in r.get("second_order_sheen_hits", [])[:6]:
+            print(f"  - 疑似二阶去味精装壳 [P{idx} | {h}] (可换更平实直白的真人措辞): '{kw}'")
         for idx, h, sn in r["strawman_opener_hits"][:5]:
             print(f"  - 疑似无名氏稻草人起手 [P{idx} | {h}] {sn}...")
         if show_acad_weak_verbs:
