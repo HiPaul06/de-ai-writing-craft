@@ -10,30 +10,30 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.9.0-teal.svg" alt="Version 3.9.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-4.0.0-teal.svg" alt="Version 4.0.0" /></a>
 </p>
 
-一套專為 **AI Agents**（Antigravity／Claude Code／Codex／Cursor／Gemini CLI）與原生支援 **`SKILL.md` 的網頁／桌面應用**（Claude、Gemini、ChatGPT）打造的中英雙語自然寫作套件。全套採**四文體嚴格隔離架構**（學術／報告／文學隨筆／敘事小說與對白），涵蓋反防禦性寫作（去疊甲）、中英文學術去 AI 腔、敘事對白去模板、Style DNA 抽取與學術原創性審計。隨附 **100% 離線雙語 Python 審計腳本**（支援 GB18030、單換行 `.txt` 與目錄批次掃描），並提供無原生 Skills 時的備用通用提示詞。
+一套專為主流 **AI Agents**（Antigravity／Claude Code／Codex／Cursor／Gemini CLI）與支援 **Skills 的網頁／桌面應用**（Claude、Gemini、ChatGPT）打造的中英雙語自然寫作套件。全套按五路文體嚴格隔離（`en-coursework`／`academic`／`report`／`literary`／`narrative`），兼顧中英學術去 AI 腔、反防禦性寫作（去疊甲）、英文課程作業直出與學術原創性審計。隨附 **100% 離線雙語 Python 審計腳本**（支援 GB18030、單換行 `.txt`、講義回聲比對與批次掃描），並提供無原生 Skills 時的備用提示詞。
 
 ---
 
 ## 為什麼需要這個套件？
 
-市面上多數「降 AI 味 / 降重」工具常踩進三個陷阱。機械同義詞替換會把專業術語改得支離破碎；偽參差改寫把順暢句子硬拆成四五個字的短句裝自然；盲目口語化或整段重寫，則讓嚴謹論文變口水帳，或換一套機器分佈引發反彈。
+市面上多數「降 AI 味 / 降重」工具常踩進四個陷阱。機械同義詞替換會把專業術語改得支離破碎；偽參差改寫把順暢句子硬拆成四五個字的短句裝自然；單檔潤飾提示詞不分文體，甚至擅自補寫原文沒有的事實；盲目追求表面統計指標則會寫出高頻重複詞與生硬被動句。
 
-**Writing Craft v3.9** 將**「因果完整、連貫順口與真實讀者視角」**置於所有負面禁令之上。主 `SKILL.md` 瘦身約 40%，把重型學術條款徹底下沉至按需模組，並新增**短摘要因果保護鎖（`<= 400 字 / 250 詞`）**、**起稿／審稿兩階段解耦**與**三檔語域校準（`everyday` 日常平實／`plain` 預設清晰／`formal` 高階學術）**：
-1. **結構級去 AI 味（中英對等）、真人初稿保手跡與宏觀／場景敘事模組**：
-   - **語感優先鐵律、短摘要保護與三檔語域（v3.9 新增）**：單段或 `<= 400 字 / 250 詞` 摘要暫停長文連詞剪裁與話題跳轉規則，禁止電報體壓縮。同步破除「去黑話後的深層 AI 味」（PR 骨架殘留、四拍外交平衡體、無端開 1-2-3 藥方、繁體正文滲入大陸公文／北方虛詞，以及強行短句／猛詞的矯枉過正）。新增文法乾淨、絕不偽造錯別字的 `everyday` 日常平實檔（普通學生／接地氣表達），與預設 `plain` 檔及 `formal` 檔清楚分流。
-   - **編輯契約與四任務分軌（四文體通用）**：內建**防文稿內指令注入邊界**、4 檔編輯範圍（`audit-only`／`in-place`／`bounded`／`structural`）、零改動合法（No-Op）與 ≤2 輪打磨封頂；明確區分**真人初稿輕潤飾**（保手跡與自然語氣詞、絕不亂寫金句、僅複核 AI 改動句）、**AI 草稿外科手術**（刪冗雙檢、反同義多連證、凍結區四步改稿序）、**從零起稿材料門禁**（防空洞注水與偽真實戲服）與按需載入的**互動式修訂模式（`revision-mode.md`）**（`不動:` 鎖定 + `【等義】/【猜的】` 分級 + 一鍵撤銷）。
-   - **英文**：直擊假對比（含 `Far from being merely X, ...` 等語域偽裝變體）、支援詞形變化的同段同義詞輪換、相鄰句同構與雙節段首同模、段尾訓誡與全段和諧收尾、首句提綱單調與中段塌陷、前置 `-ing` 連環與生僻 C2/GRE 炫技詞；預設 `plain` 科技／非母語友善檔，`formal` 檔充分保護高階人文／法學期刊的自然連詞與括號；技術操作手冊（`report`）附帶 3 條精煉清晰度規則而不套用僵化字數上限。
-   - **中文（學術 + 通用 + 敘事對白）**：涵蓋通用去 AI 味（含雙音節虛動詞殼與連詞意合檢測）、**中文碩博論文／期刊高風險模板**（三段式因果滑梯、學術套殼、主位固化、文獻回顧點名含 GB/T 7714 與 `[^1]` 註腳、低資訊熵空話段、語域偽裝逃逸與局部拆解防反彈），以及按需載入的 **`narrative-dialogue.md`**（含僅於從零創作／劇情大修啟用的 Part 0 宏觀敘事骨架 + Parts 1–2 視角知識邊界、反動作—心理—旁白三連複讀、清除擺拍微動作、物理動作核查與壓力驅動自然對白）——**僅於小說／網文／故事／對白或場景型人物特寫時載入，撰寫論文或工作報告零干擾**；同時自動跟隨簡體／繁體（含繁體出版級標點與數字規範）。
+**Writing Craft** 將**「因果完整、雙向資訊守恆、連貫順口與真實讀者視角」**置於所有負面禁令之上。主 `SKILL.md` 保持精簡並按需載入專章，配備**短摘要因果保護鎖（`<= 400 字 / 250 詞`）**、**起稿／審稿兩階段解耦**、**英文課程作業四段流程（`en-coursework`）**與**三檔語域校準（`everyday` 日常平實／`plain` 預設清晰／`formal` 高階學術）**：
+1. **結構級去 AI 味（中英對等）、英文課程作業成文、真人初稿保手跡與敘事模組**：
+   - **語感優先鐵律、情境判準與短摘要保護**：將模式清單視為情境線索而非機械禁詞表，單段或 `<= 400 字 / 250 詞` 摘要暫停長文連詞剪裁與話題跳轉規則，禁止電報體壓縮。同步破除 PR 骨架殘留、文件元敘事、四拍外交平衡體、無端開 1-2-3 藥方、繁體正文滲入大陸公文虛詞及強行短句的矯枉過正，支援 `everyday`、`plain`、`formal` 三檔語域。
+   - **編輯契約與四任務分軌（五路文體通用）**：內建防指令注入邊界、100% 事實守恆（改稿絕不擅添外部事實、直接引語逐字保護）、4 檔編輯範圍、零改動合法（No-Op）與 ≤2 輪打磨封頂；明確區分**真人初稿輕潤飾**、**AI 草稿外科手術**、**從零起稿材料門禁**與按需載入的**互動式修訂模式（`revision-mode.md`）**。
+   - **英文（課程作業 `en-coursework` + 學術報告 `plain / formal`）**：獨立的 **`en-coursework`** 四段流程可將題目、評分標準與講義資料直接轉化為自然得體的 `B ~ A-` 大學作業（涵蓋提案信函、營運簡報、科學機理、文史細讀與社會議論 5 類文體，杜絕四段式套殼複製與刷指標造詞）；研究論文與工程報告採 `patterns-en.md` 消除假對比、同義詞輪換、句式同構與前置 `-ing` 連環。
+   - **中文（學術 + 通用 + 敘事對白）**：涵蓋通用去 AI 味（含雙音節虛動詞殼與連詞意合檢測）、**中文碩博論文／期刊高風險模板**（三段式因果滑梯、學術套殼、主位固化、文獻回顧點名含 GB/T 7714 與 `[^1]` 註腳、低資訊熵空話段、語域偽裝逃逸與局部拆解防反彈），以及僅於小說／對白／特寫載入的 **`narrative-dialogue.md`**，自動跟隨簡體（`“”`）或繁體（`「」`／`『』`）。
 2. **中英雙語反防禦性寫作（Anti-Defensive Writing / 去疊甲）**：
    - 落實四大支柱：**論斷前置（守住摘要「問題 → 本文方法 → 實測結果」自然結構與成果歸屬）**、**正向界定範圍**、**研究限制歸位專節（篇章解耦）**與**雙向資訊守恆**；離線腳本在 `## Limitations` / `## 局限性` 與巢狀子標題內 0 誤報，亦不誤傷正常實證因果句（`這表明…` / `These results show…`）。
 3. **正向 Style DNA 風格基因抽取（語體遷移 ≠ 照搬他題骨架）**：
-   - 支援匯入 2–5 篇親筆撰寫的文章或目標期刊範文，抽取 8 維度可重複使用的 Style DNA 卡片（僅存於單一專案的 `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`，絕不污染全域規則、絕不照搬他題篇章模板）。
+   - 支援匯入 2–5 篇親筆撰寫的文章或目標期刊範文，抽取 8 維度可重複使用的 Style DNA 卡片（僅存於單一專案指令檔，絕不污染全域規則、絕不照搬他題篇章模板）。
    - 為散文、評論與技術備忘錄提供 4 檔去人名化文風預設（白描淡雅／智性直白／冷峻極簡／極客推演），**嚴格禁止套用於學術論文**。
-4. **即時來源核驗、引文體例防火牆與 100% 離線審計**：
-   - 絕不捏造數據、DOI、網址或文獻；內建 **6 步即時來源核查協議**（嚴禁搜索摘要定案、HTTP 200 四重假可訪問與 Archive.org 借閱鎖／0 位元組 PDF 排查、三級權威來源分層淘汰維基／內容農場、二手轉引防火牆、古籍／法規版本刪改校核、APA 7／APA 6／Chicago／GB/T 7714 防縫合與逐分句證據對齊）。
+4. **即時來源與 DOI 核驗、引文體例防火牆與 100% 離線審計**：
+   - 絕不捏造數據、DOI、網址或文獻；內建 **即時全文與 DOI 一致性核查協議**（嚴禁搜索摘要定案、核驗 DOI 標題相符與撤稿標記、排查 HTTP 200 四重假可訪問與 Archive.org 借閱鎖、淘汰維基／百科、防講義回聲撞車、守住百分點／中位數／因果口徑、隔離 APA 7／MLA 9／Chicago／GB/T 7714 體例）。
    - 內建 `stylometry_audit.py` 僅使用 Python 標準函式庫，自動略過 YAML frontmatter、巢狀程式碼區塊、LaTeX 數學公式、直接引語區塊、註腳與圖表標題，支援中英自動辨識、`--out` 快照與 `--compare` 前後對比，零網路連線、絕不上傳未發表稿件。
 
 ---
@@ -60,45 +60,29 @@ Sentence CV: 0.44 -> 0.33 (-0.11) | Opener Diversity: 86.6% -> 100.0% (+13.4%)
 
 ---
 
-## 🚀 一句話安裝（直接傳給你的 AI Agent 即可）
+## 🚀 安裝方式
 
-### 方式 1：直接交給你的 AI Agent（最省事）
+### 方式 1：一句話交給你的 AI Agent（最推薦）
 
-把下面這段話複製傳給 **Antigravity / Claude Code / Cursor / Codex / Gemini CLI**，Agent 會自動下載並安裝完成。之後隨意開啟新對話，只要提到去 AI 味、去疊甲、潤飾改稿或查重審計就會按需載入，日常寫程式不佔用上下文：
+把下面這句話直接傳給**任意 AI Agent**（Antigravity／Claude Code／Codex／Cursor／Gemini CLI 等）。Agent 會自動依其自身目前版本的全域規範完成安裝，之後按需載入，日常寫程式不佔用上下文：
 
-> 請幫我把 `https://github.com/HiPaul06/de-ai-writing-craft` 安裝到目前工具的全域 plugins/skills 目錄：
-> - 若為 **Antigravity**：直接 `git clone` 到 `~/.gemini/config/plugins/writing-craft`；
-> - 若為 **Claude Code / Cursor / Codex / Gemini CLI**：將專案內 `skills/` 底下的 `humanize-prose` 與 `academic-originality` 安裝至對應的全域 skills 目錄（如 `~/.agents/skills/`、`~/.claude/skills/`、`~/.codex/skills/`、`~/.cursor/skills/`、`~/.gemini/skills/`）。
-> 安裝完成後請確認系統已正確辨識這兩個 skill。
+> 請幫我把 `https://github.com/HiPaul06/de-ai-writing-craft` 依你目前版本的全域規範安裝好（若支援 `plugin.json` 套件則整庫安裝為全域插件，否則將 `skills/` 底下的 `humanize-prose` 與 `academic-originality` 安裝至你的全域 skills 目錄），安裝後請確認這兩個 skill 已被正確辨識。
 
-### 方式 2：一行指令安裝
-
-**Antigravity（以完整 Plugin 安裝，推薦）：**
+### 方式 2：指令列一鍵安裝
 
 ```bash
-# macOS / Linux
-git clone https://github.com/HiPaul06/de-ai-writing-craft.git ~/.gemini/config/plugins/writing-craft
-
-# Windows (PowerShell)
-git clone https://github.com/HiPaul06/de-ai-writing-craft.git "$HOME\.gemini\config\plugins\writing-craft"
-```
-
-**跨 Agent 工具（支援 Agent Skills 標準的 Claude Code / Codex / Cursor / Gemini CLI）：**
-
-```bash
-npx skills add HiPaul06/de-ai-writing-craft
+npx skills add HiPaul06/de-ai-writing-craft --global
 ```
 
 ---
 
-## 🌐 Claude / Gemini / ChatGPT 網頁版與桌面端怎麼用？
+## 🌐 Claude / Gemini / ChatGPT 網頁版與桌面端
 
-三大主流聊天應用皆已支援開放標準 **`SKILL.md`（Agent Skills）**。前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下載兩個 **100% 純 Markdown（無腳本）跨平台通用壓縮檔**：[`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 與 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)。內部保留標準頂層目錄 `<skill-name>/SKILL.md`，且不含任何 `.py` 可執行腳本，不會觸發網頁端安全攔截：
+前往 [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) 下載單一技能壓縮檔，於聊天應用的 **Skills** 設定頁直接上傳啟用即可：
 
-- **Gemini App（Mac／網頁版）**：開啟選單 **`Customize > Skills`** 上傳 **`humanize-prose.zip`** 與 **`academic-originality.zip`**，對話中以 `/` 或 `@` 呼叫，或讓 Gemini 依描述自動觸發。*（若於 Mac 版 Gemini App 內切換至內建 Antigravity 模式，直接照上方「方式 1」一句話安裝即可。）*
-- **Claude（`claude.ai` 網頁版／桌面端）**：於 **Customize → Skills**（或 **Settings → Capabilities**）上傳 **`humanize-prose.zip`** 與 **`academic-originality.zip`** 並開啟開關，即可自動按需載入。*（選用：若已在 **Settings → Capabilities** 開啟 **Code execution and file creation** 並想在沙盒內直接跑 Python 審計腳本，可改上傳 [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip) 取代 `humanize-prose.zip`。）*
-- **ChatGPT（網頁版／桌面端）**：支援 Workspace Skills 的方案（Business／Enterprise／Edu／Healthcare）可由 **Plugins → Skills → Add → Upload from your computer** 直接匯入 **`humanize-prose.zip`** 與 **`academic-originality.zip`**。
-- **備用方案（個人版 ChatGPT 或尚未開放 Skills 的帳號）**：30 秒內透過 **ChatGPT Project / Custom GPT** 套用整套核心規則，詳見 [`web-prompts/README.md`](./web-prompts/README.md) 並複製 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md)。
+- **通用無腳本版（推薦，相容所有網頁與桌面端）**：上傳 [`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) 與 [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip)（100% 純 Markdown，不含任何 `.py` 腳本，不會觸發網頁安全攔截）。
+- **Python 沙盒完整版（選用）**：若你的聊天環境開啟了程式碼執行沙盒且允許技能包內附腳本，可改上傳 [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip)。
+- **尚未開放原生 Skills 的帳號（備用方案）**：建立 **Project / Custom GPT / Gem**，將 [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md) 貼入系統指令即可，詳見 [`web-prompts/README.md`](./web-prompts/README.md)。
 
 ---
 
@@ -106,17 +90,20 @@ npx skills add HiPaul06/de-ai-writing-craft
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity 套件清單 (v3.8.1)
+├── plugin.json                                     # 套件清單
 ├── CHANGELOG.md                                    # 版本更新紀錄
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # 英文／簡體中文／繁體中文說明文件
 ├── assets/logo.svg                                 # 套件圖示
 ├── scripts/
 │   └── build_release_zips.py                       # 一鍵建置無腳本通用 ZIP 與含腳本完整 ZIP
 ├── skills/
-│   ├── humanize-prose/                             # 中英雙語去 AI 味、反防禦性寫作、敘事對白與 Style DNA
-│   │   ├── SKILL.md                                # 通用外科核心、四文體防火牆與長文流程
+│   ├── humanize-prose/                             # 中英雙語去 AI 味、課程作業、反防禦性寫作與 Style DNA
+│   │   ├── SKILL.md                                # 語感鐵律、五路文體防火牆與四任務分軌
 │   │   ├── references/
-│   │   │   ├── author-voice-profile.md             # 可切換英文語域（plain 預設 / formal 期刊）
+│   │   │   ├── author-voice-profile.md             # 可切換英文語域（student / plain / formal）
+│   │   │   ├── en-coursework.md                    # 英文課程作業與論文四段式流程
+│   │   │   ├── en-genre-blueprints.md              # 五類英文作業分文體藍圖（提案信/簡報/機理/文史/議論）
+│   │   │   ├── fresh-critic-protocol.md            # Stage 4 獨立教授視角盲審與逐行排雷協議
 │   │   │   ├── genre-playbooks.md                  # 學術 / 報告 / 文學非虛構 / 敘事小說四文體指南
 │   │   │   ├── narrative-dialogue.md               # 按需載入的宏觀敘事骨架、場景與對白專項模組
 │   │   │   ├── patterns-en.md                      # 英文 AI 寫作模式與反防禦性修復指南
@@ -124,7 +111,7 @@ de-ai-writing-craft/
 │   │   │   ├── revision-mode.md                    # 按需載入的互動式修訂模式（等義／猜的分級與撤銷）
 │   │   │   └── style-dna.md                        # 8 維風格基因抽取器 + 4 檔非學術文風預設
 │   │   └── scripts/
-│   │       └── stylometry_audit.py                 # 100% 離線中英文體審計（academic/general/narrative）
+│   │       └── stylometry_audit.py                 # 100% 離線中英文體審計（plain/formal/student/academic/general/narrative）
 │   └── academic-originality/                       # 學術查重自檢、合規改寫與引用審計
 │       ├── SKILL.md                                # 四層原創性審計與「合書重構法」
 │       └── references/
@@ -147,7 +134,8 @@ de-ai-writing-craft/
 # 1. 自動偵測中英文（英文預設 plain 平實學術檔，中文預設 academic 學術專項檔）
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. 切換語域檔位（中文通用文章／中英文敘事小說與對白／英文正式期刊）
+# 2. 切換語域檔位（英文課程作業／中文通用文章／中英文敘事小說與對白／英文正式期刊）
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang en --profile student --source path/to/prompt.md
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/chapter.txt --lang zh --profile narrative
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/story.md --lang en --profile narrative

@@ -87,6 +87,9 @@ class TestPackagingAndSpec(unittest.TestCase):
             with zipfile.ZipFile(hp_web) as zf:
                 names = zf.namelist()
                 self.assertIn("humanize-prose/SKILL.md", names)
+                self.assertIn("humanize-prose/references/en-coursework.md", names)
+                self.assertIn("humanize-prose/references/fresh-critic-protocol.md", names)
+                self.assertNotIn("humanize-prose/references/hkdse-l5-moves.md", names)
                 self.assertIn("humanize-prose/references/patterns-en.md", names)
                 self.assertIn("humanize-prose/references/patterns-zh.md", names)
                 self.assertIn("humanize-prose/references/narrative-dialogue.md", names)
@@ -704,6 +707,302 @@ class TestV39HumanCorpusCalibrationAndShortSummaryLock(unittest.TestCase):
         r_zh = run_json(zh_sheen, ["--lang", "zh", "--profile", "general"])
         self.assertGreaterEqual(len(r_zh["second_order_sheen_hits"]), 3)
         self.assertEqual(r_zh["score"], 0)  # strictly 0-penalty Review-Only
+
+    def test_student_profile_passes_earnest_coursework_and_flags_journalistic_ai(self) -> None:
+        student_essay = (
+            "Whether a university should ban laptops in lectures affects how students learn in class. "
+            "Although keeping screens off desks is able to reduce the problem of distraction, published evidence "
+            "does not show that banning laptops in first-year courses will raise the final grades of students through handwritten notes.\n\n"
+            "Firstly, the drop in exam marks seen in classrooms with laptops is mainly due to the distraction of having access to the Internet. "
+            "This can be seen in the study by Carter et al. (2017) on introductory economics sections. "
+            "Students in classrooms that allowed laptops had final exam scores that were lower than students in classrooms that banned laptops. "
+            "However, in a third group of classrooms where laptops were banned and students were only allowed to use tablets kept flat on the desk, "
+            "exam scores fell by almost the same amount, despite many of the students in those classrooms not using a tablet in class. "
+            "This shows that exam scores fell in classrooms where nobody typed on a laptop and most of the students were writing on paper, "
+            "which suggests that the lower marks came from having screens connected to the Internet in the room.\n\n"
+            "Furthermore, a ban on laptops across all sections causes unfair problems for students who need to use a keyboard. "
+            "As writing by hand is slower than typing, Flanigan et al. (2024) warn that students with physical disabilities who rely on typed notes need exemptions. "
+            "Even if the department gives exemptions to these students, banning laptops for the rest of the class means that the few students "
+            "who open a laptop in the lecture hall are noticed as having a disability, which puts stress on them due to the fear of being judged. "
+            "Therefore, the evidence does not support banning laptops in first-year economics on the claim that handwritten notes raise final grades.\n"
+        )
+        r_ok = run_json(student_essay, ["--lang", "en", "--profile", "student"])
+        self.assertLessEqual(r_ok["score"], 6, f"Authentic student coursework falsely flagged: {r_ok}")
+        self.assertEqual(r_ok["student_cohesion_flags"], [])
+
+        journalistic_ai = (
+            "Open laptops distract crowded lecture halls, so departments want them gone. "
+            "Still, research fails to prove pen-and-paper mandates boost semester transcripts: classroom bans and encoding labs test separate mechanisms.\n\n"
+            "When cadets entered economics sections, instructors enforced three rules: bare desks, unrestricted notebooks, or flat slates. "
+            "Scores slipped when devices stayed open, even though many undergraduates left slates dark. "
+            "Still, results point toward digital multitasking: screens pull eyes away when equations fill slides, even though learners sit nearby.\n\n"
+            "When psychologists test recall, typists transcribe lectures verbatim, though handwriters condense concepts. "
+            "Still, experiments track isolated talks: none follow term-long coursework, even though advocates extrapolate higher marks. "
+            "Blanket prohibitions burden disabled learners when accommodations single individuals out.\n"
+        )
+        # Short summaries (<250w) remain exempt per INV-13 Short-Form Summary Lock
+        r_short = run_json(journalistic_ai, ["--lang", "en", "--profile", "student"])
+        self.assertEqual(r_short["student_cohesion_flags"], [])
+
+        journalistic_ai_essay = (
+            journalistic_ai
+            + "\n"
+            + "When instructors survey lecture halls, handheld screens scatter focus across rows, though faculty still debate mandates. "
+            "Still, observational reports miss baseline differences: stronger cohorts select morning classes when schedules open, though weaker peers trail behind. "
+            "When administrators promise higher marks, evidence falls short: laboratory quizzes test isolated talks, though real courses span months of problem sets, "
+            "office hours, midterm exams, and group projects. Still, blanket bans create visible stigma when disabled undergraduates open approved notebooks "
+            "amid screenless auditoriums, even though simpler seating rules curb distraction.\n"
+            + "When committees weigh classroom rules, modest adjustments beat sweeping slogans: instructors post slide outlines early, "
+            "reserve front rows, and skip inflated grade guarantees, though campuses rarely measure long-term retention. "
+            "Still, debates recur every autumn when fresh cohorts arrive with bright screens, though empirical support for mandatory handwriting stays thin across departments, seminars, tutorials, and large introductory lecture courses alike.\n"
+        )
+        r_ai = run_json(journalistic_ai_essay, ["--lang", "en", "--profile", "student"])
+        self.assertGreaterEqual(r_ai["score"], 14, f"Journalistic AI prose not caught by student profile: {r_ai}")
+        self.assertGreaterEqual(len(r_ai["student_cohesion_flags"]), 4)
+
+        # Also catch multi-paper abstract digests with econometric jargon, <=8w bridge stubs & 'should A, B, and C' prescriptions
+        digest_ai = (
+            "The board plans to replace suspensions with restorative circles to raise test scores. "
+            "Although restorative circles can lower suspensions, studies show that drops in misconduct depend on implementation.\n\n"
+            "Firstly, testing this claim requires separating suspensions from misconduct. "
+            "Smith et al. (2020) reviewed studies of schools and noted that many lack control groups. "
+            "Experimental trials confirm this problem. "
+            "In a two-year randomized controlled trial of 44 schools, Jones et al. (2018) found marginally significant drops in repeat suspensions. "
+            "Lee et al. (2019) likewise found no intent-to-treat effects in a cluster-randomized study of 13 schools, as implementation was weak. "
+            "Stronger evidence comes from a difference-in-differences study of 73 schools by Patel et al. (2025), which showed fewer arrests.\n\n"
+            "In addition, causal studies do not show gains in student test scores across elementary, middle, or secondary schools in urban districts. "
+            "In the trial by Jones et al. (2018), mathematics scores fell by 0.068 standard deviations, test-score value added did not improve in reading or mathematics, "
+            "and correlational studies without control schools overstate academic benefits across diverse student groups. "
+            "Even in districts where suspension days dropped, Kim et al. (2024) reported null or negative effects on state standardized achievement tests across participating campuses. "
+            "This evidence shows that ending all out-of-school suspensions for non-violent misconduct carries clear risks for the school board, "
+            "as weak implementation and limited coaching lead to null results (Lee et al., 2019) or losses in student test scores (Jones et al., 2018). "
+            "Therefore, the board should pilot circles in elementary schools first, track referrals to test misconduct, and avoid promising higher scores.\n"
+        )
+        r_digest = run_json(digest_ai, ["--lang", "en", "--profile", "student"])
+        self.assertGreaterEqual(r_digest["score"], 16, f"Multi-paper econometric digest not caught: {r_digest}")
+        self.assertGreaterEqual(len(r_digest["student_cohesion_flags"]), 4)
+
+    def test_student_profile_zero_false_positive_on_according_to_and_source_proposals(self) -> None:
+        # Protects authentic HKDSE L5 patterns (H4 source-data proposal & H5 'According to...' ethics essay)
+        hkdse_style = (
+            "Online public shaming is unethical because it harms innocent people without fair evidence. "
+            "Firstly, shaming strangers online breaks basic respect for privacy. "
+            "According to the theory of value, an action is immoral if it reflects malice and causes harm. "
+            "In this case, people who post private photos of a bystander online judge the person without knowing the full story, "
+            "which leads to severe distress for the victim and their family.\n\n"
+            "Secondly, public shaming also violates personal rights to reputation. "
+            "According to the Universal Declaration of Human Rights, people should be protected from unfair attacks on their honour. "
+            "In our community survey held in December 2025, 91% of participants stated they wanted stronger rules against online harassment, "
+            "and 94% reported that open workshops helped residents become more empathetic towards different groups in the neighbourhood. "
+            "According to the event organisers, holding small dialogue sessions in local schools and libraries can reduce conflict effectively.\n\n"
+            "Thirdly, rushing to punish people online creates lasting damage that cannot be undone easily. "
+            "According to consequentialism, an action is wrong if it produces more harm than good for society. "
+            "This shows that people should wait for verified facts before spreading accusations online, as viral posts remain on the Internet "
+            "long after an apology is posted. Therefore, online public shaming is unacceptable and should be discouraged through education.\n"
+        )
+        r = run_json(hkdse_style, ["--lang", "en", "--profile", "student"])
+        self.assertEqual(len(r["fronted_ing_hits"]), 0, f"'According to...' falsely flagged as fronted -ing: {r['fronted_ing_hits']}")
+        self.assertLessEqual(r["score"], 6, f"Authentic HKDSE L5 style falsely penalized: {r}")
+
+    def test_student_references_skipped_source_echo_and_antigaming_veto(self) -> None:
+        clean_with_refs = (
+            "Whether a university should make attendance in first-year lectures worth 15% of final grades affects how students learn in class. "
+            "Although keeping classrooms full is seen as helpful by some instructors, published studies do not show that mandatory attendance "
+            "will raise final exam scores or help weak students pass first-year lectures.\n\n"
+            "Firstly, the link between voluntary attendance and final exam scores is mainly due to student motivation, as motivated students choose to attend "
+            "first-year lectures on their own. This can be seen in a review of attendance studies by Moores and colleagues (2019), who note that students with "
+            "paid work or illness are more likely to miss first-year lectures. As motivated students already keep up with study time on their own, mandatory attendance "
+            "in class is not able to copy those habits. This shows that a 15% attendance grade can raise final grades "
+            "without raising final exam scores.\n\n"
+            "Furthermore, direct tests of mandatory attendance show clear limits when students are required to attend first-year lectures. "
+            "At a Dutch university, Kapoor and colleagues (2021) studied courses in which students with low grades in first-year lectures "
+            "were required to attend 70% of classes to take the final exam. In this study, attendance rose by 31 percentage points, "
+            "but final exam scores did not rise and passing rates in those courses were not higher (Kapoor et al., 2021). "
+            "As study hours stayed almost the same, extra attendance in class was likely to replace study time at home. "
+            "Therefore, the evidence does not support making attendance worth 15% of final grades in first-year lectures.\n\n"
+            "## References\n\n"
+            "Dobkin, C., Gil, R., & Marion, J. (2010). Skipping class: Evidence from a regression discontinuity classroom experiment. "
+            "*Economics of Education Review*, 29(4), 566-575.\n\n"
+            "Kapoor, S., Oosterveen, M., & Webbink, D. (2021). Counterproductive rules in a cluster-randomized intent-to-treat trial. "
+            "*Journal of Applied Econometrics*, 36(2), 509-527.\n"
+        )
+        # Paper titles inside ## References contain 'regression discontinuity', 'cluster-randomized', 'intent-to-treat' — MUST be ignored!
+        r_clean = run_json(clean_with_refs, ["--lang", "en", "--profile", "student"])
+        self.assertEqual(r_clean["student_cohesion"]["jargon_hits"], [])
+        self.assertLessEqual(r_clean["score"], 6, f"Bibliography titles leaked into prose audit: {r_clean}")
+
+        # Verify --source catches verbatim prompt/note echoing
+        with tempfile.TemporaryDirectory() as td:
+            src_p = Path(td) / "TASK.md"
+            ans_p = Path(td) / "answer.md"
+            src_p.write_text(
+                "Source A: During spring festivals, traditional tomb sweeping involves burning paper offerings, "
+                "which produces smoke, air pollutants, and occasional hill fires near country parks.\n"
+                "Source B: Nearly 320 million red packets are used annually during Lunar New Year, equivalent to cutting down more than 16,000 trees.\n",
+                encoding="utf-8",
+            )
+            ans_p.write_text(
+                clean_with_refs.split("## References")[0]
+                + "\nIn addition, during spring festivals, traditional tomb sweeping involves burning paper offerings, "
+                "which produces smoke, air pollutants, and occasional hill fires near country parks. "
+                "Nearly 320 million red packets are used annually during Lunar New Year, equivalent to cutting down more than 16,000 trees.\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, str(AUDIT_SCRIPT), str(ans_p), "--lang", "en", "--profile", "student", "--source", str(src_p), "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            r_echo = json.loads(proc.stdout)
+            self.assertGreater(r_echo["student_cohesion"]["source_overlap_pct"], 5.0)
+            self.assertTrue(any("verbatim echoing" in f for f in r_echo["student_cohesion_flags"]))
+
+        # Verify anti-gaming naturalness veto catches forced passive stats & artificial 'the X of the Y' padding
+        gamed_text = (
+            "The proposal of the company to shorten the length of the workweek is based on the two claims of the company about output and rest. "
+            "Although the managers of the company hope that fewer hours will help staff, the results of the studies do not back both promises.\n\n"
+            "Firstly, lower burnout was reported by 71% of employees in the trial of the organization (Lewis et al., 2023), "
+            "and a faster pace of work was reported by 62% of employees at the end of the trial. "
+            "In this study, the revenue of the companies stayed flat because the structure of their meetings required changes before the start of the trial. "
+            "This result shows that the output of the company did not grow on its own during the six months of the study.\n\n"
+            "Furthermore, the workload of the staff in the support teams of the company makes it hard to keep the schedule of the company across all departments. "
+            "When customers send questions during the five days of the week, the members of the team must stay at their desks to answer every message. "
+            "This limit of the trial shows that the plan of the board is not supported by the results of the two studies (Fan et al., 2025). "
+            "Without extra hiring across the support teams of the company, the quality of service of the company will drop during busy weeks. "
+            "The leaders of the company cannot ignore the daily workload of the teams when customers ask for fast replies every afternoon. "
+            "Therefore, the evidence does not support the two claims of the company due to the limits of the trial and the needs of the departments.\n"
+        )
+        r_gamed = run_json(gamed_text, ["--lang", "en", "--profile", "student"])
+        self.assertGreaterEqual(len(r_gamed["student_cohesion"]["passive_stat_hits"]), 2)
+        self.assertGreaterEqual(r_gamed["student_cohesion"]["of_pad_pct"], 0.85)
+        self.assertGreaterEqual(r_gamed["score"], 10, f"Metric-gamed prose was not penalized: {r_gamed}")
+
+    def test_student_v5_bigram_hammering_timeline_dump_mega_intro_and_notably(self) -> None:
+        # Verifies empirically calibrated failure checks (bigram hammering, number/timeline dump,
+        # stacked mega-intro, Notably, counterfactual history cliché, and review-only unanchored advisory)
+        bad_essay = (
+            "Although office staff receive work emails late at night unless strict rules apply and managers respect rest while clients expect fast replies, "
+            "blocking work emails alone does not solve stress because work emails reflect deeper habits across teams. "
+            "Notably, work emails rose sharply in 2018, 2019, 2020, 2021, 2022, 2023, and 2024 across 12, 18, 25, 34, 41, 56, 63, 72, and 88% of surveyed firms.\n\n"
+            "Firstly, work emails disturb family dinner when staff read work emails on mobile phones, and replying to work emails late at night makes work emails feel urgent. "
+            "Without late work emails, staff stress would not have climbed by 14%, 19%, 22%, 27%, 31%, 38%, 44%, 49%, and 53% between 2016 and 2025. "
+            "Managers keep sending work emails because work emails seem quick, so employees answer work emails before sleep and check work emails at dawn.\n\n"
+            "In addition, people generally feel tired and stressed when office culture feels demanding and unfair to ordinary workers in everyday life. "
+            "Employees want balance between home life and office duties, so better communication helps everyone stay motivated and calm during busy weeks. "
+            "Good leadership always depends on mutual trust and healthy routines rather than strict punishments or rigid schedules across teams. "
+            "Everyone agrees that happier staff perform more reliably when expectations stay reasonable throughout the year.\n\n"
+            "Furthermore, work emails pile up over weekends when work emails are paused on servers, meaning staff still face work emails on Monday morning. "
+            "Because work emails keep arriving from clients abroad, blocking work emails inside one office cannot remove work emails from modern work. "
+            "Teams that ignore underlying staffing shortages find that work emails simply return during peak quarters with heavier backlogs and longer shifts. "
+            "Therefore, companies must rethink deadlines and workload habits to deal with work emails sensibly.\n"
+        )
+        r = run_json(bad_essay, ["--lang", "en", "--profile", "student"])
+        sc = r["student_cohesion"]
+        self.assertEqual(sc["top_content_bigram"], "work emails")
+        self.assertGreaterEqual(sc["top_bigram_count"], 13)
+        self.assertGreaterEqual(sc["top_bigram_pct"], 2.80)
+        self.assertGreaterEqual(sc["num_rate_100w"], 8.0)
+        self.assertGreaterEqual(len(sc["mega_intro_hits"]), 1)
+        self.assertGreaterEqual(len(sc["counterfactual_hits"]), 1)
+        self.assertTrue(any("Notably," in t for t in sc["opener_tics"]))
+        self.assertIn("P3", sc["unanchored_body_paras"])
+        self.assertGreaterEqual(r["score"], 14, f"Expected bad essay to fail cleanly: {r}")
+
+        # Verify v5.1 zero-human-FP checks: RLHF ordinal openers, P4 closer clichés, 42w+ double-relative who-stack,
+        # and review-only latinate_pct / hkdse_link_count diagnostics
+        closer_bad = (
+            "Many cities have considered a small deposit on reusable takeaway boxes to lower plastic waste across busy restaurant districts. "
+            "Although a deposit brings reusable boxes back into use, pilot trials in Asia and Europe show clear limits in cost, washing, and customer habits.\n\n"
+            "The first limit is that carbon break-even arrives much sooner than financial break-even in city delivery trials. "
+            "Kang and Park (2025) tracked Seoul pilots comparing central drop-off bins with home collection and found 4.6 uses for carbon and 24 uses for operating cost. "
+            "Drop-off bins were cheaper to run and gave off less carbon than collection from front doors, yet food shops still faced months of extra washing bills before saving money.\n\n"
+            "A second study confirms that food stains cause customers to reject bowls after 9.73 uses at Sheffield even when boxes can last 70 cycles in theory (Hoseini et al., 2024). "
+            "Moving every shop onto strict rules is also unfair to smaller shop owners with limited kitchen sinks who cannot wash heavy plastic trays for ten hours a day, "
+            "and who must hire extra kitchen staff and rent storage space from local warehouses during peak summer festival weeks.\n\n"
+            "In addition, when a non-return fee is set at twice the price of a new box, a drop in return rates from 98% to 90% turns a net loss into extra cash from kept deposits (Eunomia & Zero Waste Europe, 2024). "
+            "Therefore, the operator earns extra money at the exact point where waste cuts drop, which is not a sign that the policy works, "
+            "so cities should pair the deposit with drop-off bins so that firms truly reuse boxes.\n"
+        )
+        r2 = run_json(closer_bad, ["--lang", "en", "--profile", "student"])
+        sc2 = r2["student_cohesion"]
+        self.assertGreaterEqual(len(sc2["rlhf_ordinal_openers"]), 2)
+        self.assertGreaterEqual(len(sc2["p4_closer_cliches"]), 2)
+        self.assertEqual(len(sc2["double_relative_42w_hits"]), 1)
+        self.assertIn("latinate_pct", sc2)
+        self.assertIn("hkdse_link_count", sc2)
+        self.assertGreaterEqual(r2["score"], 9, f"Expected RLHF ordinal/closer/double-rel draft to be flagged: {r2}")
+
+        # Verify v5.2 zero-human-FP anti-cloning check catches repeated 'This can be seen in' (>=2x) & all-parenthetical monotony
+        cloned_bad = (
+            "Many cities have lowered driving speed limits to 30 km/h on residential streets to improve road safety and cut traffic noise across dense districts. "
+            "Although lower limits help reduce crashes and exhaust levels, empirical field evidence shows that rollout scale matters far more than scattered signs.\n\n"
+            "Firstly, wide rollouts cut crashes and injuries across Europe. This can be seen in a review of 40 European cities tracking crashes, road deaths, noise, and exhaust output (Yannis & Michelaraki, 2024). "
+            "In this study, road crashes dropped by 23%, deaths fell by 37%, and injuries fell by 38% after city-wide speed limits were lowered (Yannis & Michelaraki, 2024). "
+            "Lower limits also cut car exhaust by 18% and trimmed street noise across busy urban neighbourhoods.\n\n"
+            "In addition, speed limits in Edinburgh cut injuries steadily over three years across busy neighbourhoods and school routes. This can be seen in a street speed study across 66 streets in Edinburgh measuring full weeks of traffic before and after the change (Nightingale et al., 2021). "
+            "In this study, average driving speed fell by 1.34 mph across all days of the week without reducing total traffic flow across the city (Nightingale et al., 2021). "
+            "Long-term injury counts also dropped steadily across residential zones that switched to 20 mph.\n\n"
+            "Furthermore, small central zones with signs alone show much weaker safety gains for local residents and commuters. This can be seen in a three-year study in Belfast covering only the city centre (Hunter et al., 2023). "
+            "In this study, mean driving speed changed by only 0.8 mph after three years, which was not statistically clear against control sites across the rest of the city (Hunter et al., 2023). "
+            "Therefore, city councils should apply 30 km/h speed limits across a wide network of streets.\n"
+        )
+        r3 = run_json(cloned_bad, ["--lang", "en", "--profile", "student"])
+        sc3 = r3["student_cohesion"]
+        self.assertGreaterEqual(sc3["tcb_count"], 3)
+        self.assertGreaterEqual(sc3["in_this_study_count"], 3)
+        self.assertEqual(sc3["narrative_cites"], 0)
+        self.assertGreaterEqual(sc3["parenthetical_cites"], 4)
+        self.assertTrue(sc3["many_generic_opener"])
+        self.assertTrue(any("Cloned paragraph-entry template" in f for f in r3["student_cohesion_flags"]))
+        self.assertTrue(any("All-parenthetical citation monotony" in f for f in r3["student_cohesion_flags"]))
+        self.assertGreaterEqual(r3["score"], 9, f"Expected cloned 3-box template to be flagged: {r3}")
+
+        # Verify zero-penalty lab/decimal diagnostic fields appear cleanly without forcing surface metric boxes
+        self.assertIn("lab_abbr_count", sc3)
+        self.assertIn("multi_decimal_count", sc3)
+        self.assertNotIn("golden_box_in", sc3)
+
+    def test_v40_coursework_us_uk_neutrality_single_author_and_noun_advisory(self) -> None:
+        # 1. Single-author close reading using US conventions (Dr., First/Second, single 'rather than' closer) MUST pass cleanly
+        us_close_reading = (
+            "In \"Shooting an Elephant,\" George Orwell (1936) examines how colonial authority traps the officer who enforces it. "
+            "Dr. Blair's narrator works as a sub-divisional police officer in Moulmein, where local crowds mock British rule whenever they safely can.\n\n"
+            "First, the narrator privately rejects the empire he serves, calling British rule an oppressive system while still carrying out daily police duties. "
+            "When a tame elephant breaks loose at 8 a.m. and kills a labourer, he brings an elephant rifle only to defend himself if the animal charges again. "
+            "Finding the elephant standing peacefully in a paddy field, he sees at once that it poses no further danger to anyone on the road.\n\n"
+            "Second, the two thousand residents who gather behind his rifle turn the armed officer into what he calls \"an absurd puppet\" pushed back and forth by their expectations. "
+            "Because the crowd expects a show and would laugh if he walked away, he fires into the calm animal to protect his public face. "
+            "Afterward, older British officers support the shooting while younger men say an elephant is worth more than an Indian labourer, "
+            "leaving the narrator relieved that the dead man gave him a legal excuse. "
+            "Orwell shows that imperial power turns its own enforcers into performers who act out of fear of humiliation rather than genuine authority.\n"
+        )
+        r_us = run_json(us_close_reading, ["--lang", "en", "--profile", "student"])
+        self.assertLessEqual(r_us["score"], 6, f"US/single-author close reading falsely penalized: {r_us}")
+        self.assertEqual(r_us["student_cohesion_flags"], [])
+
+        # 2. Mechanical single-paragraph noun hammering ('office/offices' 12x in one paragraph on a >=250w essay) triggers 0-penalty review advisory
+        hammered_para = (
+            "Management is reviewing a proposal to convert the third floor into a single shared workspace before the autumn lease renewal. "
+            "Supporters hope that removing partitions will save floor space, cut renovation expenses, and encourage spontaneous project conversations across engineering and support departments during busy quarters.\n\n"
+            "Removing office walls does not make office staff talk more in person across busy company offices. "
+            "In a field study of two offices where office staff moved from private offices onto open office floors, "
+            "face-to-face conversation dropped by 70% after the office walls came down across both offices (Bernstein & Turban, 2018). "
+            "Because open office floors leave office workers worried about office noise, staff send emails instead of walking across the office.\n\n"
+            "Large building surveys point in the same direction across commercial properties. Kim and de Dear (2013) analysed responses from 42,764 workers across 303 buildings "
+            "and found that noise and lost speech privacy outweighed any minor gain in casual conversation among neighbouring desks. "
+            "Employees in enclosed rooms reported far higher satisfaction with acoustic comfort and concentration than peers seated on undivided floors (Kim & de Dear, 2013). "
+            "Keeping bookable quiet rooms alongside shared team desks avoids that productivity loss without requiring individual rooms for every employee on the floor, "
+            "and gives project teams a reliable place to hold confidential phone calls or finish complex analytical work without constant interruption. "
+            "A modest renovation that adds six small acoustic booths on the north wall will solve the crowding problem at far lower cost, "
+            "allowing engineers, analysts, and account managers to focus on deep work without sacrificing team meetings during the week.\n"
+        )
+        r_ham = run_json(hammered_para, ["--lang", "en", "--profile", "student"])
+        self.assertTrue(
+            len(r_ham["student_cohesion"]["repeated_para_nouns"]) >= 1,
+            f"Expected repeated_para_nouns advisory on 12x 'office' paragraph: {r_ham['student_cohesion']}",
+        )
 
 
 if __name__ == "__main__":

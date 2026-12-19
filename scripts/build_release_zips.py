@@ -22,11 +22,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
 
 FORBIDDEN_EXTS = {".py", ".pyc", ".pyo", ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd", ".exe", ".js", ".ts"}
+EXCLUDED_REL_PATHS = {
+    "references/hkdse-l5-moves.md",
+}
 
 WEB_WORKFLOW_REPLACEMENT = """## 4. Audit & File Protection Workflow
 
-1. **Structural & semantic check first:** Load only the references matching your genre and task (`patterns-en.md` / `patterns-zh.md`, `genre-playbooks.md`, `author-voice-profile.md`, `revision-mode.md` strictly for tracked interactive diffs, `style-dna.md` strictly for voice matching, and `narrative-dialogue.md` strictly for `narrative` or scene-heavy `literary` nonfiction—never for `academic` or pure `report`). For short summaries (`<= 400 Chinese chars` / `<= 250 English words`), stay lean and enforce Prime Law #3 directly.
-2. **Cold read-aloud check before delivery:** Confirm (a) natural human voice, unbroken causality, and zero "neat AI / exam-key / PR-skeleton" sheen (never chase mechanical cuts at the cost of fluency); (b) 100% factual, numeric, epistemic, attribution, commitment, and constraint fidelity—keeping `[citation needed / 需要核实出处]` outside the text for unsourced claims and returning clean prose unchanged (No-Op); (c) untouched code blocks, inline code, commands, paths, URLs, frontmatter, LaTeX, tables, and headings (keep a blank line before `---` rules).
+1. **Genre-isolated check first:** Load only the references matching your genre and task (`en-coursework.md` + `en-genre-blueprints.md` + `fresh-critic-protocol.md` strictly for English essays, coursework, close readings, memos, and proposals/letters; `patterns-en.md` / `patterns-zh.md`, `genre-playbooks.md`, `author-voice-profile.md`, `revision-mode.md` strictly for tracked interactive diffs, `style-dna.md` strictly for voice matching, and `narrative-dialogue.md` strictly for `narrative` or scene-heavy `literary` nonfiction—never for `academic` or pure `report`). For short summaries (`<= 400 Chinese chars` / `<= 250 English words`), stay lean and enforce Prime Law #3 directly.
+2. **Cold read-aloud check before delivery:** Confirm (a) natural human voice, unbroken causality, idiomatic pronoun flow, zero verbatim 6+ word echoing of prompt/lecture notes, and zero "neat AI / exam-key / PR-skeleton / cloned-template" sheen (never distort grammar or accurate terminology to chase surface metrics); (b) 100% factual, numeric, epistemic, attribution, commitment, and constraint fidelity—copying direct quotes verbatim, keeping `[citation needed / 需要核实出处]` outside the text for unsourced claims, and returning clean prose unchanged (No-Op); (c) untouched code blocks, inline code, commands, paths, URLs, frontmatter, LaTeX, tables, and headings (keep a blank line before `---` rules).
 """
 
 
@@ -55,6 +58,9 @@ def iter_skill_files(skill_dir: Path, include_scripts: bool) -> list[Path]:
         if not path.is_file():
             continue
         rel_parts = path.relative_to(skill_dir).parts
+        rel_posix = path.relative_to(skill_dir).as_posix()
+        if rel_posix in EXCLUDED_REL_PATHS:
+            continue
         if "__pycache__" in rel_parts or path.suffix.lower() in {".pyc", ".pyo"} or path.name == ".DS_Store":
             continue
         if not include_scripts and ("scripts" in rel_parts or path.suffix.lower() in FORBIDDEN_EXTS):

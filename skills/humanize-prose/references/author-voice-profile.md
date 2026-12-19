@@ -12,12 +12,13 @@ To lock in a specific personal style for a project, paste 2–3 genuinely self-w
 
 ---
 
-## 2. Optional Register: Everyday / Modest Student Clarity (`everyday`)
+## 2. Optional Register: Credible Coursework & Undergraduate Clarity (`student` / `everyday`)
 
-Activate when the user asks for an ordinary, approachable, non-native / undergraduate-realistic level (`日常平实`, `普通学生档`, `别写得太像教授或母语大师`). **Never fake typos or broken grammar**—real modest human clarity comes from structure and word choice, not artificial errors:
-- **Linear single-layer clauses:** Subject → everyday verb → plain `because` / `so` / `when` / `but` clause, avoiding nested appositives, fronted participial chains, or rhetorical inversions.
-- **Ordinary high-frequency verbs & honest noun repetition:** Use plain verbs (`helps`, `leads to`, `fixes`, `shows`, `treats`, `makes it easier`) and repeat core topic nouns directly instead of hunting for synonyms.
-- **Direct transitions & straightforward endings:** Simple links (`First,`, `However,`, `For example,`, `Also,`) are fine when logical; end plainly once the point is made, with zero literary gloss or C2/GRE flexing.
+Activate when drafting or rebuilding English coursework, university/secondary essays, literary close readings, historical/policy evaluations, memos, or source-based assignments (`en-coursework.md`, `stylometry_audit.py --profile student`), or when the user asks for a credible student / plain academic level (`日常平实`, `普通学生档`, `课程作业`). **Never fake typos, broken grammar, baby-talk substitutions, or metric-chasing passive/`of` contortions**—credible student prose stands apart from RLHF magazine copy through direct reasoning, unpacked clauses, and steady terminology:
+- **Clear, unpacked student reasoning (never glossy US op-ed journalism):** Explain causes and evidence step by step in full, readable clauses (`This pattern appears in...`, `Because...`, `, which means that...`, `due to...`, `However,`). Use transition words when they genuinely clarify progression (`First,` / `Firstly,`, `In addition,`, `However,`, `Therefore,`), following US or UK/Commonwealth conventions consistently per the prompt—never stamping identical paragraph openers across every assignment.
+- **Accurate course vocabulary & natural pronoun flow:** Keep standard university and domain terms exact (`wearable sensors`, `fine particulate matter`, `volatile organic compounds`, `transpiration`, `pass/fail grading`, `opportunity cost`)—never replace them with childish workarounds (`small sound badges`, `fine dust`, `work spot`) and never inflate ordinary verbs into bureaucratic jargon (`operating expenditure`). Once a noun phrase is introduced, alternate naturally with pronouns (`they`, `it`, `these floors`, `the policy`) instead of hammering the same noun 10+ times in one paragraph or cycling 5 thesaurus synonyms.
+- **Idiomatic active & passive balance:** Describe human study actions actively (`Bernstein and Turban (2018) tracked...`, `71% of employees reported...`), and use everyday passives only where English naturally puts the object in focus (`desks were moved`, `grades were hidden for one term`)—never force awkward passives (`"lower burnout was reported by 71%"`, `"students were returned to normal grades"`) to hit any numeric target.
+- **Zero prompt/note echoing & zero editorial/critic crutches:** Never copy 6+ consecutive non-proper-noun words from prompts, rubrics, or lecture notes. Unpack 2–3 core studies or textual moments deeply rather than skimming 6 abstracts; avoid econometric/critic buzzwords (`intent-to-treat`, `difference-in-differences`, `gives way to`, `strips X of`), op-ed tics (`Still,`, `Even so,`, `By contrast,`, `Beyond X,`, `"Historians debate whether..."`, `"This essay evaluates..."`, prose colons `:`, em dashes `—`), canned cover-letter closers, and unasked `should A, B, and C` prescriptions.
 
 ---
 
@@ -26,7 +27,7 @@ Activate when the user asks for an ordinary, approachable, non-native / undergra
 Designed for clear, direct academic and technical writing—especially non-native English writers who want accurate, readable prose without unfamiliar C2/GRE "thesaurus" words or overly glossy journal-editor phrasing.
 
 ### Vocabulary & Spelling Discipline
-- **Spelling neutrality:** Follow whichever convention (US, UK, or consistent international English) the draft already uses. Do not convert ordinary spellings (`behavior`, `program`, `color`, `analyze`, `labeled`) into strict UK/US variants unless asked.
+- **Spelling & convention neutrality:** Follow whichever convention (US, UK, or consistent international English) the draft or prompt uses. Do not convert ordinary spellings (`behavior`, `program`, `color`, `analyze`, `labeled`) or title punctuation (`Dr.` vs `Dr`) unless asked.
 - **Keep real technical terms and crisp scholarly verbs exact:** Never distort compound domain nouns (`hybrid runtimes` ≠ `hybrid caches`, `gradient descent`, `p-value`, `F1 score`, `randomized controlled trial`), and do **not** flatten standard, natural academic verbs (`incur`, `degrade`, `port`, `evaluate`, `bound`, `reduce`) into overly elementary filler (`had a penalty`, `work on`).
 - **Prefer everyday B1–B2 verbs and nouns over obscure C2/GRE show-off words:**
   - *Avoid stiff / unfamiliar show-off words:* `marginally`, `solely`, `wholly`, `alongside`, `equate`, `diverge`, `erode`, `temper`, `scrutiny`/`scrutinize`, `overstatement`, `appraise`, `contenders`, `impractical`, `underperforms`, `defensible`, `hurdle`, `steeply`, `disrupts`, `obtaining`, `operates as`, `gated behind`, `pleonastic`, `thereby`, `hence`, `specifically,`, `meanwhile,`, `by contrast,`.
@@ -55,4 +56,4 @@ Activate when the user explicitly requests peer-reviewed journal style, disserta
 
 ## 5. Keeping Global Rules Clean (Per-Project Overrides)
 
-Put assignment-specific or institutional rules—such as a required referencing style (e.g., APA 7th, IEEE, Harvard), regional spelling mandate, or project glossary—inside **that project's own instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.cursor/rules/`)** rather than modifying the global plugin.
+Put assignment-specific or institutional rules—such as a required referencing style (e.g., APA 7th, IEEE, Harvard, MLA), regional spelling mandate, or project glossary—inside **that project's own instruction file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.cursor/rules/`)** rather than modifying the global plugin.

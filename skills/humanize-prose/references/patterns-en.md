@@ -2,6 +2,8 @@
 
 Synthesized from community writing guides (including Wikipedia's *Signs of AI writing*) and academic stylistics. Patterns are ordered strongest-first. Treat them as diagnostic signals, not mechanical blacklists. **Fluency, complete causality, and authentic speaker voice always outrank deleting words.** Before editing existing drafts, apply the **Universal Surgical Kernel** (`SKILL.md`): freeze strong paragraphs, fix causal/referent/unit errors before style, rebuild stiff passages from the real speaker's vantage point (never just run a buzzword eraser over an AI PR skeleton), and read revised spans aloud with adjacent untouched sentences.
 
+> **Routing Firewall (`en-coursework` vs `patterns-en`):** This file targets software/engineering notes, technical reports, senior journal manuscripts, and localized human-draft edits. When drafting or rebuilding **standalone English essays, coursework, social/policy/history arguments, literary close readings, memos, or formal proposals/letters**, stop and load **`references/en-coursework.md` + `references/en-genre-blueprints.md`** instead so coursework retains unpacked student reasoning rather than compressed engineering/op-ed prose.
+>
 > **Short-Form & Summary Lock (`<= 250 words` or single-paragraph summaries):** Keep explicit causal links (`because`, `so`, `however`, `which means`) and reader context intact; never crush explanations into telegraphic note fragments or drop explicit constraints/commitments just to sound punchier.
 
 ## Tier 1: Staging Instead of Stating (Act on One Sighting)
@@ -29,9 +31,9 @@ Synthesized from community writing guides (including Wikipedia's *Signs of AI wr
 - **Watch for:** Sentence-level phantom objections (`I'm not saying X, but...`, `To be clear, this isn't about...`, `A tempting approach would be...`, `Some might argue...` when nobody made that argument), **and macro-level polemic hijacking**—turning a straightforward expository or separate-example prompt (e.g., *"Discuss X through Case A and Case B"*) into a manufactured clash of two rival academic schools or a forced A-vs-B showdown just to sound "critically engaged."
 - **Fix:** Remove phantom objections and respect **prompt-focus supremacy**. Engage rival theories or cross-case contrasts when the prompt or evidence genuinely calls for debate; when asked to expound a theme through separate cases or present neutral empirical findings, let each case or variable stand cleanly on its own terms.
 
-### 6. Chatbot & Draft Residue
-- **Watch for:** `Certainly!`, `Great question!`, `I hope this helps`, `As of my knowledge cutoff`, `While specific details are limited, it appears...`, opening a section by repeating its heading (`## Latency\n\nSpeed matters.`), or narrating how the text was edited (`This section was revised to...`).
-- **Fix:** Delete outright. If evidence is missing, state plainly what is unknown rather than filling gaps with plausible guesses.
+### 6. Chatbot, Meta-Document & Wrong-Reader Residue
+- **Watch for:** `Certainly!`, `Great question!`, `I hope this helps`, `As of my knowledge cutoff`, `While specific details are limited, it appears...`, opening a section by repeating its heading (`## Latency\n\nSpeed matters.`), narrating the document or prior draft instead of the subject (`The table below compares...`, `This section was revised to...` *weak alone—keep real provenance, methods, or release-note diffs*), or re-explaining premises the reader just gave you (`As you know, we agreed that...` before finally giving the yes/no answer).
+- **Fix:** Cut wrapper chatter; lead with the decision or answer in replies and memos; if evidence is missing, state plainly what the sources omit rather than guessing motives or padding facts.
 
 ## Tier 2: Formulaic Rhythm, Framing & Academic Slop
 

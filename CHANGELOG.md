@@ -2,6 +2,25 @@
 
 All notable changes to `writing-craft` are documented here.
 
+## [4.0.0] - 2026-12-19
+### Added & Refactored (5-Route Genre Architecture, English Coursework Pipeline, Calibrated Auditor & Strict Factual Conservation)
+- **5-Route Firewalled Architecture (`SKILL.md`, `en-coursework.md`, `en-genre-blueprints.md`, `fresh-critic-protocol.md`):**
+  - Added a dedicated, firewalled **`en-coursework`** pipeline for drafting submission-ready undergraduate papers directly from prompts, rubrics, lecture notes, and source packets (`Track C`) or rebuilding all-AI essay drafts (`Track B`) across five distinct genres: (1) practical proposal letters/emails, (2) business/operations/policy memos, (3) science/social-science mechanism explainers, (4) historical causation & single-text literary close readings, and (5) open campus/social arguments.
+  - Replaced rigid cross-essay 4-paragraph templates (`Although → Firstly → In addition → However → Therefore`) and statistical surface quotas (`MATTR`, Latinate caps, forced passive/`of+to` ratios) with genre-driven structure, accurate university terminology, natural pronoun transitions, and a Stage-4 **Skeptical Professor Cold-Read Protocol (`fresh-critic-protocol.md`)**.
+- **Prime Laws & Editing Contract Upgrades (`SKILL.md`, `patterns-en.md`, `patterns-zh.md`, `author-voice-profile.md`, `web-prompts/writing-craft-web-prompt.md`):**
+  - Explicit **context-gated (`*weak alone*`)** rule discipline so single formal words, dashes, passives, Chinese 4-character phrases, or genuine 3-item lists are never rewritten mechanically.
+  - Hardened **100% factual conservation** during editing/polishing (explicitly forbidding inserting unsupplied external facts, copying direct quotes character-for-character, and preserving exact epistemic/status boundaries such as `可能 ≠ 确定` and `计划 ≠ 已完成`), plus cleanup for meta-document narration and re-explaining known reader premises.
+- **`academic-originality` Coursework, Quantitative Precision, MLA 9 & DOI Title-Match Alignment (`SKILL.md`, `paraphrase-synthesis.md`, `citation-integrity.md`):**
+  - Covers instructor prompts, Case Study packets, Data Files, and lecture slides against cross-cohort Turnitin collisions; guards quantitative baselines (`percentage points / 百分点` vs `%`, `median` vs `mean`, `associated with` vs `causes`, subgroup scope); adds MLA 9th `(Orwell 4)` + `Works Cited` separation, mandatory DOI resolution title/author & retraction checks, and an untrusted-data boundary.
+- **`stylometry_audit.py` v4.0.0 Calibration & Regional Neutrality:**
+  - Added `--profile student` with `--source <prompt_or_notes.md>` 5-gram verbatim echo detection, cloned paragraph-entry detection, bigram/4-gram stamping checks, number/timeline dump checks, anti-gaming naturalness vetoes, and 0-penalty Review Advisories for **unanchored body paragraphs (`unanchored_body_paras`)** and **single-paragraph / essay-wide noun hammering (`repeated_para_nouns`)**.
+  - Removed regional and secondary-school lexical-dispersion false positives from `--profile student`: US conventions (`Dr.`, `Mr.`, `a.m.`, `First, ... Second, ...`), single-author literary close readings, multi-source university vocabulary, and single-hinge `"rather than"` endings pass cleanly.
+- **Path-Free Universal Install, Documentation & LF Hygiene:** Replaced hardcoded per-tool install paths and brittle chat-UI click paths in trilingual READMEs and `web-prompts/README.md` with an intent-based universal Agent prompt and `npx skills add HiPaul06/de-ai-writing-craft --global`; cleaned up section numbering (`〇.1 / 〇.2`), added `.gitattributes` LF normalization, and expanded `tests/test_stylometry_audit.py` (`33/33` passing).
+
+## [3.9.0] - 2026-12-09
+### Added
+- Fluency-first Prime Laws, Two-Phase Drafting (`两阶段解耦`), Short-Form Summary Causal Lock (`<= 400 ZH chars / <= 250 EN words`), 3-tier register ladder (`everyday`, `plain`, `formal`), Traditional Chinese regional lexical purity guards, and Review-Only second-order sheen locators.
+
 ## [3.8.1] - 2026-12-06
 ### Added (EN ↔ ZH Bidirectional Cross-Validation Parity)
 - **ZH → EN Parity in `stylometry_audit.py` & Docs:**

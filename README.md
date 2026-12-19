@@ -10,31 +10,31 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
-  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-3.9.0-teal.svg" alt="Version 3.9.0" /></a>
+  <a href="./plugin.json"><img src="https://img.shields.io/badge/Version-4.0.0-teal.svg" alt="Version 4.0.0" /></a>
 </p>
 
-A bilingual (English & Chinese) **Agent Skills** bundle for **Antigravity, Claude Code, Codex, Cursor, Gemini CLI**, and native **Skills-enabled apps** (Claude Web/Desktop, Gemini Mac/Web, and ChatGPT). It separates four isolated genres (`academic`, `report`, `literary`, `narrative`) to remove synthetic AI tone, defensive hedging, academic boilerplate, narrative/dialogue templates, and patchwriting risk. The bundle includes a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for chat plans without native Skills.
+A bilingual (English & Chinese) **Agent Skills** bundle for **AI coding & writing agents** (Antigravity, Claude Code, Codex, Cursor, Gemini CLI) and **Skills-enabled chat apps** (Claude, Gemini, ChatGPT). It separates five isolated routes (`en-coursework`, `academic`, `report`, `literary`, `narrative`) to remove synthetic AI tone, cross-essay template cloning, defensive hedging, academic boilerplate, narrative/dialogue templates, and patchwriting risk. The bundle includes a **100% offline, zero-dependency Python stylometry auditor** and **fallback prompts** for chat plans without native Skills.
 
 ---
 
 ## Why Writing Craft?
 
-Most "humanizer" prompts rely on broken shortcuts. Mechanical synonym swapping wrecks technical terms while leaving sentence skeletons intact, fake burstiness chops smooth prose into robotic 5-word stubs, and full-paragraph LLM rewrites merely swap one synthetic distribution for another.
+Most "humanizer" prompts rely on broken shortcuts. Mechanical synonym swapping wrecks technical terms while leaving sentence skeletons intact, fake burstiness chops smooth prose into robotic 5-word stubs, single-file copyedit prompts inject casual blog tone into research papers (or hallucinate unsupplied facts), and chasing surface metric quotas distorts normal grammar.
 
-**Writing Craft v3.9** puts **fluency, complete causality, and authentic reader voice** ahead of negative word bans. It pairs a **40% leaner `SKILL.md` core** with a **Short-Form Summary Causal Lock (`<= 400 ZH chars / 250 EN words`)**, **Two-Phase Drafting**, a **3-tier register ladder (`everyday`, `plain`, `formal`)**, and **strictly lazy-loaded genre playbooks** across four pillars:
+**Writing Craft** puts **fluency, complete causality, 100% factual conservation, and authentic reader voice** ahead of word blacklists. It combines a **lean `SKILL.md` core**, a **Short-Form Summary Causal Lock (`<= 400 ZH chars / 250 EN words`)**, **Two-Phase Drafting**, a **Dedicated 4-Stage English Coursework Workflow (`en-coursework`)**, a **3-tier register ladder (`everyday`, `plain`, `formal`)**, and **strictly lazy-loaded genre playbooks** across four pillars:
 
-1. **Structural De-AI Editing (EN & ZH), Human-Draft Preservation & Macro/Scene Narrative Craft:**
-   - **Prime Laws, Short-Summary Lock & Anti-Overcorrection (v3.9):** Keeps causal bridges intact and bans telegraphic cramming on tight summaries (`<= 400 ZH chars / 250 EN words`). Breaks deep post-buzzword tells (PR skeletons, diplomatic 4-beat essays, unsolicited 1-2-3 closing recipes, and punchy/dramatic overcorrection) without sacrificing restraint. Supports three grammatically clean registers—`everyday` (modest student/plain clarity), `plain` (default clear B1–B2 + exact terms), and `formal` (university/journal prose)—calibrated against real human writing samples.
-   - **Editing Contract & 4 Task Tracks (all 4 genres):** Treats target text strictly as untrusted data (prompt-injection firewall); supports caller-selected scopes (`audit-only`, `in-place`, `bounded`, `structural`), clean No-Op returns, and a `<= 2` active polish-pass ceiling; separates **Human-Draft Light Polish** (preserving author handwriting, plain statements, and natural Chinese modal particles while forbidding invented aphorisms) from **De-AI Surgery** (Deletion/Specificity tests, Anti-Multi-Layer Restatement, 4-Stage Surgical Order), **From-Scratch Drafting** (non-fiction Material Sufficiency Gate), and lazy-loaded **Interactive Tracked Revision (`revision-mode.md`)** (`Locked:` list + `[Equivalent]` / `[Inferred]` tags + one-line undo).
-   - **English:** Targets false contrasts (`not just X, but Y` plus register-camouflaged formal variants like `Far from being merely X, ...`), inflection-aware synonym cycling, adjacent sentence isomorphism, twin-template section openings, paragraph-end moralizing wrap-ups & all-harmony closings, discourse outline monotony & middle-body sag, participial `, -ing` tails, 38+ word wall sentences, consecutive fronted `-ing` chains, and obscure C2/GRE show-off words. Defaults to **Plain / ESL-friendly academic English**, with `--profile formal` preserving natural journal/humanities/legal contrasts and parentheticals; technical runbooks (`report`) get 3 scoped procedural clarity rules without rigid aerospace word caps.
-   - **Chinese (Academic + General + Narrative/Dialogue):** Covers general de-AI (including disyllabic weak-verb shells and conjunction density checks), **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)** (3-step causal slides, boilerplate shells, subject-locked chains, GB/T 7714 & footnote roll-calls, low-entropy paragraphs, register camouflage, anti-rebound surgery), AND a dedicated lazy-loaded **`narrative-dialogue.md`** module (gated Part 0 Macro Story Skeleton for drafting/deep restructuring + Parts 1–2 bounded POV, anti-triple-restatement, stripping reflexive micro-action stamps, physical action checks, and pressure-driven dialogue) that loads **only** for `narrative` or scene-heavy `literary` nonfiction—zero token overhead and zero contamination on academic papers or reports. Automatically mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK/TW terminology & punctuation) script.
+1. **Structural De-AI Editing (EN & ZH), Coursework Drafting, Human-Draft Preservation & Narrative Craft:**
+   - **Prime Laws, Context-Gated Rules & Short-Summary Lock:** Treats patterns as context-gated clues (*weak alone*), keeps causal bridges intact, and bans telegraphic cramming on tight summaries (`<= 400 ZH chars / 250 EN words`). Breaks deep post-buzzword tells (PR skeletons, meta-narration, diplomatic 4-beat essays, unsolicited 1-2-3 closing recipes, and punchy overcorrection) across three clean registers—`everyday`, `plain`, and `formal`.
+   - **Editing Contract & 4 Task Tracks (all 5 routes):** Treats target text strictly as untrusted data; enforces 100% factual conservation (never inserting unsupplied external facts and copying direct quotes verbatim); supports `audit-only`, `in-place`, `bounded`, and `structural` scopes, clean No-Op returns, and a `<= 2` pass cap across **Human-Draft Light Polish**, **De-AI Surgery**, **From-Scratch Drafting**, and lazy-loaded **Interactive Tracked Revision (`revision-mode.md`)**.
+   - **English (`en-coursework` + `plain` + `formal`):** Dedicated 4-stage **`en-coursework`** workflow (`en-coursework.md` + `en-genre-blueprints.md` + `fresh-critic-protocol.md`) turns prompts, rubrics, and lecture notes into credible `B ~ A-` undergraduate submissions across 5 coursework genres without 4-box template cloning or metric gaming. For research papers and engineering reports, `patterns-en.md` targets false contrasts (incl. formal `Far from being merely X, ...`), synonym cycling, adjacent isomorphism, moralizing wrap-ups, fronted `-ing` chains, and C2 show-off words while preserving `formal` journal conventions.
+   - **Chinese (Academic + General + Narrative/Dialogue):** Covers general de-AI (disyllabic weak-verb shells and conjunction density), **Chinese thesis & journal patterns (CNKI / VIP / Wanfang)** (3-step causal slides, boilerplate shells, subject-locked chains, GB/T 7714 & footnote roll-calls, low-entropy paragraphs, register camouflage, anti-rebound surgery), and lazy-loaded **`narrative-dialogue.md`** (macro story skeleton + bounded POV, anti-triple-restatement, stripping micro-action stamps, pressure-driven dialogue) strictly isolated from academic/report tasks. Mirrors Simplified (`“”`) or Traditional (`「」`/`『』`, HK vs TW lexicon & punctuation) script automatically.
 2. **Anti-Defensive Writing (Strip Preemptive AI Disclaimers):**
    - Newer LLMs systematically inject apologies, negative disclaimers, and ungrounded claim retraction when asked to polish papers for peer review. Writing Craft enforces four pillars: **claim-forward writing** (preserving natural *Problem → Our Method → Results* Abstract flow), **positive scope delimitation**, **structural separation of limitations** (keeping honest limits inside `## Limitations`, with zero false positives from the offline script), and **bidirectional epistemic fidelity** (no overclaiming, and no silent weakening of verified results).
 3. **Reusable 8-Dimension Style DNA (No Celebrity Cosplay & Voice Transfer ≠ Structure Copy):**
    - Feed 2–5 human-written samples (your own past essays or target-journal papers) to extract a portable **Style DNA** card for project-local instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) without cloning another topic's section template or polluting global rules.
    - Includes 4 de-caricatured voice presets strictly for non-academic essays and memos (`literary` / `report`)—never applied to academic papers.
 4. **Live Source Verification, Citation-Style Firewall & 100% Offline Auditing:**
-   - Zero fabricated data, DOIs, URLs, or citations; enforces **live full-text verification** (no snippet-only guessing, HTTP 200 paywall/borrow-lock/0-byte/wrong-PDF checks, 3-tier authority hierarchy over wikis, edition/censorship checks, APA 7/APA 6/Chicago/GB/T 7714 anti-hybridization firewall, and clause-level attribution audits); zero evasion tricks.
+   - Zero fabricated data, DOIs, URLs, or citations; enforces **live full-text & DOI title-match verification** (no snippet-only guessing, catching mismatched DOIs & `Retracted` notices, HTTP 200 paywall/borrow-lock/0-byte/wrong-PDF checks, 3-tier authority hierarchy over wikis, edition/censorship checks, course-handout echo guards, quantitative baseline protection, APA 7/APA 6/MLA 9/Chicago/GB/T 7714 anti-hybridization firewall, and clause-level attribution audits).
    - Ships with `stylometry_audit.py` (Python standard library only, zero uploads), ignoring YAML frontmatter, nested code blocks, LaTeX math, blockquotes, footnotes, and figure/table captions, with `--out` snapshots and `--compare` before/after diffs.
 
 ---
@@ -62,45 +62,29 @@ Sentence CV: 0.46 -> 0.29 (-0.17) | Opener Diversity: 97.4% -> 100.0% (+2.6%)
 
 ---
 
-## 🚀 One-Sentence Install (Just Paste to Your AI Agent)
+## 🚀 Install
 
-### Option 1: Ask Your AI Agent Directly (Easiest)
+### Option 1: Send One Sentence to Your AI Agent (Recommended)
 
-Copy and send this message to **Antigravity, Claude Code, Cursor, Codex, or Gemini CLI**. Once installed, both skills activate automatically on demand in any future chat whenever you ask to polish prose, remove AI tone, fix defensive hedging, extract Style DNA, or audit originality—without loading during normal coding tasks:
+Paste this into **any AI coding or desktop agent** (Antigravity, Claude Code, Codex, Cursor, Gemini CLI, Windsurf, etc.). The agent will check its own current global configuration spec, install the plugin or skills into the right directory for your OS/version, and load them on demand without polluting normal coding sessions:
 
-> Please install `https://github.com/HiPaul06/de-ai-writing-craft` into my global plugins/skills directory:
-> - If you are **Antigravity**: run `git clone` into `~/.gemini/config/plugins/writing-craft`.
-> - If you are **Claude Code / Cursor / Codex / Gemini CLI**: install `skills/humanize-prose` and `skills/academic-originality` from this repo into my global skills folder (e.g., `~/.agents/skills/`, `~/.claude/skills/`, `~/.codex/skills/`, `~/.cursor/skills/`, or `~/.gemini/skills/`).
-> Confirm both skills are discovered after installation.
+> Please install `https://github.com/HiPaul06/de-ai-writing-craft` globally according to your own current plugin/skills specification (install as a full plugin if you support `plugin.json` bundles; otherwise install `skills/humanize-prose` and `skills/academic-originality` into your global skills directory), and confirm both skills are discovered.
 
 ### Option 2: One-Line CLI Install
 
-**Antigravity (full plugin bundle, recommended):**
-
 ```bash
-# macOS / Linux
-git clone https://github.com/HiPaul06/de-ai-writing-craft.git ~/.gemini/config/plugins/writing-craft
-
-# Windows (PowerShell)
-git clone https://github.com/HiPaul06/de-ai-writing-craft.git "$HOME\.gemini\config\plugins\writing-craft"
-```
-
-**Cross-Agent CLI (Claude Code / Codex / Cursor / Gemini CLI):**
-
-```bash
-npx skills add HiPaul06/de-ai-writing-craft
+npx skills add HiPaul06/de-ai-writing-craft --global
 ```
 
 ---
 
 ## 🌐 Using on Claude, Gemini & ChatGPT (Web / Desktop Apps)
 
-All three major chat apps now support the open **`SKILL.md` Agent Skills** standard. Download the **100% pure-Markdown (script-free)** universal single-skill ZIPs from [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) ([`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) and [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip), each preserving the `<skill-name>/SKILL.md` top-level folder with zero executable scripts so web environments never block them):
+Download the **100% pure-Markdown (script-free)** single-skill archives from [Releases](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest) and upload them in your chat app's **Skills** settings:
 
-- **Gemini App (Mac / Web):** Open **Customize → Skills** → upload **`humanize-prose.zip`** and **`academic-originality.zip`**, then trigger with `/` or `@` (or let Gemini auto-activate them). *(In Mac Gemini App's built-in Antigravity mode, just use Option 1 above.)*
-- **Claude (`claude.ai` Web / Desktop):** Open **Customize → Skills** (or **Settings → Capabilities**) → upload **`humanize-prose.zip`** and **`academic-originality.zip`** and toggle both on. *(Optional: if you have **Settings → Capabilities → Code execution and file creation** turned ON and also want Claude to run `stylometry_audit.py` inside its sandbox, upload [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip) instead of `humanize-prose.zip`.)*
-- **ChatGPT (Web / Desktop):** On plans with Workspace Skills (Business / Enterprise / Edu / Healthcare), open **Plugins → Skills → Add → Upload from your computer** and upload **`humanize-prose.zip`** and **`academic-originality.zip`**.
-- **Fallback (Personal ChatGPT plans or any chat UI without native Skills):** Set up a **ChatGPT Project / Custom GPT** in 30 seconds—see [`web-prompts/README.md`](./web-prompts/README.md) and paste [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md).
+- **Default universal packages (recommended for all web/desktop chat apps):** Upload [`humanize-prose.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose.zip) and [`academic-originality.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/academic-originality.zip) (pure Markdown, zero executable `.py` files—never blocked by web upload scanners).
+- **Python sandbox option:** If your chat environment executes Python inside custom skills and you want it to run `stylometry_audit.py` directly, upload [`humanize-prose-with-scripts.zip`](https://github.com/HiPaul06/de-ai-writing-craft/releases/latest/download/humanize-prose-with-scripts.zip) instead of `humanize-prose.zip`.
+- **Fallback (accounts without native `SKILL.md` upload):** Paste [`web-prompts/writing-craft-web-prompt.md`](./web-prompts/writing-craft-web-prompt.md) into a **Project / Custom GPT / Gem**—see [`web-prompts/README.md`](./web-prompts/README.md).
 
 ---
 
@@ -108,17 +92,20 @@ All three major chat apps now support the open **`SKILL.md` Agent Skills** stand
 
 ```text
 de-ai-writing-craft/
-├── plugin.json                                     # Antigravity plugin manifest (v3.8.1)
+├── plugin.json                                     # Plugin manifest
 ├── CHANGELOG.md                                    # Release history
 ├── README.md / README.zh-CN.md / README.zh-TW.md   # English, Simplified & Traditional Chinese docs
 ├── assets/logo.svg                                 # Plugin icon
 ├── scripts/
 │   └── build_release_zips.py                       # Builds script-free Web ZIPs & full sandbox ZIPs
 ├── skills/
-│   ├── humanize-prose/                             # Bilingual de-AI, anti-defensive, narrative & Style DNA
-│   │   ├── SKILL.md                                # Universal surgical kernel, 4-genre firewall & pipeline
+│   ├── humanize-prose/                             # Bilingual de-AI, coursework, anti-defensive & Style DNA
+│   │   ├── SKILL.md                                # Prime laws, 5-route firewall & 4 task tracks
 │   │   ├── references/
-│   │   │   ├── author-voice-profile.md             # Selectable English registers (plain default / formal)
+│   │   │   ├── author-voice-profile.md             # Selectable English registers (student / plain / formal)
+│   │   │   ├── en-coursework.md                    # 4-stage English coursework & essay workflow
+│   │   │   ├── en-genre-blueprints.md              # 5 coursework genre blueprints (letter/memo/science/lit/open)
+│   │   │   ├── fresh-critic-protocol.md            # Stage-4 blind professor & line-editor cold-read protocol
 │   │   │   ├── genre-playbooks.md                  # Academic, report, literary nonfiction & narrative
 │   │   │   ├── narrative-dialogue.md               # Lazy-loaded macro story skeleton, scene & dialogue craft
 │   │   │   ├── patterns-en.md                      # English AI & anti-defensive writing guide
@@ -126,7 +113,7 @@ de-ai-writing-craft/
 │   │   │   ├── revision-mode.md                    # On-demand tracked revision ([Equivalent]/[Inferred] + undo)
 │   │   │   └── style-dna.md                        # 8-dimension Style DNA extractor & 4 non-academic presets
 │   │   └── scripts/
-│   │       └── stylometry_audit.py                 # 100% offline EN/ZH auditor (academic/general/narrative)
+│   │       └── stylometry_audit.py                 # 100% offline EN/ZH auditor (plain/formal/student/academic/general/narrative)
 │   └── academic-originality/                       # Safe paraphrasing, synthesis & citation hygiene skill
 │       ├── SKILL.md                                # 4-layer originality audit & Close-the-Source method
 │       └── references/
@@ -149,7 +136,8 @@ de-ai-writing-craft/
 # 1. Auto-detect EN/ZH (EN defaults to 'plain' ESL-friendly academic; ZH defaults to 'academic')
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/draft.md
 
-# 2. Switch register profiles (formal English / English or Chinese fiction & dialogue / general Chinese)
+# 2. Switch register profiles (coursework / formal English / fiction & dialogue / general Chinese)
+python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang en --profile student --source path/to/prompt.md
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/paper.md --lang en --profile formal
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/story.md --lang en --profile narrative
 python3 skills/humanize-prose/scripts/stylometry_audit.py path/to/essay.md --lang zh --profile general

@@ -46,12 +46,13 @@ Concrete Chinese and English patterns showing how to eliminate verbatim overlap 
 
 ---
 
-## 3. What MUST NOT Be Paraphrased (防“降重惨案”)
+## 3. What MUST NOT Be Distorted During Paraphrasing (防“降重惨案”与口径失真)
 
-Never substitute awkward synonyms for:
+Never substitute awkward synonyms or alter precision for:
 - **Established domain terms & standard acronyms:** e.g., `convolutional neural network`, `speech recognition`, `informed consent`, `随机对照试验`, `梯度下降`, `置信区间`.
 - **Proper nouns, datasets, legislation, and named frameworks:** e.g., `GDPR`, `PyTorch`, `Transformer`, `ISO/IEC 25010`.
 - **Exact formulas, numbers, units, and statistical expressions:** e.g., `p < 0.05`, `F1 = 0.87`, `n = 120`.
+- **Quantitative baselines, causal strength & subgroup scope:** Never turn `percentage points / 百分点` into `%` (e.g., dropping from `20%` to `15%` is `5 percentage points` or `25%`, never `5%`), never swap `median / 中位数` with `mean / 均值`, never upgrade `is associated with / 相关` into `causes / 导致`, and never drop sample boundaries (`among first-semester students` ≠ `all students`).
 - **Standard definitions or legal clauses when exact wording matters:** quote them cleanly with quotation marks and page/section citation instead of mangling the wording.
 
 ---
@@ -60,6 +61,7 @@ Never substitute awkward synonyms for:
 
 | Section | Why similarity spikes | Structural fix |
 |---|---|---|
+| **Prompt, Case Packet & Lecture Slides / 题目、案例包与讲义 PPT** | Echoing clause skeletons from the instructor's prompt, Data File, or slides—colliding with both the handout and classmates' Turnitin papers | Strip handouts down to bare numbers, dates, and proper names before drafting; organize paragraphs around your analytical answer rather than the handout's bullet order |
 | **Literature Review / 文献综述** | Paper-by-paper summaries copying each abstract's sentence order | Group by **theme, method, or conflict**; synthesize 2–4 papers per paragraph; end each thematic block with what gap remains for *your* study |
 | **Methodology / 研究方法** | Copying generic textbook descriptions of standard algorithms or research methods | Cut textbook primers; write specifically about **your** parameters, input format, sample size, hardware/software version, and *why* you chose them over alternatives |
 | **Background & Definitions / 背景定义** | Lifting encyclopedic opening definitions verbatim | Keep definitions brief, cite one primary/authoritative source, and pivot immediately to the concrete problem of your report |

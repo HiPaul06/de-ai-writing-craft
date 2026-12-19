@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v3.9.0).
+Local, 100% offline bilingual (English & Chinese) stylometry, register, and AI-pattern auditor (v4.0.0).
 Python standard library only. Zero network calls. Zero external uploads.
 
 Usage:
   python stylometry_audit.py <path-or-dir>... [--lang auto|en|zh]
-                             [--profile auto|plain|formal|general|academic|narrative]
+                             [--profile auto|plain|formal|student|general|academic|narrative]
                              [--layout auto|markdown|lines]
+                             [--source <prompt-or-notes.md> ...]
                              [--start "## Abstract"] [--end "## References"]
                              [--out before.json] [--compare before.json]
                              [--json] [--fail-on none|fail|borderline] [--version]
@@ -27,7 +28,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-VERSION = "3.9.0"
+VERSION = "4.0.0"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -89,8 +90,12 @@ EN_CUE_COLON_RE = re.compile(
     re.I,
 )
 
-# Section-aware Limitations heading detector
+# Section-aware Limitations & Bibliography heading detectors
 LIMITATIONS_HEADING_RE = re.compile(r"limitation|threat|future\s+work|caveat|局限|不足|展望|效度", re.I)
+BIBLIOGRAPHY_HEADING_RE = re.compile(
+    r"^(?:references?|bibliography|works?\s+cited|reference\s+list|literature\s+cited|参考文献|參考文獻|引用文献|引用文獻)\s*$",
+    re.I,
+)
 
 EN_DEFENSIVE_ALWAYS_RE = re.compile(
     r"\b(?:while\s+preliminary|although\s+preliminary|unfortunately\s+limited|"
@@ -166,6 +171,81 @@ EN_SECOND_ORDER_SHEEN_RE = re.compile(
     re.I,
 )
 
+# Student-profile anti-abstract-digest, RLHF-framing & anti-gaming patterns
+EN_STUDENT_JARGON_RE = re.compile(
+    r"\b(?:randomized\s+controlled\s+trials?|cluster-randomized|intent-to-treat|"
+    r"difference-in-differences|regression\s+discontinuity|"
+    r"marginally\s+significant|null\s+(?:results?|or\s+negative|effects?)|"
+    r"correlational\s+studies|value\s+added|carries\s+(?:clear|serious|significant|real)\s+risks?|"
+    r"gives?\s+way\s+to|strips?\s+[A-Z][a-z]+\s+of|traces?\s+(?:this|that|her|his|their)\s+[a-z]+\s+moving|"
+    r"(?:historians|scholars|researchers|critics)\s+debate\s+whether|"
+    r"this\s+(?:essay|paper|piece|response)\s+(?:evaluates|examines|explores|analyzes|analyses|discusses|considers))\b",
+    re.I,
+)
+EN_STUDENT_OPENER_TICS_RE = re.compile(
+    r"(?:^|[.!?]\s+)(?:Beyond\s+[^,.\n]{3,35},|By\s+contrast,|Even\s+so,|Notably,)"
+)
+EN_STUDENT_BIGRAM_STOP = frozenset({
+    "the", "a", "an", "of", "to", "in", "and", "for", "on", "with", "as", "by", "at", "from",
+    "that", "this", "is", "are", "was", "were", "be", "been", "being", "it", "its", "or",
+    "but", "not", "they", "their", "them", "who", "which", "when", "if", "once", "than",
+    "into", "over", "about", "more", "also", "only", "can", "will", "would", "should",
+    "could", "have", "has", "had", "do", "does", "did", "no", "so", "such", "all", "both",
+    "each", "other", "some", "many", "most", "much", "very", "there", "these", "those",
+})
+EN_COUNTERFACTUAL_CLICHE_RE = re.compile(
+    r"\bwithout\b[^.?!]{2,65}\bwould\s+not\s+have\b",
+    re.I,
+)
+EN_RLHF_ORDINAL_OPENER_RE = re.compile(
+    r"(?:^|[.!?]\s+)(?:The\s+first\s+(?:limit|step|problem|reason|issue|concern)\s+is|"
+    r"A\s+second\s+(?:limit|study|problem|issue)\s+(?:is|confirms|shows)|"
+    r"The\s+second\s+(?:limit|problem|issue)\s+is)\b"
+)
+EN_P4_CLOSER_CLICHE_RE = re.compile(
+    r"\b(?:at\s+the\s+exact\s+(?:point|moment)\s+where|"
+    r"is\s+not\s+a\s+sign\s+that|"
+    r"pair\s+[^.]{1,35}\s+with\s+[^.]{1,45}\s+so\s+that)\b",
+    re.I,
+)
+EN_DOUBLE_REL_WHO_RE = re.compile(r"\bwho\b[^.!?]{15,}\band\s+who\b", re.I)
+EN_LATINATE_NOUN_RE = re.compile(r"(?:tion|sion|ment|ity|ance|ence|ism|ive|ical|logy)$")
+EN_HKDSE_LINK_RE = re.compile(
+    r"\b(?:this\s+can\s+be\s+seen\s+in|in\s+this\s+study|in\s+this\s+same\s+study|"
+    r"this\s+result\s+shows|this\s+shows\s+that)\b",
+    re.I,
+)
+EN_STUDENT_INLINE_TICS_RE = re.compile(
+    r"\b(?:this\s+[a-z]+\s+(?:matters|confirms|highlights|underscores|reveals|illustrates|leaves)|"
+    r"despite\s+(?:these|those|such)\s+[a-z]+|"
+    r"on\s+a\s+(?:personal|individual|societal)\s+level|for\s+society\s+as\s+a\s+whole|"
+    r"in\s+an?\s+(?:systematic\s+)?(?:analysis|study)\s+of\s+(?:more\s+than\s+|over\s+)?\d+\s+(?:million|thousand)|"
+    r"was\s+only\s+a\s+trigger|broken\s+from\s+within|responded\s+to\s+both|"
+    r"allows?\s+[A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)?\s+to\s+protect\b|"
+    r"practical\s+and\s+meaningful|would\s+be\s+glad\s+to\s+provide|"
+    r"thank\s+you\s+for\s+considering\s+this|barely\s+moved|risks?\s+undoing)\b",
+    re.I,
+)
+
+EN_AGREEING_WHILE_STATS_RE = re.compile(
+    r"\b\d+(?:\.\d+)?%\b[^.?!]{3,85},\s+while\s+\d+(?:\.\d+)?%\s+(?:of\s+[a-z]+\s+)?"
+    r"(?:reported|said|mentioned|stated|wanted|became|showed|agreed|felt)\b",
+    re.I,
+)
+EN_GAMING_PASSIVE_STAT_RE = re.compile(
+    r"\b(?:lower|higher|faster|slower|greater|fewer|more|less)\s+[a-z]+(?:\s+[a-z]+){0,2}\s+"
+    r"(?:was|were)\s+(?:reported|found|seen|experienced|noted)\s+by\s+\d+",
+    re.I,
+)
+EN_STUDENT_BRIDGE_STUB_RE = re.compile(
+    r"^[A-Z][a-z]+(?:\s+[a-z]+){0,3}\s+(?:confirms?|confirmed|illustrates?|demonstrates?|proves?|reveals?|matters?)\s+(?:this|that|these|the)\b"
+)
+EN_STUDENT_SHOULD_TRIAD_RE = re.compile(
+    r"\bshould\s+[a-z]+\b[^.?!]{3,95},\s*[a-z]+\b[^.?!]{3,95},?\s+and\s+"
+    r"(?:avoid|keep|ensure|maintain|track|limit|focus|test|use|build|provide|stop|delay)\b",
+    re.I,
+)
+
 # Requires explicit wrap-up adverb OR moralizing/verdict verb so plain empirical closers
 # ('These results show that latency fell by 14%.') are NEVER falsely penalized.
 WRAPUP_CLOSER_RE = re.compile(
@@ -193,7 +273,8 @@ FRONTED_ING_EXCLUDE = {
     "Having", "Standing", "Training", "Testing", "Learning", "Building", "Morning",
     "Warning", "Meaning", "Caching", "Routing", "Logging", "Sampling", "Timing",
     "Scaling", "Funding", "Finding", "Setting", "Feeling", "Lighting", "Writing",
-    "Reading", "Coding", "Mapping", "Working", "Running",
+    "Reading", "Coding", "Mapping", "Working", "Running", "According", "Regarding",
+    "Considering", "Following", "Including", "Concerning", "Assuming", "Doubling",
 }
 
 # Inflection-aware synonym cycling groups
@@ -672,6 +753,7 @@ def extract_paragraphs(
     heading_stack: list[tuple[int, str]] = []
     cur_heading = "(Start)"
     in_limitations = False
+    in_bibliography = False
 
     fence: tuple[str, int] | None = None
     in_math = False
@@ -741,6 +823,10 @@ def extract_paragraphs(
             heading_stack.append((lvl, title))
             cur_heading = title
             in_limitations = any(LIMITATIONS_HEADING_RE.search(t) for _, t in heading_stack)
+            in_bibliography = any(BIBLIOGRAPHY_HEADING_RE.match(t) for _, t in heading_stack)
+            continue
+
+        if in_bibliography:
             continue
 
         bm = BULLET_LINE_RE.match(s)
@@ -777,7 +863,7 @@ def resolve_profile(lang: str, requested: str) -> str:
     if requested == "narrative":
         return "narrative"
     if lang == "en":
-        return "formal" if requested == "formal" else "plain"
+        return requested if requested in ("formal", "student") else "plain"
     return "general" if requested == "general" else "academic"
 
 
@@ -871,6 +957,7 @@ def audit_english(
     paragraphs: list[tuple[str, str, bool, bool]],
     setext_traps: list[tuple[int, str]],
     profile: str,
+    source_texts: list[str] | None = None,
 ) -> dict[str, Any]:
     all_sents: list[str] = []
     all_word_tokens: list[str] = []
@@ -904,7 +991,7 @@ def audit_english(
     thesis_chain_hits: list[tuple[int, str, str]] = []
     mid_prose_bolds: list[tuple[int, str, str]] = []
     wall_sents: list[tuple[int, str, int, str]] = []
-    wall_limit = 48 if profile == "formal" else 38
+    wall_limit = 55 if profile == "student" else (48 if profile == "formal" else 38)
     second_order_sheen_hits: list[tuple[int, str, str]] = []
     non_cite_parens_all: list[str] = []
     semi_outside = 0
@@ -1121,6 +1208,8 @@ def audit_english(
 
     if profile == "plain":
         signpost_penalty = len(formal_signpost_hits) * 2
+    elif profile == "student":
+        signpost_penalty = 0
     else:
         signpost_penalty = (max(0, len(formal_signpost_hits) - 3) + para_signpost_clusters) * 2
 
@@ -1133,15 +1222,569 @@ def audit_english(
     ) if profile == "narrative" else 0
     longest_narration_short_run = longest_true_run(narr_short_12_flags)
 
+    # Empirical student-academic cohesion, anti-wallpaper, source-echo & anti-gaming checks
+    student_cohesion: dict[str, Any] = {}
+    student_cohesion_flags: list[str] = []
+    student_cohesion_penalty = 0
+    if profile == "student":
+        nc_plain = re.sub(r"\([^)]*(?:19|20)\d{2}[^)]*\)", "", full_plain)
+        w_nc = re.findall(r"[a-z]+(?:'[a-z]+)?", nc_plain.lower())
+        n_nc = len(w_nc)
+        nc_no_memo = re.sub(r"(?m)^(?:To|From|Date|Subject|Prepared\s+(?:for|by)|Re)\s*:\s+.*$", "", nc_plain)
+        prose_colons = re.sub(r"\([^)]*\)|\b\d{1,2}:\d{2}\b", "", nc_no_memo).count(":")
+        if n_nc > 0:
+            this_p = round(100.0 * w_nc.count("this") / n_nc, 2)
+            this_these_p = round(100.0 * (w_nc.count("this") + w_nc.count("these")) / n_nc, 2)
+            of_to_p = round(100.0 * (w_nc.count("of") + w_nc.count("to")) / n_nc, 2)
+            which_p = round(100.0 * w_nc.count("which") / n_nc, 2)
+            as_p = round(100.0 * w_nc.count("as") / n_nc, 2)
+            when_p = round(100.0 * w_nc.count("when") / n_nc, 2)
+            though_p = round(100.0 * w_nc.count("though") / n_nc, 2)
+            still_init_n = len(re.findall(r"(?:^|[.!?]\s+)Still,\s", nc_plain))
+            still_p = round(100.0 * still_init_n / n_nc, 2)
+            mattr50_nc = (
+                round(statistics.mean(len(set(w_nc[i : i + 50])) / 50.0 for i in range(0, n_nc - 49, 5)), 3)
+                if n_nc >= 50
+                else round(len(set(w_nc)) / n_nc, 3)
+            )
+            mattr100_nc = (
+                round(statistics.mean(len(set(w_nc[i : i + 100])) / 100.0 for i in range(0, n_nc - 99, 10)), 3)
+                if n_nc >= 100
+                else round(len(set(w_nc)) / n_nc, 3)
+            )
+            uq_plain = re.sub(r'"[^"\n]*"|“[^”\n]*”', " ", nc_plain)
+            w_uq = re.findall(r"[a-z]+(?:'[a-z]+)?", uq_plain.lower())
+            n_uq = max(len(w_uq), 1)
+            be_uq_pct = round(
+                100.0 * sum(1 for x in w_uq if x in {"is", "are", "was", "were", "be", "been", "being"}) / n_uq,
+                2,
+            )
+            pres_be_uq_pct = round(
+                100.0 * sum(1 for x in w_uq if x in {"is", "are"}) / n_uq,
+                2,
+            )
+            modal_uq_pct = round(
+                100.0
+                * sum(1 for x in w_uq if x in {"can", "cannot", "could", "may", "might", "will", "would", "should", "must"})
+                / n_uq,
+                2,
+            )
+            student_cohesion = {
+                "this_pct": this_p,
+                "this_these_pct": this_these_p,
+                "of_to_pct": of_to_p,
+                "which_pct": which_p,
+                "as_pct": as_p,
+                "when_pct": when_p,
+                "though_pct": though_p,
+                "still_pct": still_p,
+                "prose_colons": prose_colons,
+                "mattr50_nc": mattr50_nc,
+                "mattr100_nc": mattr100_nc,
+                "be_uq_pct": be_uq_pct,
+                "pres_be_uq_pct": pres_be_uq_pct,
+                "modal_uq_pct": modal_uq_pct,
+                "repeated_para_nouns": [],
+            }
+            if n_nc >= 250:
+                if when_p > 0.45:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Journalistic 'when' overuse ({when_p}% > 0.45%): state claims directly instead of repeated 'When X, Y' frames"
+                    )
+                if w_nc.count("though") >= 2 and though_p > 0.25:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Journalistic 'though / even though' overuse ({though_p}% > 0.25%, {w_nc.count('though')}x): prefer 'Although' or 'However,' in student prose"
+                    )
+                if still_p > 0.35:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Journalistic 'Still,' pivot overuse ({still_p}% > 0.35%): prefer 'However,' or direct transitions"
+                    )
+                if prose_colons >= 2:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Journalistic prose colons ({prose_colons} >= 2): explain with 'because / as / which means that' instead of ':'"
+                    )
+
+                # Literature-parade, econometric-jargon, RLHF-framing, source-echo & anti-gaming checks
+                all_cites = re.findall(r"\([^)]*(?:19|20)\d{2}[^)]*\)", full_plain)
+                cite_rate_100w = round(100.0 * len(all_cites) / max(total_words, 1), 2)
+                doc_authors: set[str] = set()
+                max_para_authors = 0
+                for _, p_raw, is_b, _ in paragraphs:
+                    if is_b:
+                        continue
+                    auth_pairs = re.findall(
+                        r"([A-Z][A-Za-zÀ-ÿ-]+)\s+(?:et\s+al\.|and\s+colleagues)|"
+                        r"([A-Z][A-Za-zÀ-ÿ-]+)\s*\((?:19|20)\d{2}[a-z]?\)|"
+                        r"\(([A-Z][A-Za-zÀ-ÿ&-]+(?:\s+(?:for|of|and|&|[A-Z][A-Za-zÀ-ÿ&-]+)){0,5}),\s*(?:19|20)\d{2}",
+                        p_raw,
+                    )
+                    auth_set = {
+                        next(x for x in grp if x)
+                        for grp in auth_pairs
+                        if any(grp) and next(x for x in grp if x) not in {"In", "At", "By", "On", "From", "After", "Before", "Since", "During", "Although", "Because", "When", "While"}
+                    }
+                    doc_authors.update(auth_set)
+                    max_para_authors = max(max_para_authors, len(auth_set))
+                # Body-paragraph concrete grounding check (catches generic numberless/nameless platitude essays like R2_V2;
+                # lists exact unanchored body paragraphs as a review advisory without penalizing normal HKDSE human essays)
+                body_prose = [
+                    (p_num, p_raw)
+                    for p_num, (_, p_raw, is_b, _) in enumerate(paragraphs, 1)
+                    if not is_b and len(p_raw.split()) >= 40
+                ]
+                if len(body_prose) >= 3:
+                    body_check = body_prose[1:]  # skip Intro
+                else:
+                    body_check = body_prose
+                anchored_body_n = 0
+                unanchored_body_labels: list[str] = []
+                for p_num, bp in body_check:
+                    has_num_q = bool(re.search(r"\b\d+|\"[^\"]+\"|“[^”]+”", bp))
+                    bp_sents = split_sentences_en(bp)
+                    mid_props = [
+                        tok
+                        for bs in bp_sents
+                        for tok in re.findall(r"[A-Za-z]+", bs)[1:]
+                        if tok[0].isupper() and tok not in {"I", "Hong", "Kong", "China", "Chinese", "English", "Western", "Asian"}
+                    ]
+                    if has_num_q or len(mid_props) >= 1:
+                        anchored_body_n += 1
+                    else:
+                        unanchored_body_labels.append(f"P{p_num}")
+                student_cohesion["anchored_body_paras"] = f"{anchored_body_n}/{len(body_check)}"
+                student_cohesion["unanchored_body_paras"] = unanchored_body_labels
+                if len(body_check) >= 2 and anchored_body_n == 0 and (mattr50_nc > 0.852 or mattr100_nc > 0.752):
+                    student_cohesion_penalty += 7
+                    student_cohesion_flags.append(
+                        f"Zero concrete anchors across {len(body_check)} body paragraphs with dispersed vocabulary: ground every body paragraph in a real policy, institution, historical precedent, or verified figure instead of generic sociological truisms"
+                    )
+                # Check 'In the past / Decades ago / Two generations ago ... Today, / Nowadays,' nostalgia-card symmetry (0/31 in HKDSE L5 humans!)
+                past_present_paras = sum(
+                    1
+                    for _, p_raw, is_b, _ in paragraphs
+                    if not is_b
+                    and re.search(r"\b(?:in\s+the\s+past|decades\s+ago|two\s+generations\s+ago|fifty\s+years\s+ago|years\s+ago|in\s+our\s+grandparents'\s+time|older\s+generations)\b", p_raw, re.I)
+                    and re.search(r"\b(?:today,|nowadays,|now,\s|young\s+couples\s+today)\b", p_raw, re.I)
+                )
+                student_cohesion["past_present_cards"] = past_present_paras
+                if past_present_paras >= 1:
+                    student_cohesion_penalty += 7 if past_present_paras >= 2 else 3
+                    student_cohesion_flags.append(
+                        f"Symmetrical 'Past vs Present' nostalgia card ({past_present_paras} paragraph pairs 'In the past/Decades ago' with 'Today,/Nowadays,'): explain present mechanisms directly without 'In the past... Today,...' contrast templates"
+                    )
+                substantive_paras = [pl for pl in para_lengths if pl >= 10]
+                para_cv_val = round(safe_cv(substantive_paras if len(substantive_paras) >= 2 else para_lengths), 2)
+                multi_cite_sents = sum(
+                    1 for s in all_sents if len(re.findall(r"\([^)]*(?:19|20)\d{2}[^)]*\)", s)) >= 2
+                )
+                jargon_matches = [m.group(0) for m in EN_STUDENT_JARGON_RE.finditer(full_plain)]
+                opener_tics = [m.group(0).strip() for m in EN_STUDENT_OPENER_TICS_RE.finditer(nc_plain)]
+                inline_tics = [m.group(0) for m in EN_STUDENT_INLINE_TICS_RE.finditer(nc_plain)]
+                agreeing_while_hits = [m.group(0)[:80] for m in EN_AGREEING_WHILE_STATS_RE.finditer(nc_plain)]
+                bridge_stubs = [
+                    s for s in all_sents if len(s.split()) <= 8 and EN_STUDENT_BRIDGE_STUB_RE.search(s.strip())
+                ]
+                should_triads = [m.group(0)[:90] for m in EN_STUDENT_SHOULD_TRIAD_RE.finditer(full_plain)]
+                quoted_words_n = sum(len((a or b).split()) for a, b in re.findall(r'"([^"\n]+)"|“([^”\n]+)”', full_plain))
+                quote_pct = round(100.0 * quoted_words_n / max(total_words, 1), 1)
+
+                # Anti-gaming naturalness checks (catches forced passive stats, artificial 'of' padding, location-tag spam & robotic 4-gram stamping)
+                passive_stat_hits = [m.group(0) for m in EN_GAMING_PASSIVE_STAT_RE.finditer(uq_plain)]
+                of_pad_matches = re.findall(
+                    r"\b(?:the|their)\s+(?:two\s+|three\s+)?(?!(?:sale|back|front|end|start|rest|part|top|bottom|side|middle|lack|fear|use|role|cost|rate|risk|rise|fall|drop|loss|size|type|kind|form|way|fact|idea|view|case|time|date|day|year|age|name)\b)[a-z]{4,}\s+of\s+(?:the|their|those|these)\s+[a-z]{4,}\b",
+                    uq_plain.lower(),
+                )
+                of_pad_pct = round(100.0 * len(of_pad_matches) / n_uq, 2)
+                loc_tags = Counter(
+                    m.group(0).lower()
+                    for m in re.finditer(r"\bin\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\b", uq_plain)
+                    if m.group(0).lower() not in {"in addition", "in conclusion", "in fact", "in practice", "in general", "in short"}
+                )
+                loc_cap = max(6, math.ceil(n_uq / 85.0))
+                spammed_locs = [f"{k} ({v}x)" for k, v in loc_tags.items() if v >= loc_cap]
+                neg_pct = round(
+                    100.0
+                    * sum(1 for x in w_uq if x in {"not", "no", "never", "neither", "nor", "none", "without", "nothing", "nobody", "rarely", "seldom", "cannot"})
+                    / n_uq,
+                    2,
+                )
+                but_cnt = w_uq.count("but")
+                w_hyph = re.findall(r"[A-Za-z]+(?:-[A-Za-z]+)*(?:'[A-Za-z]+)?", uq_plain)
+                fourgrams = Counter(
+                    tuple(t.lower() for t in g)
+                    for g in zip(w_hyph, w_hyph[1:], w_hyph[2:], w_hyph[3:])
+                    if sum(1 for tok in g if len(tok) >= 5 and "-" not in tok and not tok[0].isupper()) >= 2
+                )
+                repeat_cap = max(6, math.ceil(n_uq / 80.0))
+                stamped_4grams = [" ".join(g) for g, cnt in fourgrams.items() if cnt >= repeat_cap]
+
+                # Optional prompt / rubric / lecture-note verbatim 5-gram overlap check (--source)
+                source_overlap_pct = 0.0
+                source_echo_spans: list[str] = []
+                if source_texts:
+                    src_5grams: set[tuple[str, ...]] = set()
+                    for stxt in source_texts:
+                        sw = re.findall(r"[a-z]+", stxt.lower())
+                        if len(sw) >= 5:
+                            src_5grams.update(zip(sw, sw[1:], sw[2:], sw[3:], sw[4:]))
+                    draft_w_simple = re.findall(r"[a-z]+", uq_plain.lower())
+                    if len(draft_w_simple) >= 5 and src_5grams:
+                        d5 = list(zip(
+                            draft_w_simple,
+                            draft_w_simple[1:],
+                            draft_w_simple[2:],
+                            draft_w_simple[3:],
+                            draft_w_simple[4:],
+                        ))
+                        matched_idx = [i for i, g in enumerate(d5) if g in src_5grams]
+                        source_overlap_pct = round(100.0 * len(matched_idx) / len(d5), 2)
+                        # Group contiguous matched 5-gram indices into readable phrases
+                        runs: list[tuple[int, int]] = []
+                        for idx_m in matched_idx:
+                            if runs and idx_m <= runs[-1][1] + 1:
+                                runs[-1] = (runs[-1][0], idx_m)
+                            else:
+                                runs.append((idx_m, idx_m))
+                        for r_start, r_end in runs:
+                            span = " ".join(draft_w_simple[r_start : r_end + 5])
+                            if span not in source_echo_spans:
+                                source_echo_spans.append(span)
+
+                be3_pass_raw = (
+                    sum(1 for x in w_uq if x in {"be", "been", "being"})
+                    + len(
+                        re.findall(
+                            r"\b(?:is|are|was|were|be|been|being)\s+(?:not\s+|also\s+|often\s+|mainly\s+|partly\s+|only\s+)?[a-z]+(?:ed|en|wn|lt)\b",
+                            uq_plain.lower(),
+                        )
+                    )
+                ) / n_uq * 100.0
+                be3_pass_pct = round(be3_pass_raw, 2)
+                with_p = round(100.0 * w_nc.count("with") / n_nc, 2)
+                if_p = round(100.0 * w_nc.count("if") / n_nc, 2)
+                w_le3_p = round(100.0 * sum(1 for x in w_uq if len(x) <= 3) / n_uq, 2)
+
+                # Zero-penalty review advisory for single-paragraph / essay-wide noun hammering (e.g., 'office' 12x in 150w)
+                proper_lc = {
+                    tok.lower()
+                    for bs in all_sents
+                    for tok in re.findall(r"[A-Za-z]{4,}", bs)[1:]
+                    if tok[0].isupper()
+                }
+                stem_fn = lambda tok: tok[:-1] if len(tok) >= 5 and tok.endswith("s") and not tok.endswith(("ss", "us", "is")) else tok
+                repeated_para_nouns: list[str] = []
+                for p_num, p_raw in body_prose:
+                    pw = [
+                        stem_fn(tok)
+                        for tok in re.findall(r"[a-z]{4,}", p_raw.lower())
+                        if tok not in EN_STUDENT_BIGRAM_STOP and tok not in proper_lc
+                    ]
+                    p_len = max(len(p_raw.split()), 1)
+                    if p_len >= 70 and pw:
+                        st_w, st_n = Counter(pw).most_common(1)[0]
+                        st_pct = round(100.0 * st_n / p_len, 1)
+                        if st_n >= 9 and st_pct >= 6.5:
+                            repeated_para_nouns.append(f"P{p_num}:'{st_w}'({st_n}x/{p_len}w={st_pct}%)")
+                doc_stems = [
+                    stem_fn(tok)
+                    for tok in w_nc
+                    if len(tok) >= 4 and tok not in EN_STUDENT_BIGRAM_STOP and tok not in proper_lc
+                ]
+                if doc_stems:
+                    dst_w, dst_n = Counter(doc_stems).most_common(1)[0]
+                    dst_pct = round(100.0 * dst_n / max(n_nc, 1), 1)
+                    if dst_n >= 20 and dst_pct >= 4.5:
+                        repeated_para_nouns.append(f"doc:'{dst_w}'({dst_n}x/{n_nc}w={dst_pct}%)")
+
+                student_cohesion.update({
+                    "be3_pass_pct": be3_pass_pct,
+                    "with_pct": with_p,
+                    "if_pct": if_p,
+                    "w_le3_pct": w_le3_p,
+                    "quote_pct": quote_pct,
+                    "cite_rate_100w": cite_rate_100w,
+                    "max_para_authors": max_para_authors,
+                    "multi_cite_sents": multi_cite_sents,
+                    "jargon_hits": jargon_matches,
+                    "opener_tics": opener_tics,
+                    "inline_tics": inline_tics,
+                    "agreeing_while_hits": agreeing_while_hits,
+                    "bridge_stubs": bridge_stubs,
+                    "should_triads": should_triads,
+                    "passive_stat_hits": passive_stat_hits,
+                    "of_pad_pct": of_pad_pct,
+                    "stamped_4grams": stamped_4grams,
+                    "repeated_para_nouns": repeated_para_nouns,
+                    "source_overlap_pct": source_overlap_pct,
+                    "source_echo_spans": source_echo_spans[:8],
+                })
+                if max_para_authors >= 3 or cite_rate_100w > 1.50:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Literature roll-call density (max {max_para_authors} authors in one paragraph, {cite_rate_100w} cites/100w > 1.50): unpack 2-3 core sources deeply rather than skimming many abstracts"
+                    )
+                if multi_cite_sents >= 2:
+                    student_cohesion_penalty += 2
+                    student_cohesion_flags.append(
+                        f"Multi-citation sentence stacking ({multi_cite_sents} sentences with >=2 separate year citations): unpack studies clearly instead of stacking bracketed citations across multiple sentences"
+                    )
+                if jargon_matches:
+                    student_cohesion_penalty += min(9, len(jargon_matches) * 3)
+                    student_cohesion_flags.append(
+                        f"Journal-abstract / textbook / critic cliché ({jargon_matches[:5]}): replace econometric abstract labels, 'Historians debate...', or critic clichés with direct student wording"
+                    )
+                if opener_tics or inline_tics:
+                    tic_samples = (opener_tics + inline_tics)[:5]
+                    student_cohesion_penalty += min(9, len(opener_tics) * 2 + len(inline_tics) * 3)
+                    student_cohesion_flags.append(
+                        f"RLHF editorial / cover-letter tics ({tic_samples}): replace 'Even so / By contrast / Beyond X / This X matters / canned email closers' with plain student phrasing"
+                    )
+                if agreeing_while_hits:
+                    student_cohesion_penalty += len(agreeing_while_hits) * 3
+                    student_cohesion_flags.append(
+                        f"False-contrast ', while' joining agreeing statistics ({agreeing_while_hits[:2]}): join agreeing survey figures with plain 'and'"
+                    )
+                if bridge_stubs:
+                    student_cohesion_penalty += len(bridge_stubs) * 4
+                    student_cohesion_flags.append(
+                        f"Short abstract bridge stub ({bridge_stubs[:3]}): merge into a full explanatory clause instead of a <=8w announcement"
+                    )
+                if should_triads:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Unsolicited 3-part 'should A, B, and C' prescription closer ({should_triads[0]}...): end directly with your earned judgment or specific recommendation"
+                    )
+                if be_uq_pct < 0.80:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Over-compressed telegraphic active-verb prose (unquoted 'be' verbs = {be_uq_pct}% < 0.80%): allow natural 'is/are/was/were' predicates instead of hyper-compressed headlines"
+                    )
+                if quote_pct > 20.0:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Quote-stitching mosaic ({quote_pct}% of words inside double quotes > 20.0%): quote only key phrases you analyze and explain context in your own words"
+                    )
+                if len(substantive_paras) >= 4 and para_cv_val < 0.18:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Uniform paragraph bricks (para CV = {para_cv_val} < 0.18): let intro/conclusion and body paragraphs vary naturally in length"
+                    )
+                if passive_stat_hits:
+                    student_cohesion_penalty += len(passive_stat_hits) * 4
+                    student_cohesion_flags.append(
+                        f"Anti-gaming naturalness veto — clunky passive stat reporting ({passive_stat_hits[:3]}): write natural active percentages ('71% of employees reported lower burnout')"
+                    )
+                if of_pad_pct >= 0.95:
+                    student_cohesion_penalty += 7
+                    student_cohesion_flags.append(
+                        f"Anti-gaming naturalness veto — artificial 'the X of the/their Y' padding ({of_pad_pct}% >= 0.95%, e.g. {of_pad_matches[:3]}): use normal possessives ('the company's two claims')"
+                    )
+                if stamped_4grams:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Anti-gaming naturalness veto — mechanical 4-word phrase stamping ({stamped_4grams[:3]}): vary surrounding clause structure naturally instead of stamping identical 4-word chunks"
+                    )
+                if spammed_locs:
+                    student_cohesion_penalty += 7
+                    student_cohesion_flags.append(
+                        f"Anti-gaming naturalness veto — repetitive place-tag stamping ({spammed_locs}): name the city/place naturally and use pronouns or 'local' instead of repeating 'in [Place]' in every sentence"
+                    )
+                the_pct = round(100.0 * w_uq.count("the") / n_uq, 2)
+                student_cohesion["the_pct"] = the_pct
+                past_be_pct = round(100.0 * sum(1 for x in w_uq if x in {"was", "were"}) / n_uq, 2)
+                awkward_able_hits = re.findall(
+                    r"\b(?:is|are|was|were)\s+(?:not\s+)?able\s+to\s+(?:remember|forget|happen|occur)\b|\bable\s+to\s+[a-z]+\s+(?:much|far)\s+less\b",
+                    uq_plain.lower(),
+                )
+                able_to_cnt = len(re.findall(r"\bable\s+to\b", uq_plain.lower()))
+                if able_to_cnt >= max(3, math.ceil(n_uq / 180.0)) or awkward_able_hits:
+                    student_cohesion_penalty += 6
+                    student_cohesion_flags.append(
+                        f"Anti-gaming naturalness veto — repetitive/awkward 'able to' ({awkward_able_hits or [f'{able_to_cnt}x']}): use plain 'can / cannot / could' or direct verbs instead of stuffing 'able to'"
+                    )
+                colleagues_cnt = len(re.findall(r"\band\s+colleagues\b", uq_plain.lower()))
+                if colleagues_cnt >= 1:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Journalistic citation phrasing ('and colleagues' x{colleagues_cnt}): use standard academic 'Author et al. (Year)' or '(Author et al., Year)' in coursework"
+                    )
+                subst_sents = [s.strip() for s in all_sents if len(s.split()) >= 6]
+                if subst_sents:
+                    last_s = subst_sents[-1]
+                    hinge_n = len(re.findall(r"\b(?:rather\s+than|without\s+[a-z]+ing|whereas|while)\b", last_s, re.I))
+                    if hinge_n >= 2 or re.search(
+                        r",\s+and\s+[^.]{4,55}\s+are\s+(?:much\s+)?(?:fairer|better|practical|effective|sensible)\s+ways\s+to\b",
+                        last_s,
+                    ):
+                        student_cohesion_penalty += 3
+                        student_cohesion_flags.append(
+                            f"Multi-hinge bow-tie or 'A, B, and C are better ways' closer ('{last_s[:75]}...'): end cleanly on one direct judgment without stacking multiple contrast hinges"
+                        )
+                s_mean_cur = round(safe_mean(slens), 1)
+                ge30_cur = round(100.0 * sum(1 for sl in slens if sl >= 30) / max(len(slens), 1))
+                if s_mean_cur > 29.5 and ge30_cur >= 48 and quote_pct < 2.0 and past_be_pct < 1.0:
+                    student_cohesion_penalty += 7
+                    student_cohesion_flags.append(
+                        f"Bloated macro-summary sentence length (mean={s_mean_cur}w > 29.5w, >=30w={ge30_cur}%): split 32-45w summary sentences into readable 15-24w sentences"
+                    )
+                # Empirically validated failure-mode checks (0/32 false positives on HKDSE L5 humans)
+                content_bgs = Counter(
+                    f"{a} {b}"
+                    for a, b in zip(w_nc, w_nc[1:])
+                    if a not in EN_STUDENT_BIGRAM_STOP
+                    and b not in EN_STUDENT_BIGRAM_STOP
+                    and len(a) >= 3
+                    and len(b) >= 3
+                )
+                top_bg, top_bg_n = content_bgs.most_common(1)[0] if content_bgs else ("", 0)
+                top_bg_pct = round(100.0 * top_bg_n / max(n_nc, 1), 2)
+                doc_nums = re.findall(r"\b\d+(?:[.,]\d+)?%?", nc_plain)
+                num_rate_100w = round(100.0 * len(doc_nums) / max(n_nc, 1), 2)
+                non_cite_years = len(re.findall(r"\b(?:1[789]|20)\d{2}\b", nc_plain))
+                intro_sents = [s.strip() for s in all_sents if len(s.split()) >= 5][:3]
+                mega_intro_hits = [
+                    s[:85]
+                    for s in intro_sents
+                    if len(s.split()) >= 38
+                    and len(re.findall(r"\b(?:although|while|unless|whereas|because|if)\b", s, re.I)) >= 2
+                ]
+                counterfactual_hits = [m.group(0)[:80] for m in EN_COUNTERFACTUAL_CLICHE_RE.finditer(nc_plain)]
+                latinate_pct = round(
+                    100.0 * sum(1 for w in w_nc if len(w) >= 7 and EN_LATINATE_NOUN_RE.search(w)) / max(n_nc, 1),
+                    2,
+                )
+                hkdse_link_cnt = len(EN_HKDSE_LINK_RE.findall(nc_plain))
+                rlhf_ord_hits = [m.group(0).strip() for m in EN_RLHF_ORDINAL_OPENER_RE.finditer(nc_plain)]
+                p4_closer_hits = [m.group(0)[:80] for m in EN_P4_CLOSER_CLICHE_RE.finditer(nc_plain)]
+                double_rel_42w_hits = [
+                    s[:85]
+                    for s in all_sents
+                    if len(s.split()) >= 42 and EN_DOUBLE_REL_WHO_RE.search(s)
+                ]
+                tcb_cnt = len(re.findall(r"\bthis\s+can\s+(?:also\s+)?be\s+seen\s+in\b", nc_plain, re.I))
+                its_cnt = len(re.findall(r"\bin\s+this\s+(?:same\s+)?study\b", nc_plain, re.I))
+                nar_cite_cnt = len(
+                    re.findall(
+                        r"[A-Z][A-Za-zÀ-ÿ-]+(?:\s+(?:et\s+al\.|and\s+[A-Z][A-Za-zÀ-ÿ-]+|and\s+colleagues))?\s*\((?:19|20)\d{2}[a-z]?\)",
+                        full_plain,
+                    )
+                )
+                par_cite_cnt = len(re.findall(r"\([A-Z][^)]*(?:19|20)\d{2}[^)]*\)", full_plain))
+                many_generic_open = bool(re.match(r"^\s*Many\s+[a-z]", full_plain))
+                lab_abbr_cnt = len(
+                    re.findall(
+                        r"\b(?:dB(?:\(A\))?|ng/L|kWh|CO2|IL-6|ppm|mg/L|P\s*=\s*[\d.]+|p\s*=\s*[\d.]+)\b",
+                        full_plain,
+                    )
+                )
+                multi_dec_cnt = len(re.findall(r"\b\d+\.\d{2,}\b", nc_plain))
+                student_cohesion.update({
+                    "top_content_bigram": top_bg,
+                    "top_bigram_count": top_bg_n,
+                    "top_bigram_pct": top_bg_pct,
+                    "num_rate_100w": num_rate_100w,
+                    "non_cite_years": non_cite_years,
+                    "mega_intro_hits": mega_intro_hits,
+                    "counterfactual_hits": counterfactual_hits,
+                    "latinate_pct": latinate_pct,
+                    "hkdse_link_count": hkdse_link_cnt,
+                    "lab_abbr_count": lab_abbr_cnt,
+                    "multi_decimal_count": multi_dec_cnt,
+                    "tcb_count": tcb_cnt,
+                    "in_this_study_count": its_cnt,
+                    "narrative_cites": nar_cite_cnt,
+                    "parenthetical_cites": par_cite_cnt,
+                    "many_generic_opener": many_generic_open,
+                    "rlhf_ordinal_openers": rlhf_ord_hits,
+                    "p4_closer_cliches": p4_closer_hits,
+                    "double_relative_42w_hits": double_rel_42w_hits,
+                })
+                if tcb_cnt >= 2 or its_cnt >= 3:
+                    student_cohesion_penalty += 6
+                    student_cohesion_flags.append(
+                        f"Cloned paragraph-entry template ('This can [also] be seen in' = {tcb_cnt}x, 'In this [same] study' = {its_cnt}x): use 'This can be seen in' at most ONCE (e.g. P2) and vary P3/P4 openings with direct narrative study citations or concrete context"
+                    )
+                if par_cite_cnt >= 4 and nar_cite_cnt == 0:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"All-parenthetical citation monotony ({par_cite_cnt} parenthetical vs 0 narrative cites): mix natural narrative citations ('Author (Year) tracked/surveyed...') with end-of-sentence '(Author, Year)' tags"
+                    )
+                if rlhf_ord_hits:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Formulaic ordinal essay opener ({rlhf_ord_hits[:2]}): replace 'The first limit is / A second study confirms' with plain HKDSE linear signposts ('Firstly, ... / In addition, ... / Furthermore, ...') and concrete subject-first clauses"
+                    )
+                if p4_closer_hits:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"RLHF ironic / policy-prescription closer cliché ({p4_closer_hits[:2]}): replace 'at the exact point where / is not a sign that / pair X with Y so that' with plain, direct causal summary prose"
+                    )
+                if double_rel_42w_hits:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Bloated 42w+ double-relative clause ('{double_rel_42w_hits[0]}...'): split 'who ..., and who ...' chains into two crisp 18-24w sentences"
+                    )
+                if top_bg_n >= 13 and top_bg_pct >= 2.80:
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Mechanical topic-bigram hammering ('{top_bg}' repeated {top_bg_n}x = {top_bg_pct}% >= 2.80%; all HKDSE L5 humans <= 2.20%): keep topic clear with natural pronouns or shorter head nouns instead of stamping the same 2-word phrase in nearly every sentence"
+                    )
+                if num_rate_100w >= 8.0 or (non_cite_years >= 12 and num_rate_100w >= 6.5):
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        f"Number / Wikipedia-timeline dump ({num_rate_100w} numbers/100w, {non_cite_years} non-citation years): focus on 2-3 high-value empirical findings instead of cramming dozens of dates and statistics"
+                    )
+                if mega_intro_hits:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Stacked multi-clause opening sentence ('{mega_intro_hits[0]}...'): split 38w+ multi-subordinator thesis sentences into two crisp, linear student sentences"
+                    )
+                if counterfactual_hits:
+                    student_cohesion_penalty += 3
+                    student_cohesion_flags.append(
+                        f"Formulaic counterfactual history clause ({counterfactual_hits[:2]}): weigh concrete institutional or archival evidence directly instead of 'Without X, ... would not have...'"
+                    )
+                if re.search(r"\bto\s+(?:propose|suggest)\s+(?:two|three)\s+low-cost\s+(?:steps|ways|measures)\b", full_plain, re.I):
+                    student_cohesion_penalty += 4
+                    student_cohesion_flags.append(
+                        "Synthetic proposal-opener cliché ('to propose two low-cost steps/ways'): state the specific subject or change directly ('writing regarding seat queues / to propose a clear-desk rule and evening study rooms')"
+                    )
+                if n_uq >= 350 and past_be_pct < 0.85 and quote_pct < 1.5 and but_cnt == 0 and neg_pct < 0.55:
+                    student_cohesion_flags.append(
+                        f"Flat affirmative encyclopedia tone (0 'but' contrasts, negation={neg_pct}% < 0.55%): argue directly against misconceptions or counter-claims using plain 'but', 'not', 'cannot', and 'does not mean'"
+                    )
+                long_echoes = [sp for sp in source_echo_spans if len(sp.split()) >= 18]
+                if source_overlap_pct > 8.0:
+                    student_cohesion_penalty += 8
+                    student_cohesion_flags.append(
+                        f"Severe prompt/note verbatim echoing ({source_overlap_pct}% 5-gram overlap > 8.0%; echoed: {(long_echoes or source_echo_spans)[:3]}): strip prompt/rubric/lecture notes to bare numbers/names and rewrite in fresh student clauses"
+                    )
+                elif source_overlap_pct > 5.5 or long_echoes:
+                    student_cohesion_penalty += 7 if source_overlap_pct > 6.5 else 5
+                    student_cohesion_flags.append(
+                        f"Prompt/note verbatim echoing ({source_overlap_pct}% 5-gram overlap; echoed: {(long_echoes or source_echo_spans)[:3]}): strip prompt/rubric/lecture notes to bare numbers/names and rewrite in fresh student clauses"
+                    )
+
+    glossy_penalty = max(0, len(glossy_hits) - 2) * 2 if profile == "student" else len(glossy_hits) * 2
+    ing_tail_penalty = 0 if profile == "student" else len(ing_tail_hits) * 2
+    false_contrast_penalty = max(0, len(false_contrast_hits) - 1) * 3 if profile == "student" else len(false_contrast_hits) * 3
+    ordinal_penalty = 0 if profile == "student" else len(ordinal_chain_hits) * 3
+    thesis_penalty = 0 if profile == "student" else len(thesis_chain_hits) * 3
+
     score_issues = (
-        len(false_contrast_hits) * 3
+        false_contrast_penalty
         + len(cue_colon_hits) * 3
         + len(defensive_hits) * 2
-        + len(glossy_hits) * 2
+        + glossy_penalty
         + signpost_penalty
         + weak_verb_penalty
         + en_narrative_penalty
-        + len(ing_tail_hits) * 2
+        + ing_tail_penalty
+        + student_cohesion_penalty
         + (max(0, len(plain_c2_hits) - c2_cap) if profile == "plain" else 0)
         + (4 if formal_contrast_warn and profile == "plain" else 0)
         + len(wall_sents) * 2
@@ -1150,12 +1793,12 @@ def audit_english(
         + len(iso3_hits) * 3
         + len(syn_cycle_hits) * 2
         + len(wrapup_hits) * 2
-        + len(ordinal_chain_hits) * 3
+        + ordinal_penalty
         + len(staccato_hits) * 3
         + len(stat_cannon_hits) * 2
         + max(0, len(fronted_ing_hits) - ing_cap) * 2
         + len(fronted_ing_chains) * 2
-        + len(thesis_chain_hits) * 3
+        + thesis_penalty
         + (max(0, len(non_cite_parens_all) - paren_cap) if profile == "plain" else 0)
     )
     pass_label = "PASS (Clean natural narrative prose)" if profile == "narrative" else "PASS (Clean natural academic prose)"
@@ -1233,6 +1876,8 @@ def audit_english(
         "fronted_ing_hits": fronted_ing_hits,
         "fronted_ing_chains": fronted_ing_chains,
         "thesis_chain_hits": thesis_chain_hits,
+        "student_cohesion": student_cohesion,
+        "student_cohesion_flags": student_cohesion_flags,
         "flags": flags,
         "score": score_issues,
         "verdict": verdict,
@@ -1360,6 +2005,39 @@ def print_english_report(r: dict[str, Any]) -> None:
             print(f"  - consecutive short non-dialogue paragraphs (<=12w): {r['longest_narration_short_run']}")
     for idx, h, sn in r["thesis_chain_hits"][:6]:
         print(f"  - thesis-chain [P{idx} | {h}] {sn}...")
+
+    if r["profile"] == "student" and r.get("student_cohesion"):
+        sc = r["student_cohesion"]
+        bg_str = (
+            f" | top-bigram='{sc['top_content_bigram']}'({sc.get('top_bigram_count', 0)}x,{sc.get('top_bigram_pct', 0)}%)"
+            if sc.get("top_content_bigram")
+            else ""
+        )
+        num_str = f" | nums/100w={sc.get('num_rate_100w', 0)} | yrs={sc.get('non_cite_years', 0)}" if "num_rate_100w" in sc else ""
+        print(
+            f"[Student Cohesion Band] this={sc['this_pct']}% | as={sc['as_pct']}% | of+to={sc['of_to_pct']}% "
+            f"| M50={sc.get('mattr50_nc', 0)} (<=0.840) | M100={sc['mattr100_nc']} (<=0.740) "
+            f"| anchors={sc.get('anchored_body_paras', 'n/a')}{bg_str}{num_str}"
+        )
+        src_str = f" | source-5g-echo={sc.get('source_overlap_pct', 0.0)}% (<=5.0%)" if sc.get("source_overlap_pct") else ""
+        print(
+            f"[Journalistic & Anti-Gaming Check] when={sc['when_pct']}% (<=0.45%) | though={sc['though_pct']}% (<=0.25%) "
+            f"| still={sc['still_pct']}% (<=0.35%) | colons={sc['prose_colons']} (<2) | of-pad={sc.get('of_pad_pct', 0)}% (<0.85%){src_str}"
+        )
+        unanch = sc.get("unanchored_body_paras") or []
+        if unanch:
+            print(
+                f"  - [Review Advisory, 0 penalty] Unanchored body paragraph(s) {unanch} (zero dates/figures/named studies/quotes): "
+                f"verify whether generic filler should be grounded in concrete evidence or tangible real-world specifics"
+            )
+        rep_nouns = sc.get("repeated_para_nouns") or []
+        if rep_nouns:
+            print(
+                f"  - [Review Advisory, 0 penalty] High single-noun repetition {rep_nouns}: "
+                f"read aloud and switch excess repeats naturally to pronouns ('they', 'it', 'these floors') once the referent is clear"
+            )
+        for sflag in r.get("student_cohesion_flags", []):
+            print(f"  ! [Student Profile] {sflag}")
 
     if r["flags"]:
         print(f"\nAdditional paragraph warnings ({len(r['flags'])}):")
@@ -2195,6 +2873,7 @@ def analyze_single_file(
     lang: str,
     profile: str,
     layout: str,
+    source_texts: list[str] | None = None,
 ) -> dict[str, Any]:
     raw = read_text_auto(path)
     body, line_offset = strip_yaml_frontmatter(raw)
@@ -2222,7 +2901,7 @@ def analyze_single_file(
 
     if resolved_lang == "zh":
         return audit_chinese(path, paragraphs, setext_traps, resolved_profile)
-    return audit_english(path, paragraphs, setext_traps, resolved_profile)
+    return audit_english(path, paragraphs, setext_traps, resolved_profile, source_texts=source_texts)
 
 
 def audit_markdown(
@@ -2236,11 +2915,20 @@ def audit_markdown(
     out_path: str | None,
     compare_path: str | None,
     fail_on: str,
+    source_paths: list[str] | None = None,
 ) -> int:
     files, is_batch = collect_input_files(paths)
     if not files:
         print("Error: No readable .md or .txt files found in input paths.", file=sys.stderr)
         return 2
+
+    loaded_sources: list[str] = []
+    for sp in source_paths or []:
+        try:
+            loaded_sources.append(read_text_auto(sp))
+        except ValueError as exc:
+            print(f"Error: Cannot read --source file '{sp}': {exc}", file=sys.stderr)
+            return 2
 
     if is_batch:
         if out_path or compare_path:
@@ -2251,7 +2939,11 @@ def audit_markdown(
         errors: list[dict[str, str]] = []
         for fpath in files:
             try:
-                results.append(analyze_single_file(fpath, start_marker, end_marker, lang, profile, layout))
+                results.append(
+                    analyze_single_file(
+                        fpath, start_marker, end_marker, lang, profile, layout, source_texts=loaded_sources
+                    )
+                )
             except ValueError as exc:
                 errors.append({"file": fpath, "error": str(exc)})
 
@@ -2282,7 +2974,9 @@ def audit_markdown(
 
     path = files[0]
     try:
-        result = analyze_single_file(path, start_marker, end_marker, lang, profile, layout)
+        result = analyze_single_file(
+            path, start_marker, end_marker, lang, profile, layout, source_texts=loaded_sources
+        )
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
@@ -2331,15 +3025,21 @@ if __name__ == "__main__":
     ap.add_argument("--lang", choices=["auto", "en", "zh"], default="auto", help="Language mode (default: auto).")
     ap.add_argument(
         "--profile",
-        choices=["auto", "plain", "formal", "general", "academic", "narrative"],
+        choices=["auto", "plain", "formal", "student", "general", "academic", "narrative"],
         default="auto",
-        help="Register profile: EN uses 'plain' (default ESL-friendly), 'formal', or 'narrative'; ZH uses 'academic' (default), 'general', or 'narrative'.",
+        help="Register profile: EN uses 'plain' (default ESL-friendly), 'formal', 'student' (coursework/essays), or 'narrative'; ZH uses 'academic' (default), 'general', or 'narrative'.",
     )
     ap.add_argument(
         "--layout",
         choices=["auto", "markdown", "lines"],
         default="auto",
         help="Paragraph layout mode: 'auto' (detects single-newline TXT vs Markdown), 'markdown', or 'lines'.",
+    )
+    ap.add_argument(
+        "--source",
+        action="append",
+        default=[],
+        help="Optional prompt, rubric, or lecture-note file(s) to check for verbatim 5-gram echoing (repeatable).",
     )
     ap.add_argument("--start", default=None, help="Optional start marker heading (e.g. '## Abstract').")
     ap.add_argument("--end", default=None, help="Optional end marker heading (e.g. '## References').")
@@ -2366,5 +3066,6 @@ if __name__ == "__main__":
             args.out,
             args.compare,
             args.fail_on,
+            args.source,
         )
     )

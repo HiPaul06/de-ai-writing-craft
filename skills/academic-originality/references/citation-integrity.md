@@ -22,6 +22,7 @@ Use this reference when auditing an assignment, thesis, or research paper before
 5. **Style Consistency & Anti-Hybridization Firewall (严禁引文体例缝合):**
    - Stick to one pure referencing convention throughout the entire document—never mix `(Author, 2024)` and `[1]`, and never disguise numbered bibliography footnotes as standard APA 7:
      - **Author-Date systems (APA 7th / Harvard / Chicago Author-Date):** Citations belong **in-text** (`(Author, 2024)` / `（作者，2024）`), with exact page or chapter numbers for every direct quote (`(Chen, 1933, p. 516)` / `（陈寅恪，1933，页516）`). Footnotes in APA 7 are reserved strictly for substantive content notes or copyright attribution, **not** bibliographic pointers. Key **APA 7th vs APA 6th** differences: APA 7 omits publisher city (`中华书局。` not `北京：中华书局。`), uses `et al.` / `等` from the first citation for 3+ authors, drops `Retrieved from`, adds original-work era/year for classics/reprints (`（原著出版于1943年）`), and sorts Chinese references by stroke count (Traditional) or Pinyin (Simplified); journal articles never list a publisher. If a course explicitly demands "APA-formatted footnotes," clarify that it is a course-specific hybrid before delivering it.
+     - **Author-Page systems (MLA 9th — English Literature & Humanities):** Citations belong **in-text** as `(Author page)` with **no publication year, no comma, and no `p.`** (`(Orwell 4)`, or just `(4)` when the author is named in the sentence), paired with a `Works Cited` list—never hybridize MLA into APA `(Orwell, 1936, p. 4)`.
      - **Notes-Bibliography systems (Chicago Notes / 传统中文文史注释):** Numbered superscript footnotes give full publication details (author, dynasty if classical, title, place, publisher, year, volume/page) on first mention and a shortened form on subsequent mentions, paired with a categorized `参考书目 / Bibliography`.
      - **Sequential-Numeric systems (GB/T 7714 / IEEE / Vancouver):** Inline `[1]` pointers map 1-to-1 to a single numbered reference list at the end, without duplicating a separate footnote bibliography.
 6. **Clause-Level Attribution Scope Audit (逐分句证据对齐):**
@@ -35,9 +36,9 @@ Use this reference when auditing an assignment, thesis, or research paper before
 
 When verifying or compiling references online (especially when producing an Evidence Checklist or auditing an AI-assisted draft), apply six cross-disciplinary verification controls:
 
-### A. No "Snippet-Only" or Title-Guessing Verification (严禁凭搜索摘要定案)
-- Search engine summaries, AI overviews, and redirect links frequently truncate qualifiers, alter quotation wording by 1–2 characters, misreport publication years, or cite a secondary article that merely mentions the target title.
-- **Hard Rule:** Resolve canonical URLs, open the actual full-text webpage, PDF, or scanned folio, and confirm author, year, volume/issue/page, and verbatim quotation in full surrounding context. If full text cannot be accessed, **never** guess page numbers or reconstruct quotes from snippets—flag the access limit explicitly.
+### A. No "Snippet-Only" Guessing + Mandatory DOI Title-Match & Retraction Check (严禁凭摘要定案与假 DOI 张冠李戴)
+- Search engine summaries, AI overviews, and redirect links frequently truncate qualifiers, alter quotation wording by 1–2 characters, misreport publication years, or cite a secondary article that merely mentions the target title. LLMs also frequently generate **syntactically valid DOIs (`10.xxxx/...`) that resolve to a completely unrelated paper**.
+- **Hard Rule:** Resolve canonical URLs **and every DOI (`https://doi.org/<doi>` or Crossref metadata)**, open the actual full-text webpage, PDF, or scanned folio, and confirm that the **resolved title, authors, year, volume/issue/page, and verbatim quotation** all match the cited work—while checking for any `Retracted` or `Expression of Concern` banner. If full text cannot be accessed, **never** guess DOIs, page numbers, or quotes from snippets—flag the access limit explicitly.
 
 ### B. The 4 "Fake-Accessible" HTTP 200 Traps (HTTP 200 ≠ 可直读全文)
 Before telling a user a link is "free, no-login, full text," check for four silent failure modes that all return `HTTP 200`:
